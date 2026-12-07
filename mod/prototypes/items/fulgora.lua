@@ -1,0 +1,5 @@
+local h = require("prototypes.items.helpers")
+h.add_item("ete-fulgora-induction-coil", "holmium-plate", "b", 20, true, "ete-thruster-components", "fulgora-induction-coil.png")
+h.add_item("ete-holmium-winding", "holmium-plate", "a", 100, true, "ete-fulgora-intermediates", "fulgora-holmium-winding.png")
+h.add_item("ete-dielectric-capacitor", "supercapacitor", "b", 100, true, "ete-fulgora-intermediates", "fulgora-dielectric-capacitor.png")
+h.add_item("ete-phase-controller", "processing-unit", "c", 100, true, "ete-fulgora-intermediates", "fulgora-phase-controller.png")

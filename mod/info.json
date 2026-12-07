@@ -1,0 +1,12 @@
+{
+  "name": "experimental-thruster-engine-ering",
+  "version": "0.9.0",
+  "title": "Experimental Thruster Engine-ering",
+  "author": "Rayffer",
+  "factorio_version": "2.1",
+  "dependencies": [
+    "base >= 2.1.0",
+    "space-age >= 2.0.0"
+  ],
+  "description": "Engineer space thrusters with four planetary subsystems and Promethean resonance. Experiment, discover 21 configurations and tailor your fleet to its mission."
+}

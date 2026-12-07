@@ -1,0 +1,589 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.9.0
+Date: 2026-12-07
+  Changes:
+    - Prepare the first release candidate with a mod-browser thumbnail and refreshed user documentation.
+    - Remove unused development artwork and standalone test files from the distribution package; retain all runtime assets and migrations.
+    - No changes to gameplay, balance, prototype IDs, localisation, storage or runtime scripts.
+    - Set the author to Rayffer and document AI-assisted development and placeholder artwork.
+    - Multiplayer validation remains pending.
+    - Standardise player-facing terminology: use thruster consistently in English, with propulsor in Spanish.
+---------------------------------------------------------------------------------------------------
+Version: 0.7.1
+Date: 2026-12-07
+  Modding:
+    - Centralise loadout IDs, component mapping and blueprint tag parsing in shared/loadout.lua.
+    - Generate the 42 schematic sprite definitions from atlas coordinates; preserve every sprite and prototype ID.
+    - Add loadout and atlas regression tests and a unified test runner.
+    - Refresh the usage guide and retain historical documentation; remove one byte-identical unused schematic copy.
+    - No changes to storage schemas, installation pacing, transactions, native history, balance or active artwork.
+---------------------------------------------------------------------------------------------------
+Version: 0.7.0
+Date: 2026-12-07
+  Bugfixes:
+    - Track paid loadouts and pending installations with native object-destruction registrations, cleaning their state and markers without component refunds on destruction.
+    - Reindex surviving records and prune orphaned loadouts and invalid requests on configuration changes, preserving paid component quality and discoveries.
+    - Discard notification summaries for deleted or cleared surfaces and clean permanent player removal state.
+    - Reject deferred copy/paste requests from removed players or players on another force; log incomplete inventory rollbacks.
+  Modding:
+    - Add mass-destruction and migration regression scenarios; no changes to balance, assets, installation pacing or native history.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.13
+Date: 2026-12-07
+  Bugfixes:
+    - Use Factorio's actual Spanish (Spain) locale directory es-ES instead of es, enabling the shipped Spanish translations for tips, catalog and all mod text.
+  Modding:
+    - Validate the locale directory and all seven tutorial titles and descriptions in localization tests.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.12
+Date: 2026-12-07
+  Changes:
+    - Replace the discovery library screenshot with a native localized Tips and Tricks simulation showing 0/21 discoveries.
+    - Extract the shared catalog layout into shared/catalog-gui.lua; generate the isolated demonstration at prototype load time.
+    - Center the demonstration, use compact cards and disable demonstration-only controls. Preserve the live catalog dimensions and behavior.
+  Modding:
+    - Add a regression test that executes the generated simulation against mock GUI objects and checks anonymity and layout.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.11
+Date: 2026-12-07
+  Changes:
+    - Harmonize Spanish engineering terminology and add missing English and Spanish localization keys.
+    - Give all 21 thruster configurations unique bilingual flavor descriptions in entity/item information and discovered catalog tooltips.
+    - Localize blueprint warnings and avoid duplicated quality captions.
+    - Preserve canonical model names, all balance values, gameplay and illustrations.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.10
+Date: 2026-12-07
+  Bugfixes:
+    - Center the undiscovered design library screenshot on a wide, padded tutorial canvas. Preserve the full screenshot and all text without cropping or stretching.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.9
+Date: 2026-12-07
+  Balancing:
+    - Restore exact 0.5.19 component multipliers and all synergies except Chimera and Aurora.
+    - Chimera: low-flow propellant flow bonus +50% (+150% R3), up from the original +35% (+105% R3). Full-flow factors remain original.
+    - Aurora: both fill thresholds -22% (-66% R3), plus full-flow propellant flow +8% (+24% R3). Effectivity remains original.
+    - Preserve exact original values for 17 of 21 configurations, including both Zephyr versions.
+  Modding:
+    - Update EN/ES synergy descriptions and freeze all 126 endpoint multipliers in regression tests.
+    - Keep prototype IDs, recipes, technologies, graphics, construction queue, notifications and history logic unchanged.
+    - Existing installed engines inherit the new prototype curves. In-game verification still required.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.8
+Date: 2026-12-07
+  Bugfixes:
+    - Route automatic installations through the bounded queue, including stocked configured rebuilds and legacy tagged blueprints.
+    - Create new blueprints with their configured prototype to avoid replacement and redundant native history operations; base thrusters remain valid placement items.
+    - Show legacy orders blocked by native Redo in the hub dashboard, without discarding history.
+  Optimizations:
+    - Default to one attempted transaction per five ticks, configurable from one to three; examine at most eight requests per slice.
+    - Update waiting markers incrementally and refresh open dashboard every 180 ticks.
+    - Check notification completion at most once per second unless the whole queue becomes empty.
+    - Rebuild scheduler cursors on configuration changes without removing pending orders.
+  Modding:
+    - Existing tagged vanilla blueprints remain supported. Native Redo must be completed or discarded by the player before legacy replacements can proceed.
+    - New budget setting replaces old per-tick budget; all graphics, recipes and balance unchanged.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.7
+Date: 2026-12-07
+  Features:
+    - Compact localized queue installation summaries by platform, design and quality; actual component costs use icon-only rich text.
+    - Per-player installation notification and sound modes; default five-second summaries with a final notification respecting native sound preferences.
+    - Bounded resumable pending installation sweep (default ten successful installations per tick; adjustable from one to thirty).
+  Optimizations:
+    - Reuse hub inventory, component stock and research checks within a tick; preserve individual payment and rollback. Invalidate caches after swaps and rejected payments.
+    - Sleep for 60 ticks after a completed sweep if jobs remain blocked; preserve native redo guard.
+  Modding:
+    - Existing immediate blueprint and manual installation paths, discovery announcements, balance, and graphical resources unchanged.
+    - In-game validation of chat rendering, sounds, native history, and UPS remains required.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.6
+Date: 2026-12-07
+  Changes:
+    - Use the four user-edited Tips and Tricks illustrations without visual modifications.
+    - Preserve all gameplay and runtime behavior.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.5
+Date: 2026-12-07
+  Optimizations:
+    - Disable detailed construction history snapshots and next-tick diagnostic queries by default.
+    - Add a runtime-global setting to re-enable detailed diagnostics without changing native history behavior.
+    - Keep replacement and history verification warnings enabled.
+  Modding:
+    - Add diagnostic isolation tests and an in-game performance comparison procedure.
+    - Preserve all graphics, tutorials, balance, GUI and component transaction behavior.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.4
+Date: 2026-12-07
+  Bugfixes:
+    - Correct the engineering bench tutorial card border colors so they match the three schematic ports.
+    - Replace the discovery-library tutorial image with the actual all-undiscovered catalog screen, avoiding progression hints.
+  Modding:
+    - Tips and Tricks content only; no runtime logic, balance, undo/redo or catalog code changes.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.3
+Date: 2026-12-07
+  Bugfixes:
+    - Fix catalog crash caused by setting vertical_spacing on FrameStyle.
+    - Use nested vertical flows in design and summary cards; preserve the scroll-free grid.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.2
+Date: 2026-12-07
+  Bugfixes:
+    - Replace raw engineering sprite atlas in native tips with dedicated instructional diagrams.
+    - Make all seven documentation entries visible from the start, using new guide IDs to avoid stale locked states.
+    - Remove catalog scroll pane and fixed card heights; use a compact, natural-size three-column grid.
+  Changes:
+    - Preserve all research requirements for actual installation, performance, discovery, and native construction.
+    - Existing tip read states may reset once because of the new IDs.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.1
+Date: 2026-12-07
+  Bugfixes:
+    - Correct unpaid rebuild fallback to a base thruster, not a free resonance core.
+    - Preserve unpaid configured entities while disabled and pay in place; return only the base motor if mined before payment.
+    - Defer automatic base-motor upgrades while native redo entries remain.
+  Features:
+    - Fixed row-major discovery catalog with 21 slots, anonymous unknown designs and visible count.
+    - Retain seven native localized tips and update pending construction and discovery guidance.
+  Balancing:
+    - Only Chimera low-flow usage and Aurora high-flow usage adjusted; other configurations including Zephyr unchanged.
+  Modding:
+    - Native runtime validation required, especially disabled thrusters and grouped history.
+---------------------------------------------------------------------------------------------------
+Version: 0.6.0
+Date: 2026-12-07
+  Features:
+    - Expand native Tips and Tricks to seven localized entries, including two isolated animated demonstrations.
+    - Show all 21 design slots in the force-specific catalog; distinguish research locks, unknown designs and discoveries.
+    - Conceal undiscovered paired synergy names, effects and target metrics in the bench; reveal on successful installation.
+    - Share discovery announcements with the force, preserve existing designs and merge discovery libraries when forces merge.
+  Balancing:
+    - Rebalance four planetary components and six pair interactions for different low-flow, peak-thrust, economy and response roles.
+    - Keep the existing resonance direct multipliers and triple signed synergy effects.
+  Modding:
+    - Add standalone Lua regression tests and an in-game test matrix. Native construction, undo/redo and smart pipette code is unchanged.
+    - In-game validation of new GUI and simulations is still required.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.19
+Date: 2026-12-07
+  Bugfixes:
+    - Restore engineered thruster smart pipette selection and preserve the selected quality.
+    - Keep native base-thruster ghost supply and undo/redo handling unchanged.
+    - Redirect only the vanilla thruster selected by the native pipette; never create a free configured item.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.18
+Date: 2026-12-07
+  Bugfixes:
+    - Recognise the invalidated original construction action at its verified index after native replacement.
+    - Preserve configured ghosts and allow base thrusters as an alternative native placement item.
+    - Bind unpaid configured-to-base fallback replacements to native history and preserve requested design.
+  Modding:
+    - Experimental: verify repeated undo/redo, ghost supply and smart pipette in game.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.17
+Date: 2026-12-07
+  Bugfixes:
+    - Experimental native history binding for paid fast replacements with an unambiguous original construction action and an empty redo stack.
+    - Verify the replacement construction action and unrelated actions before removing redundant native actions.
+    - Pay for directly restored configured thrusters without a double replacement when the full matching loadout is available.
+  Modding:
+    - Add targeted rebind diagnostics; existing invalid history entries are not repaired. Runtime validation required.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.16
+Date: 2026-12-07
+  Bugfixes:
+    - Experimental native fast-replace for paid thruster installations, without first destroying the original entity or adding native undo actions. Roll back component transactions if the replacement is rejected.
+    - Attach ETE design metadata only to uniquely matching existing native construction actions; transfer metadata to the native redo action and restore it on the recreated base thruster ghost or pending built motor.
+    - Suppress ETE component refunds during internally paid fast-replace operations; preserve native fluid transfer without duplicate insertion.
+  Modding:
+    - Share the base thruster fast-replace group with ETE variants; other mod prototypes and native controls are not modified. Revalidate native forced placement and history in-game.
+    - Keep targeted [ETE history] diagnostics, including replacement method, metadata attachment and rejection reasons.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.15
+Date: 2026-12-07
+  Bugfixes:
+    - Revert the 0.5.14 native history mutation experiment after in-game reports of ineffective and duplicate undo actions; restore the 0.5.13 construction and replacement path.
+    - Keep existing installed configurations and pending construction requests when updating.
+  Modding:
+    - Add read-only history diagnostics for relevant thruster placements, replacements, and native undo/redo events, including stack counts, action targets and actual entities at the target position.
+    - Do not intercept controls or create, remove, or retag native undo/redo actions. Redo remains under investigation.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.14
+Date: 2026-12-07
+  Bugfixes:
+    - Associate engineered thruster ghost normalization and subsequent paid installation with the original native construction undo action when it can be identified unambiguously.
+    - Preserve design metadata in native undo actions and recover it on ghosts restored by undo or redo, without intercepting the native controls.
+    - Avoid new history entries for deferred installations and leave ambiguous, paired replacement or nonempty redo histories untouched.
+  Modding:
+    - Added targeted construction history diagnostics to factorio-current.log for in-game validation of native undo and redo.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.13
+Date: 2026-12-07
+  Locale:
+    - Standardize the four single-planet thruster names in English and Spanish using their planet names; retain the R³ suffix for resonant variants.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.12
+Date: 2026-12-07
+  Gui:
+    - Order discovered designs by planetary progression: Vulcanus, Fulgora, Gleba and Aquilo first, paired synergies next, and the standalone Promethean Resonance thruster last.
+    - Remove the explanatory paragraph below the construction materials table; retain the waiting-marker legend.
+  Bugfixes:
+    - Use the native thruster entity's localized name for base thrusters in the construction dashboard, including the material tooltip.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.11
+Date: 2026-12-07
+  Gui:
+    - Added a read-only construction queue dashboard anchored to the space platform hub, grouped by thruster design and exact quality.
+    - Distinguish built engines awaiting upgrades from ETE blueprint ghosts; show outstanding part demand, hub stock, shortages and research-blocked orders.
+    - Added an amber clock marker above queued built thrusters, removed when an order is fulfilled, canceled or dismantled. Markers are visible only to the engine's force.
+    - Refresh the dashboard once per second only for viewed hubs; no native controls or logistic requests are modified.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.10
+Date: 2026-12-07
+  Bugfixes:
+    - Keep native smart pipette selection unchanged and convert placed ETE thruster ghosts into constructible tagged base-thruster ghosts, including quality. Recover stranded ETE ghosts during configuration changes.
+  Gui:
+    - Extend catalog tooltips with low-flow and full-flow thrust, relative propellant flow and effectivity, compared with an unmodified thruster of the selected quality.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.9
+Date: 2026-12-07
+  Gui:
+    - Use the spare catalog cell for discovery progress rather than another apparent engine slot.
+    - Show researched planetary parts only and lock the Promethean slot until its research is complete.
+  Balancing:
+    - Add planetary science and related industrial research prerequisites to each engineering technology. Existing research, recipes and performance remain unchanged.
+  Bugfixes:
+    - Use native placeable_by metadata for ETE smart pipette behavior without adding a Q input handler.
+    - Isolate ETE fast replacement groups to prevent tagged base-thruster blueprints from silently downgrading an engineered motor.
+    - Handle tagged blueprints pasted onto existing ETE thrusters; queue unmet requirements and charge only the component difference.
+    - Charge subsystems when reviving an engineered ghost using a base item; preserve legacy physical configured items.
+    - Enforce individual component research on all installation paths, including blueprints and catalog placement.
+    - Restrict ETE runtime handling to base and ETE thrusters and clear stale ETE copy settings when copying unrelated entities.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.8
+Date: 2026-12-07
+  Bugfixes:
+    - Bind engineering bench confirmation to the native Confirm control (E by default), respecting remapped controls.
+    - Keep Ctrl+E for opening the bench only. Confirming applies an enabled target and closes the bench; cancelling never applies it.
+
+Version: 0.5.7
+Date: 2026-12-07
+  Gui:
+    - Centered single-variant catalog entries so Resonance Thruster R³ no longer shows a misleading undiscovered standard slot.
+    - Changed the engineering bench shortcut so pressing Ctrl+E while the bench is open applies the current configuration instead of closing or resetting the interaction.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.6
+  Bugfixes:
+    - Fix the catalog tooltip Lua syntax error introduced in 0.5.5 by escaping newline characters.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.5
+Date: 2026-12-07
+  Gui:
+    - Reworked the discovered thruster catalog into three compact columns without the old scrolling list for the current set of designs.
+    - Grouped each thruster family under a single title with the standard icon on the left and the Promethean icon on the right.
+    - Added direct labels below each icon so the two variants read as nominal versus Promethean at a glance.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.4
+  Bugfixes:
+    - Group engineered thrusters in a dedicated subgroup next to the standard Space Age thruster subgroup, before engineering components.
+    - Assign matching explicit order keys to each entity, item and reference recipe; keep standard and R3 variants adjacent in synergy and planetary families.
+  Info:
+    - Preserve all prototype identifiers, performance curves, recipe restrictions and graphics. Factoriopedia ordering requires in-game verification.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.3
+  Gui:
+    - Replace the inline component picker with a compact floating vertical palette beside the engineering bench: five slots on the planetary side and two on the resonant side, including an empty slot.
+    - Retain exact-quality indicators, live hub counts, duplicate handling and right-click clearing. Close the palette on selection or when the bench closes; keep it within the display when possible.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.2
+  Graphics:
+    - Replace uniform thruster body and connection tinting with localized animated planetary subsystem overlays on the original Space Age metalwork.
+    - Add localized crimson core details and additive resonance highlights for R3 configurations. Retain all existing exhaust palettes and propulsion lighting.
+    - Keep native inventory icon artwork untinted, with family markers and a separate resonant badge. Update the engineering schematic with matching component details.
+  Compatibility:
+    - Skip localized body overlays safely if the native animation atlas layout has been replaced by another mod. Preserve prototype IDs, performance, and gameplay.
+  Info:
+    - Reusable overlays are derived from supplied WebP reference atlases, aligned to the native 64-frame layout. Visual verification in Factorio remains pending.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.1
+  Bugfixes:
+    - Fix a crash when opening the engineering bench on Factorio 2.1 by passing mouse button flags as an array. Preserve left-click selection and right-click clearing.
+---------------------------------------------------------------------------------------------------
+Version: 0.5.0
+  Major Features:
+    - Propulsion Identity: distinct thruster body tinting, model-specific exhaust palettes and matching inventory icons. Resonant variants retain their exhaust identity but use crimson engine tinting.
+  Gui:
+    - Replace the native quality-selectable component filter with a fixed-quality component palette and native quality indicators. Right-click a slot to clear it.
+    - Replace the catalog quality dropdown with persistent quality buttons and paired standard/resonant design tiles. Undiscovered variants cannot be placed.
+  Graphics:
+    - Add eleven original exhaust color textures and tint the existing Space Age animation, glow and plume layers without a dependency on Thruster Upgrades.
+  Info:
+    - Preserve performance, costs, prototype IDs, discoveries, construction queues and component quality rules. New appearance and GUI require in-game validation.
+---------------------------------------------------------------------------------------------------
+Version: 0.4.1
+  Features:
+    - Report successful queued installations and consumed components, grouped by platform, design and quality per processing cycle.
+  Gui:
+    - Show native quality indicators on component selectors, hub stock and catalog icons. Normalize component selections to the required thruster quality.
+  Bugfixes:
+    - Validate catalog blueprints and their active cursor tags before placement; handle tagged blueprint paste over existing base thrusters.
+  Info:
+    - Retain the current catalog layout while evaluating more scalable alternatives.
+---------------------------------------------------------------------------------------------------
+Version: 0.4.0
+  Major Features:
+    - Precision Engineering: installed planetary subsystems and the Promethean Resonance Core must match the base thruster quality exactly. Existing native thruster quality levels are reused; no additional variant prototypes.
+  Features:
+    - Open the discovered designs catalog with Ctrl+Shift+E (configurable).
+    - Use exact-quality hub inventory counts, consumption and recovery in the engineering bench, settings paste, and blueprint construction queue.
+    - Display the required component quality and report all missing parts of that quality.
+  Compatibility:
+    - Existing installed normal-quality subsystems remain functional on older higher-quality thrusters. Refit them at the bench with matching-quality parts or recover their original normal-quality parts. No automatic quality promotion.
+    - Preserve existing prototype identifiers, performance curves, discoveries, and pending construction requests.
+  Locale:
+    - Updated English and Spanish engineering instructions, catalog and controls.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.35
+  Features:
+    - Register successfully installed designs per force and provide a discovered designs shortcut with a base thruster quality selector and reusable placement blueprints.
+    - Import currently installed designs in existing saves.
+    - Persist incomplete blueprint installations and retry them automatically as components reach the platform hub; allow cancellation at the engineering bench.
+  Bugfixes:
+    - Report every missing component when pasting a configuration, instead of only the first.
+    - Preserve pending loadouts when creating another blueprint and clear pending requests on mining or manual replacement.
+    - Add native recipe-unlock alternatives to the research-only Tips and Tricks trigger and refresh the research-gated chat reminder.
+  Info:
+    - Native performance graphs, component recovery and thruster quality preservation confirmed by in-game feedback on prior versions.
+    - No changes to balance, existing artwork, or engineering bench scaling.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.34
+  Changes:
+    - Keep the Engineering Bench tip hidden until any one of the five ETE technologies is researched.
+    - Register a fresh tip identifier to avoid inheriting the previously unlocked status.
+    - Retain a one-time research-gated chat reminder for new and existing saves.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.33
+  Bugfixes:
+    - Register the engineering guide under a new tip identifier and make it accessible in Tips and Tricks even when research was completed before installation.
+    - Preserve the native research trigger and add a one-time clickable chat reminder for eligible players, including existing saves and multiplayer joins.
+    - Clarify that the guide can be read before research, but the engineering bench remains locked until the first ETE technology is completed.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.32
+  Info:
+    - Added a consolidated native Factorio changelog covering the initial prototype and subsequent releases.
+    - Reconstructed early entries from development notes; verified later entries against retained packages. No gameplay changes.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.31
+  Bugfixes:
+    - Recover the original thruster and all installed planetary subsystems and Promethean Resonance Core when deconstructing a configured thruster.
+    - Handle player, robot and space-platform mining events. Preserve thruster quality and health; recovered subsystems are normal quality.
+    - If the mining buffer rejects a component, restore the configured thruster item rather than lose its installed parts.
+  Changes:
+    - Engineering components are marked for transfer to the space platform hub. Legacy configured items and prototype mining results remain supported.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.30
+  Features:
+    - Unlock the engineering bench after the first completed ETE research in the player force. Any of the five technologies qualifies.
+    - Add a native Tips and Tricks entry triggered by the first completed engineering technology, with instructions for opening the bench, selecting subsystems and using the platform hub.
+    - Display the configured engineering key binding in the tip.
+  Locale:
+    - Add English and Spanish discovery instructions and locked-bench messages.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.29
+  Features:
+    - Add disabled same-name reference recipes for all 21 modified thrusters to associate their entities, items and recipes in Factoriopedia. These recipes are not unlocked for crafting.
+    - Add individual Factoriopedia simulations for each configured thruster.
+  Changes:
+    - Name the six paired thrusters Helios (Vulcanus/Fulgora), Chimera (Vulcanus/Gleba), Janus (Vulcanus/Aquilo), Zephyr (Fulgora/Gleba), Aurora (Fulgora/Aquilo) and Endurance (Gleba/Aquilo).
+    - Use the R³ suffix to distinguish Promethean-resonant configurations. Preserve internal prototype identifiers.
+  Info:
+    - Native performance graph association is experimental and has not been confirmed in-game.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.28
+  Major Features:
+    - Introduce six regime-specific subsystem synergies. Installing two distinct planetary components activates their paired synergy.
+    - The Promethean Resonance Core triples the signed synergy bonuses, instead of tripling whole performance multipliers.
+  Balancing:
+    - Rebalance planetary fill threshold / propellant flow / effectivity factors: Vulcanus 0.90 / 1.40 / 0.95; Fulgora 1.02 / 1.05 / 1.25; Gleba 1.12 / 0.75 / 1.40; Aquilo 0.85 / 0.90 / 1.40.
+    - Reduce the core direct factors to 0.96 / 0.95 / 1.10 (fill / flow / effectivity).
+    - Electromagnetic Afterburner (Vulcanus/Fulgora): +25% maximum-endpoint flow; +75% with the core.
+    - Adaptive Combustion (Vulcanus/Gleba): +35% minimum-endpoint flow; +105% with the core.
+    - Thermal Differential Overdrive (Vulcanus/Aquilo): +18% maximum-endpoint effectivity; +54% with the core.
+    - Bioelectromagnetic Cruise (Fulgora/Gleba): +35% minimum-endpoint effectivity; +105% with the core.
+    - Superconductive Acceleration (Fulgora/Aquilo): -15% both fill thresholds; -45% with the core.
+    - Cryobiological Propellant Recovery (Gleba/Aquilo): -10% maximum-endpoint flow and +15% maximum-endpoint effectivity; -30% and +45% with the core.
+  Gui:
+    - Show installed and target subsystem synergies and their resonance amplification.
+    - Compare minimum- and maximum-regime performance separately. Extend normalized comparison bars to a 0-4x scale. Rated thrust describes the upper endpoint, not necessarily peak thrust.
+  Compatibility:
+    - Keep existing variant identifiers, installed configurations, recipes, technologies and graphics.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.27
+  Gui:
+    - Vertically center the title, selector, stock, status and detail of the Promethean component within its full-height card. Keep the 296-pixel frame.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.26
+  Gui:
+    - Align the upper edges of the planetary component cards, central schematic and Promethean card.
+    - Extend the Promethean card to the full 296-pixel height of the engineering schematic, with consistent horizontal separation.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.25
+  Info:
+    - Repackage the complete mod with matching version metadata. No gameplay or asset changes relative to 0.2.24.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.24
+  Graphics:
+    - Redesign the four Promethean subsystems using refined crimson materials rather than intact asteroid fragments.
+    - Make the Resonance Core visually integrate thermal fins, electromagnetic windings, biological damping and cryogenic cooling. Update its research artwork.
+    - Retain the fine crystal-dust icon and source-resolution graphics.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.23
+  Graphics:
+    - Replace Promethean item and research artwork with crimson designs. Represent crystal dust as a fine loose powder without a container.
+    - Include individual source-resolution graphics in the graphics directory for further editing; runtime item icons remain 64x64 and technology icons 256x256.
+    - Change the Promethean schematic connector to crimson.
+  Gui:
+    - Add a rated thrust comparison in GN, taking the thruster quality into account. Normalize against an unmodified thruster of identical quality.
+    - Use fixed-width symmetric component columns and remove external margins. Close incompatible benches left open by an older release.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.22
+  Locale:
+    - Refine English and Spanish engineering terminology, diagnostic tooltips, reference normalization labels and subsystem inventory status. Use explicit fill threshold, propellant flow and thrust effectivity terminology.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.21
+  Gui:
+    - Show the actual full-flow fill threshold as a percentage, with differences in percentage points. Use prototype values where available.
+    - Indicate earlier or later full-flow response with color; do not treat fill threshold as a universal efficiency score.
+    - Allow displayed thresholds above 100%; do not change tank capacity or performance factors.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.20
+  Bugfixes:
+    - Fix an invalid frame-style vertical spacing assignment by moving bench content into a vertical flow. Preserve the schematic and diagnostics.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.19
+  Major Features:
+    - Redesign the engineering bench with a larger technical thruster schematic and colored subsystem connections.
+    - Add installed-versus-target performance diagnostics, status indicators for installed, pending and missing components, and live platform hub stock.
+  Modding:
+    - Share performance factor definitions between runtime diagnostics and generated thruster prototypes. Preserve existing balance.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.18
+  Gui:
+    - Rename slots to Planetary Component Alpha, Planetary Component Beta and Promethean Resonance Core.
+    - Use consistent card widths and wrap component labels and status messages.
+  Locale:
+    - Update English and Spanish bench descriptions to match the schematic.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.17
+  Bugfixes:
+    - Preselect the actual installed subsystems when opening the engineering interface. Read the loadout from the entity prototype instead of relying on cached configuration.
+    - Initialize item selectors with their installed item.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.16
+  Balancing:
+    - Make Promethean crystal dust self-recycle rather than return its source ingredients. Retain productivity on the refining recipe.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.15
+  Balancing:
+    - Disable reverse recycling for all four final planetary components and the Promethean Resonance Core. Final components self-recycle instead of returning ingredients. Preserve intermediate recycling and quality behavior.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.14
+  Balancing:
+    - Set Vulcanus, Fulgora and Gleba engineering research to 3,500 units each, and Aquilo to 5,000 units; all take 30 seconds per unit and use the four common science packs plus their respective planetary science.
+    - Set Promethean engineering to 10,000 units at 60 seconds per unit, using all Space Age science packs except military and production.
+  Locale:
+    - Add descriptions for 22 component and intermediate items, their recipes, 21 configured thrusters and five engineering technologies in English and Spanish.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.13
+  Bugfixes:
+    - Add missing English and Spanish localization keys for configuration copy/paste, blueprint installation and schematic connections.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.12
+  Graphics:
+    - Add 17 custom transparent 64x64 intermediate item icons. Recipes inherit the corresponding item artwork. Preserve existing final component icons.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.11
+  Graphics:
+    - Restore a complete graphics directory including five final component icons, five research images and the engineering thruster sprite.
+  Bugfixes:
+    - Explicitly retain recipe and item visibility with matching subgroup, order and icon. Report missing required vanilla ingredients or categories instead of silently omitting recipes.
+  Compatibility:
+    - Add a migration to enable new recipes for already researched ETE technologies. Package the full mod with all required assets.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.10
+  Gui:
+    - Organize intermediates into dedicated rows following the vanilla planetary products. Place Promethean intermediates before science packs and final components in a dedicated Space row.
+    - Match recipe subgroup and ordering to the corresponding output item.
+  Graphics:
+    - Associate the five final components with their dedicated item icons.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.9
+  Major Features:
+    - Expand the four planetary manufacturing branches with three dedicated intermediates each. Introduce four advanced Promethean subsystem intermediates in addition to crystal dust.
+    - Build the final Promethean Resonance Core from interplanetary components and exactly two quantum processors.
+  Balancing:
+    - Allow productivity on intermediates but not on the final planetary components or Resonance Core.
+    - Set Promethean direct fill, flow and effectivity factors to 0.92, 0.90 and 1.20.
+  Modding:
+    - Organize item, recipe and technology definitions into separate planetary files.
+  Features:
+    - Support configuration copy/paste and tagged blueprints; construct the base thruster and install the recorded configuration using available platform hub components. Preserve native copy/paste controls.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.8
+  Bugfixes:
+    - Fix Apply reading empty slots because the selectors are nested in frames. Use recursive GUI lookup for component selection and duplicate validation.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.7
+  Bugfixes:
+    - Use the same canonical component ordering for generated prototypes and runtime configuration lookup.
+    - Correct variant localization and remove the obsolete item_index handler.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.6
+  Major Features:
+    - Replace dropdowns and checkbox with an engineering schematic, two filtered planetary component sockets and a dedicated Promethean core socket.
+    - Use the space platform hub inventory, including connected cargo-bay capacity, for component installation and removal instead of the player inventory. Refuse changes if the hub inventory is unavailable.
+  Changes:
+    - Expose Promethean crystal dust and its refining recipe as a combined Factoriopedia entry.
+  Bugfixes:
+    - Prevent duplicate planetary components in the schematic selectors.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.5
+  Changes:
+    - Show planetary components and the Resonance Core as combined item/recipe entries in Factoriopedia; keep internal variants and crystal dust hidden at this stage.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.4
+  Locale:
+    - Add English and Spanish names for all configured thruster variants, including their installed subsystems.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.3
+  Bugfixes:
+    - Remove unsupported runtime prototype max_health access. Guard optional fluid, color and entity operations and attempt restoration if replacement fails.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.2
+  Bugfixes:
+    - Replace unsupported fluidbox access with guarded fluid operations for Factorio 2.1.
+    - Prevent duplicate planetary component selection and validate again when applying a configuration.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.1
+  Bugfixes:
+    - Use prototypes.entity rather than game.entity_prototypes at runtime.
+    - Recognize Bioflux as a capsule so the Gleba branch is generated correctly. Log missing prototypes.
+  Changes:
+    - Hide internal engineering items, recipes and thruster variants in Factoriopedia.
+---------------------------------------------------------------------------------------------------
+Version: 0.2.0
+  Major Features:
+    - Early configurable thruster prototype: four independent planetary engineering branches (Vulcanus, Fulgora, Gleba and Aquilo), two planetary subsystem slots and an optional Promethean Resonance Core.
+    - Generate distinct thruster prototypes for supported loadouts and open the engineering interface with Ctrl+E on a placed thruster.
+    - Refine vanilla Promethium asteroid chunks into crystal dust for core manufacturing.
+  Info:
+    - Early development milestone reconstructed from subsequent release notes; original archive not retained.
+---------------------------------------------------------------------------------------------------
+Version: 0.1.0
+  Info:
+    - Initial experimental mod prototype for Factorio 2.1 and Space Age.
+  Compatibility:
+    - Update recipe declarations from category to categories for Factorio 2.1 in the corrected initial build.

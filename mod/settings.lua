@@ -1,0 +1,12 @@
+data:extend{{
+  type="bool-setting",
+  name="ete-verbose-diagnostics",
+  setting_type="runtime-global",
+  default_value=false,
+  order="a[diagnostics]"
+}}
+data:extend{
+  {type='string-setting',name='ete-install-notifications',setting_type='runtime-per-user',default_value='batch',allowed_values={'individual','batch','completed','none'},order='b[notifications]'},
+  {type='string-setting',name='ete-install-sound',setting_type='runtime-per-user',default_value='completed',allowed_values={'all','completed','none'},order='c[sound]'},
+  {type='int-setting',name='ete-install-slice-budget',setting_type='runtime-global',default_value=1,minimum_value=1,maximum_value=3,order='d[budget]'}
+}

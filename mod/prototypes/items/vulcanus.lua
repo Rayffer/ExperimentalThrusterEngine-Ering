@@ -1,0 +1,5 @@
+local h = require("prototypes.items.helpers")
+h.add_item("ete-vulcanus-combustion-liner", "tungsten-carbide", "a", 20, true, "ete-thruster-components", "vulcanus-combustion-liner.png")
+h.add_item("ete-refractory-ceramic", "calcite", "a", 100, true, "ete-vulcanus-intermediates", "vulcanus-refractory-ceramic.png")
+h.add_item("ete-tungsten-reinforcement", "tungsten-carbide", "b", 100, true, "ete-vulcanus-intermediates", "vulcanus-tungsten-reinforcement.png")
+h.add_item("ete-thermal-seal", "plastic-bar", "c", 100, true, "ete-vulcanus-intermediates", "vulcanus-thermal-seal.png")

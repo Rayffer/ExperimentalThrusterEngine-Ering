@@ -1,0 +1,5 @@
+local h = require("prototypes.items.helpers")
+h.add_item("ete-aquilo-cryogenic-regulator", "lithium-plate", "d", 20, true, "ete-thruster-components", "aquilo-cryogenic-regulator.png")
+h.add_item("ete-cryogenic-insulation", "lithium-plate", "a", 100, true, "ete-aquilo-intermediates", "aquilo-cryogenic-insulation.png")
+h.add_item("ete-superconductive-valve", "superconductor", "b", 100, true, "ete-aquilo-intermediates", "aquilo-superconductive-valve.png")
+h.add_item("ete-phase-stabilizer", "battery", "c", 100, true, "ete-aquilo-intermediates", "aquilo-phase-stabilizer.png")

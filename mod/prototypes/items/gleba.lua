@@ -1,0 +1,5 @@
+local h = require("prototypes.items.helpers")
+h.add_item("ete-gleba-bioadaptive-lattice", "bioflux", "c", 20, true, "ete-thruster-components", "gleba-bioadaptive-lattice.png")
+h.add_item("ete-enzyme-culture", "bioflux", "a", 100, true, "ete-gleba-intermediates", "gleba-enzyme-culture.png")
+h.add_item("ete-biofiber-mesh", "carbon-fiber", "b", 100, true, "ete-gleba-intermediates", "gleba-biofiber-mesh.png")
+h.add_item("ete-organic-binder", "jelly", "c", 100, true, "ete-gleba-intermediates", "gleba-organic-binder.png")

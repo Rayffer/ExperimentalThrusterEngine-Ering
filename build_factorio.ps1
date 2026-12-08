@@ -86,7 +86,7 @@ $expectedEntries = @($files | ForEach-Object {
     $relative = $_.FullName.Substring($prefix.Length).Replace('\', '/')
     "$packageName/$relative"
 })
-if ($expectedEntries -notcontains "$packageName/info.json") {
+if ($expectedEntries -cnotcontains "$packageName/info.json") {
     throw 'info.json no forma parte del paquete.'
 }
 
@@ -126,13 +126,51 @@ try {
         }
     } finally { $check.Dispose() }
 
-    # Replace an older build only after the new archive has been verified.
-    if ([System.IO.File]::Exists($destination)) {
-        $backup = "$tempZip.bak"
-        [System.IO.File]::Replace($tempZip, $destination, $backup)
-        Remove-Item -LiteralPath $backup -Force -ErrorAction Continue
-    } else {
+    # Windows resolves paths case-insensitively. A File.Replace can retain the
+    # old spelling, so move the previous file away before creating the final name.
+    $expectedFileName = "$packageName.zip"
+    $existing = @(Get-ChildItem -LiteralPath $output -Force | Where-Object {
+        [string]::Equals($_.Name, $expectedFileName, [StringComparison]::OrdinalIgnoreCase)
+    })
+    if ($existing.Count -gt 1) {
+        throw 'Hay varios archivos que solo se diferencian en mayusculas/minusculas.'
+    }
+    $backup = $null
+    $originalPath = $null
+    $published = $false
+    try {
+        if ($existing.Count -eq 1) {
+            if ($existing[0].PSIsContainer -or
+                ($existing[0].Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+                throw 'El destino existe y no es un archivo normal.'
+            }
+            $originalPath = $existing[0].FullName
+            $backup = "$tempZip.bak"
+            [System.IO.File]::Move($originalPath, $backup)
+        }
         [System.IO.File]::Move($tempZip, $destination)
+        $published = $true
+
+        # Enumerate the directory to verify the real on-disk spelling, not just
+        # whether a case-insensitive lookup of the expected path succeeds.
+        $actual = @(Get-ChildItem -LiteralPath $output -Force -File | Where-Object {
+            [string]::Equals($_.Name, $expectedFileName, [StringComparison]::OrdinalIgnoreCase)
+        })
+        if ($actual.Count -ne 1 -or
+            -not [string]::Equals($actual[0].Name, $expectedFileName, [StringComparison]::Ordinal)) {
+            throw "El nombre real del ZIP no coincide exactamente con $expectedFileName."
+        }
+    } catch {
+        if ($published -and [System.IO.File]::Exists($destination)) {
+            [System.IO.File]::Delete($destination)
+        }
+        if ($null -ne $backup -and [System.IO.File]::Exists($backup)) {
+            [System.IO.File]::Move($backup, $originalPath)
+        }
+        throw
+    }
+    if ($null -ne $backup -and [System.IO.File]::Exists($backup)) {
+        Remove-Item -LiteralPath $backup -Force -ErrorAction Continue
     }
     $size = (Get-Item -LiteralPath $destination).Length / 1MB
     Write-Host ('ZIP generado: {0} ({1:N2} MiB)' -f $destination, $size) -ForegroundColor Green

@@ -1,6 +1,7 @@
 -- Presentation only. Store plain counts and IDs, never live inventory snapshots.
 local M={}
 local WINDOW=300
+local QUIET=900 -- 15 simulation seconds of an empty queue before completion
 local function pref(player,key,default)
   local s=player.mod_settings
   local v=s and s[key]
@@ -76,6 +77,7 @@ function M.record(entity,paid,tick)
         entry=fresh(ship,tick); entry.mode=mode; entry.force=force.index; entry.surface=surface.index; by_player[key]=entry
       end
       entry.ship=ship
+      entry.idle_since=nil
       if mode=='individual' then
         local item=fresh(ship,tick); accumulate(item,entity.name,quality,paid); send(player,message(item,false),false)
       else
@@ -109,7 +111,9 @@ function M.flush(tick,pending,valid_thruster,dirty)
       if not player or not player.valid or not player.connected or player.force.index~=entry.force or pref(player,'ete-install-notifications','batch')~=entry.mode then
         entries[key]=nil
       else
-        local finished=not remaining[key]
+        if remaining[key] then entry.idle_since=nil
+        elseif not entry.idle_since then entry.idle_since=tick end
+        local finished=entry.idle_since~=nil and tick-entry.idle_since>=QUIET
         if finished or (entry.mode=='batch' and entry.count>0 and tick-entry.since>=WINDOW) then
           if entry.count>0 then send(player,message(entry,finished),finished)
           elseif finished and entry.mode~='individual' then send(player,{'ete.install-empty-summary',entry.ship},true)

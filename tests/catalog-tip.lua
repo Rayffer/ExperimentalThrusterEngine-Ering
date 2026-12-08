@@ -54,5 +54,5 @@ local function walk(w)
   for _,c in ipairs(w.children) do walk(c) end
 end
 walk(root)
-assert(slots==21 and cards==12 and counters==2 and unknown==11 and footers==2 and quality==1)
+assert(slots==21 and cards==12 and counters==1 and unknown==11 and footers==2 and quality==1)
 print('PASS: native tip init compiled and executed; 21 anonymous slots, 12 panels, 0/21, centered, no scrolling, no runtime scripts')

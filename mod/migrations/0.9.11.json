@@ -1,0 +1,28 @@
+{
+  "recipe": [
+    [
+      "ete-craft-vulcanus-combustion-liner",
+      "ete-vulcanus-combustion-liner"
+    ],
+    [
+      "ete-craft-fulgora-induction-coil",
+      "ete-fulgora-induction-coil"
+    ],
+    [
+      "ete-craft-gleba-bioadaptive-lattice",
+      "ete-gleba-bioadaptive-lattice"
+    ],
+    [
+      "ete-craft-aquilo-cryogenic-regulator",
+      "ete-aquilo-cryogenic-regulator"
+    ],
+    [
+      "ete-synthesize-promethium-core",
+      "ete-promethium-resonance-core"
+    ],
+    [
+      "ete-refine-promethium-chunk",
+      "ete-promethium-crystal-dust"
+    ]
+  ]
+}

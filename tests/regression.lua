@@ -120,7 +120,7 @@ data={raw={technology=tech,thruster={thruster={factoriopedia_simulation={init='-
 function data:extend(items) for _,v in ipairs(items) do self.raw[v.type]=self.raw[v.type] or {}; assert(not self.raw[v.type][v.name]); self.raw[v.type][v.name]=v end end
 require('prototypes.tips-and-tricks')
 local tips=data.raw['tips-and-tricks-item']; local n=0
-for id,tip in pairs(tips) do n=n+1; check(tip.starting_status=='unlocked' and not tip.dependencies and not tip.trigger,'documentation always visible '..id); if tip.image then local asset=tip.image:gsub('^__experimental%-thruster%-engine%-ering__/',''); local file=assert(io.open(asset,'rb')); file:close(); check(not asset:find('engineering-schematic',1,true),'no atlas in tips') end end
+for id,tip in pairs(tips) do n=n+1; check(tip.starting_status=='unlocked' and not tip.dependencies and not tip.trigger,'documentation always visible '..id); if tip.image then local asset=tip.image:gsub('^__experimental%-thruster%-engine%-ering%-assets__/','../assets/'); local file=assert(io.open(asset,'rb')); file:close(); check(not asset:find('engineering-schematic',1,true),'no atlas in tips') end end
 check(n==7,'seven tips')
 for _,id in ipairs({'performance','blueprints'}) do
   local scene=tips['ete-engineering-guide-'..id].simulation

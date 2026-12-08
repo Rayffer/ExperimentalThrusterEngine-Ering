@@ -3,7 +3,7 @@
 local callbacks,nth={},{}
 script={on_event=function(id,fn) callbacks[id]=fn end,on_nth_tick=function(n,fn) nth[n]=fn end,
   on_init=function() end,on_configuration_changed=function() end}
-defines={events=setmetatable({},{__index=function(_,k) return k end}),inventory={hub_main=1}}
+defines={events=setmetatable({},{__index=function(_,k) return k end}),inventory={hub_main=1},print_sound={never=0,use_player_settings=1}}
 local history=require('scripts.construction-history')
 local queue=require('scripts.queue-view')
 queue.mark=function() end; queue.clear_marker=function() end; queue.sync_markers=function() end; queue.refresh_all=function() end
@@ -141,3 +141,15 @@ local full,full_panels,full_counter=open_and_scan()
 check(#full==21 and full_counter[2]==21 and full_counter[3]==21,'all discovered')
 for i,slot in ipairs(full) do check(slot.enabled and slot.path==slots[i].path,'all discovered selectable in fixed positions') end
 print('PASS: strict spacing types and full catalog')
+
+-- Opening a bench on one platform and moving to another must discard the draft.
+for _,event_name in ipairs({'on_player_changed_surface','on_player_controller_changed'}) do
+ local screen=player.gui.screen
+ local bench=screen.add{type='frame',name='ete-thruster-engineering'}
+ local picker=screen.add{type='frame',name='ete-component-picker'}
+ storage.ete_open_entities[1]=rare
+ storage.ete_confirm_ticks={[1]=123}
+ callbacks[event_name]{player_index=1,tick=123}
+ assert(not bench.valid and not picker.valid and not storage.ete_open_entities[1] and not storage.ete_confirm_ticks[1],'discard bench draft and pending confirm')
+end
+print('PASS: surface/controller changes close the engineering bench and picker without applying')

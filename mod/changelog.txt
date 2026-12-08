@@ -1,4 +1,89 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.9.11
+Date: 2026-12-08
+  Changes:
+    - Split runtime code and graphics into the main and assets mods; pin the required assets version.
+    - Close the engineering bench on platform/controller changes; reject stale cross-surface drafts.
+    - Group completion sounds across staggered blueprint installations using a 15-second empty-queue interval; silence automatic discovery messages.
+    - Reduce crimson exhaust accents on Chimera, Janus and Aquilo R3; preserve other designs.
+    - Merge subsystem and dust recipe/item entries by matching prototype names; migrate old recipe IDs.
+    - Refine all English and Spanish thruster descriptions; resonant models read as engineering test observations.
+    - Remove duplicate discovery count above the design library grid.
+    - Rebase relative performance bonuses on final vanilla thruster performance and fuel boxes.
+    - Document untested multiplayer and request feedback.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.10
+Date: 2026-12-08
+  Changes:
+    - Strengthen crimson accents in R3 flame textures, especially near-white plasma, while preserving more family colour in saturated areas.
+    - Increase the R3 nozzle and luminous plume accents; retain smoke opacity, geometry and timing.
+    - Keep all standard thrusters, hardware, icons, balance and runtime logic unchanged.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.9
+Date: 2026-12-08
+  Changes:
+    - Add family-specific crimson flame lookup textures for all eleven R3 configurations.
+    - Add a restrained crimson accent to the nozzle light and native plume glow, preserving family colours and dark smoke.
+    - Preserve all standard variants, icons, reactor and synergy hardware, balance and runtime logic.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.8
+Date: 2026-12-08
+  Changes:
+    - Replace the compact R3 reactor with a taller armoured processed-promethium assembly on the upper central hull.
+    - Add a restrained crimson hull tint to resonant variants; preserve family hardware and exhaust colours.
+    - Update the reactor emission windows, R3 light atlases and engineering schematics.
+    - Retain shared body overlays, classic icons, balance and runtime logic.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.7
+Date: 2026-12-08
+  Changes:
+    - Replace the upper coupling with one compact processed-promethium reactor on every R3 thruster.
+    - Move the six synergy modules into the central bay above the moving nozzle fins.
+    - Share native body textures, family overlays and the common R3 overlay; retain matched masked light atlases.
+    - Refresh the engineering schematics; retain legacy icons, balance and runtime logic.
+    - Use tint-only fallback when native body or light layouts do not match.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.6
+Date: 2026-12-08
+  Changes:
+    - Replace all six synergy assemblies with individually rendered industrial hardware.
+    - Use authored emissive windows and family-specific propagation cycles in synchronized additive light atlases.
+    - Replace the crystal-shaped R3 artwork with a sealed reactor for processed promethium; keep the existing core item icon.
+    - Rebuild the 42 engineering schematics, preserve legacy thruster arrow icons and R3 badges.
+    - No changes to balance, recipes, runtime logic or identifiers.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.5
+Date: 2026-12-08
+  Changes:
+    - Restore native thruster icons with family-coloured arrows and R3 badges for all designs.
+    - Integrate refined raster artwork for all 21 variants, with a consistent resonance core and separate mounting zones.
+    - Use paired full body and additive light atlases, and rebuild the 42 engineering bench cells.
+    - Preserve existing gameplay, balance, identifiers and runtime scripts.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.4
+Date: 2026-12-08
+  Changes:
+    - Complete the animated visual overhaul for all ten standard thruster families and the dedicated resonance-only R3 design.
+    - Reuse the new animated family atlases for all R3 variants, layering the Promethean resonance hardware and glow on top of the upgraded bodies.
+    - Add bespoke looks for Gleba, Aquilo, Chimera, Janus, Zephyr, Aurora and Endurance, and refresh the engineering bench schematic atlas.
+    - No gameplay, balance, queue or localisation changes.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.3
+Date: 2026-12-08
+  Changes:
+    - Replace geometric pilot modules with textured refractory armor, induction coils and a curved Helios afterburner collar.
+    - Regenerate body, additive light and icon assets for standard Vulcanus, Fulgora and Helios using the 0.9.2 frame-tracking pipeline.
+    - Include high-resolution AI-assisted component artwork in the development package.
+    - No gameplay or balance changes. In-game visual validation and native PNG regeneration remain pending.
+---------------------------------------------------------------------------------------------------
+Version: 0.9.2
+Date: 2026-12-08
+  Changes:
+    - Revert the 0.9.1 overlays; test complete native body and illumination atlas replacements for standard Vulcanus, Fulgora and Helios.
+    - Track individual mechanical mounts across 64 frames and mask obsolete light details. Other variants retain 0.9.0 graphics.
+    - Preview assets are derived from reduced WebP reference files; regenerate with original PNGs before release.
+    - No gameplay or balance changes.
+---------------------------------------------------------------------------------------------------
 Version: 0.9.0
 Date: 2026-12-07
   Changes:

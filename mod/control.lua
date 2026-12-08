@@ -144,6 +144,12 @@ local function destroy_gui(player)
 end
 
 
+-- player.surface is the viewed surface, not physical_surface (remote view).
+local function same_viewed_surface(player,entity)
+  local viewed=safe_get(player,"surface")
+  return valid_thruster(entity) and viewed and viewed.index==entity.surface.index
+end
+
 local function platform_inventory(entity)
   local surface = safe_get(entity, "surface")
   local platform = safe_get(surface, "platform")
@@ -199,7 +205,12 @@ local function discover(entity, player)
   if not discovery.record(storage.ete_discovered,force.index,entity.name,loadout) then return end
   -- A successful paid installation is shared by the entire force, including automation.
   if player or not storage.ete_importing_discoveries then
-    force.print({"ete.design-discovered", prototypes.entity[entity.name].localised_name})
+    -- Automatic discoveries must not bypass the install sound preference.
+    if player then
+      force.print({"ete.design-discovered", prototypes.entity[entity.name].localised_name})
+    else
+      force.print({"ete.design-discovered", prototypes.entity[entity.name].localised_name},{sound=defines.print_sound.never})
+    end
   end
 end
 
@@ -386,7 +397,7 @@ local function refresh_gui(player)
   if not (frame and frame.valid) then return end
   if not research.is_unlocked(player.force) then destroy_gui(player); return end
   local entity=storage.ete_open_entities and storage.ete_open_entities[player.index]
-  if not valid_thruster(entity) then destroy_gui(player); return end
+  if not same_viewed_surface(player,entity) then destroy_gui(player); return end
   local diagram=find_child(frame,"ete-diagram")
   -- Old GUI may survive a mod update in an existing save.
   if not diagram or not find_child(frame,"ete-bar-min_efficiency") or not find_child(frame,"ete-synergy-target") then destroy_gui(player); return end
@@ -593,7 +604,7 @@ end
 local function select_component(player, slot_name, item)
   local frame=player.gui.screen[GUI_NAME]
   local entity=storage.ete_open_entities and storage.ete_open_entities[player.index]
-  if not (frame and frame.valid and valid_thruster(entity)) then return end
+  if not (frame and frame.valid and same_viewed_surface(player,entity)) then destroy_gui(player); return end
   local slot=find_child(frame,slot_name)
   if not slot or not slot.tags.ete_fixed_slot then return end
   if slot_name==SLOT_NAMES[3] and not research.item_unlocked(player.force,PROM_ITEM) then return end
@@ -617,7 +628,7 @@ end
 local function open_component_picker(player, slot_name)
   local frame=player.gui.screen[GUI_NAME]
   local entity=storage.ete_open_entities and storage.ete_open_entities[player.index]
-  if not (frame and frame.valid and valid_thruster(entity)) then return end
+  if not (frame and frame.valid and same_viewed_surface(player,entity)) then destroy_gui(player); return end
   if slot_name==SLOT_NAMES[3] and not research.item_unlocked(player.force,PROM_ITEM) then return end
   local old=player.gui.screen[PICKER_NAME]
   local same=old and old.valid and old.tags.slot==slot_name
@@ -854,7 +865,7 @@ end
 local function apply_from_gui(player, remove_all, close_after)
   local frame = player.gui.screen[GUI_NAME]
   local entity = storage.ete_open_entities and storage.ete_open_entities[player.index]
-  if not (frame and frame.valid and valid_thruster(entity)) then destroy_gui(player); return end
+  if not (frame and frame.valid and same_viewed_surface(player,entity)) then destroy_gui(player); return end
   local modules, promethium = {}, false
   if not remove_all then
     local first = selected_module(frame, "ete-slot-one")
@@ -1181,6 +1192,14 @@ script.on_event(defines.events.on_player_changed_force, function(event)
   local player=game.get_player(event.player_index)
   if player then close_catalog(player); destroy_gui(player); notify_engineering_guide(player) end
 end)
+local function close_bench_on_view_change(event)
+  local player=game.get_player(event.player_index)
+  if player and storage.ete_open_entities and storage.ete_open_entities[player.index] then
+    destroy_gui(player)
+  end
+end
+script.on_event(defines.events.on_player_changed_surface,close_bench_on_view_change)
+script.on_event(defines.events.on_player_controller_changed,close_bench_on_view_change)
 script.on_event(defines.events.on_forces_merged,function(event)
   discovery.merge(storage.ete_discovered or {},event.source_index,event.destination.index)
   for _,player in pairs(event.destination.connected_players) do close_catalog(player) end
@@ -1244,7 +1263,7 @@ script.on_event(defines.events.on_gui_click, function(event)
   elseif event.element.name == "ete-catalog-close" then close_catalog(player)
   elseif event.element.name == "ete-cancel-pending" then
     local entity=storage.ete_open_entities and storage.ete_open_entities[player.index]
-    if valid_thruster(entity) and not unpaid_for(entity) then clear_pending(entity.unit_number); open_gui(player,entity) end
+    if same_viewed_surface(player,entity) and not unpaid_for(entity) then clear_pending(entity.unit_number); open_gui(player,entity) end
   elseif event.element.name == "ete-apply" then apply_from_gui(player, false)
   elseif event.element.name == "ete-remove" then apply_from_gui(player, true)
   elseif event.element.name == "ete-close" then destroy_gui(player) end

@@ -8,9 +8,9 @@ package.loaded['prototypes.thruster-appearance']={apply=function() end}
 local base={fluid_volume=0.1,fluid_usage=0.5,effectivity=1}
 data={raw={thruster={thruster={type="thruster",min_performance=copy(base),max_performance=copy(base)}},item={thruster={type="item"}},recipe={}}}
 for _,c in ipairs(require('shared.performance').components) do
- data.raw.item[c.item]={}; data.raw.recipe['ete-craft-'..c.key]={}
+ data.raw.item[c.item]={}; data.raw.recipe[c.item]={}
 end
-data.raw.item['ete-promethium-resonance-core']={};data.raw.recipe['ete-synthesize-promethium-core']={}
+data.raw.item['ete-promethium-resonance-core']={};data.raw.recipe['ete-promethium-resonance-core']={}
 function data:extend(items)
  for _,item in ipairs(items) do self.raw[item.type]=self.raw[item.type] or {};self.raw[item.type][item.name]=item end
 end
@@ -25,3 +25,16 @@ for name,e in pairs(data.raw.thruster) do
  end
 end
 assert(count==21,count);print('PASS: all 21 generated entities and corresponding items use distinct valid flavor keys')
+
+-- Simulate another mod changing vanilla in data-updates after ETE generated its variants.
+local original={};for name,e in pairs(data.raw.thruster) do if name~='thruster' then original[name]={min=copy(e.min_performance),max=copy(e.max_performance)} end end
+local vanilla=data.raw.thruster.thruster
+for _,k in ipairs({'min_performance','max_performance'}) do vanilla[k].effectivity=vanilla[k].effectivity*5;vanilla[k].fluid_usage=vanilla[k].fluid_usage*2;vanilla[k].fluid_volume=vanilla[k].fluid_volume*3 end
+vanilla.fuel_fluid_box={volume=500};vanilla.oxidizer_fluid_box={volume=400}
+require('data-final-fixes')
+local function eq(a,b) assert(math.abs(a-b)<1e-10,tostring(a)..' != '..tostring(b)) end
+for name,e in pairs(data.raw.thruster) do if name~='thruster' then
+ for _,k in ipairs({'min','max'}) do local p=e[k..'_performance'];local old=original[name][k];eq(p.effectivity,old.effectivity*5);eq(p.fluid_usage,old.fluid_usage*2);eq(p.fluid_volume,old.fluid_volume*3) end
+ assert(e.fuel_fluid_box.volume==500 and e.oxidizer_fluid_box.volume==400 and e.fuel_fluid_box~=vanilla.fuel_fluid_box)
+end end
+print('PASS: 21 variants inherit 5x effectiveness, 2x usage, 3x fluid volume and changed fluid boxes; relative multipliers unchanged')

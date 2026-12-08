@@ -1,11 +1,17 @@
 ﻿# Build a Factorio Mod Portal ZIP (Windows PowerShell 5.1 / PowerShell 7).
-# Place this script at the repository root. All runtime files go in mod/.
+# Place this script at the repository root. Runtime code is in mod/, graphics in assets/.
 # No exclusion list: everything in the selected source directory is packaged.
 [CmdletBinding()]
 param(
     [string]$SourceDirectory = 'mod',
     [string]$OutputDirectory = 'dist'
 )
+
+if (-not $PSBoundParameters.ContainsKey('SourceDirectory')) {
+    & $PSCommandPath -SourceDirectory assets -OutputDirectory $OutputDirectory
+    & $PSCommandPath -SourceDirectory mod -OutputDirectory $OutputDirectory
+    return
+}
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -44,6 +50,23 @@ if ($name -notmatch '^[A-Za-z0-9_-]+$' -or $version -notmatch '^\d+\.\d+\.\d+$')
     throw 'info.json debe contener un nombre valido y una version X.Y.Z.'
 }
 $packageName = "${name}_${version}"
+# Require the complete generated atlas set when packaging the graphics mod.
+if ($name -ceq 'experimental-thruster-engine-ering-assets') {
+    $families = @('vulcanus','fulgora','gleba','aquilo','afterburner','adaptive-combustion','thermal-overdrive','bioelectromagnetic-cruise','superconductive-acceleration','propellant-recovery')
+    $models = @($families) + @($families | ForEach-Object { "$_-r3" }) + @('resonance-r3')
+    foreach ($model in $models) {
+        foreach ($part in 1,2) {
+            $asset = Join-Path $source "graphics/thruster-appearance/complete/$model-light-$part.png"
+            if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing generated atlas: $asset" }
+        }
+    }
+    foreach ($model in (@($families) + @('resonance-r3'))) {
+        foreach ($part in 1,2) {
+            $asset = Join-Path $source "graphics/thruster-appearance/complete/$model-overlay-$part.png"
+            if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing generated atlas: $asset" }
+        }
+    }
+}
 
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { $OutputDirectory = 'dist' }
 if (-not [System.IO.Path]::IsPathRooted($OutputDirectory)) {

@@ -1,0 +1,500 @@
+{
+  "Vulcanus": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "vulcanus": [
+        16,
+        209,
+        248,
+        314
+      ]
+    }
+  },
+  "Fulgora": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "fulgora": [
+        19,
+        80,
+        244,
+        195
+      ]
+    }
+  },
+  "Gleba": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "gleba": [
+        21,
+        212,
+        243,
+        312
+      ]
+    }
+  },
+  "Aquilo": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "aquilo": [
+        21,
+        87,
+        243,
+        187
+      ]
+    }
+  },
+  "Helios": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "vulcanus": [
+        16,
+        209,
+        248,
+        314
+      ],
+      "fulgora": [
+        19,
+        80,
+        244,
+        195
+      ],
+      "afterburner": [
+        90,
+        253,
+        173,
+        323
+      ]
+    }
+  },
+  "Chimera": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "vulcanus": [
+        16,
+        209,
+        248,
+        314
+      ],
+      "gleba": [
+        21,
+        87,
+        242,
+        187
+      ],
+      "chimera": [
+        90,
+        252,
+        173,
+        324
+      ]
+    }
+  },
+  "Janus": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "vulcanus": [
+        16,
+        209,
+        248,
+        314
+      ],
+      "aquilo": [
+        21,
+        87,
+        243,
+        187
+      ],
+      "janus": [
+        90,
+        256,
+        173,
+        320
+      ]
+    }
+  },
+  "Zephyr": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "gleba": [
+        21,
+        212,
+        243,
+        312
+      ],
+      "fulgora": [
+        19,
+        80,
+        244,
+        195
+      ],
+      "zephyr": [
+        90,
+        255,
+        173,
+        322
+      ]
+    }
+  },
+  "Aurora": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "aquilo": [
+        21,
+        212,
+        244,
+        312
+      ],
+      "fulgora": [
+        19,
+        80,
+        244,
+        195
+      ],
+      "aurora": [
+        90,
+        259,
+        173,
+        317
+      ]
+    }
+  },
+  "Endurance": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "gleba": [
+        21,
+        212,
+        243,
+        312
+      ],
+      "aquilo": [
+        21,
+        87,
+        243,
+        187
+      ],
+      "endurance": [
+        90,
+        255,
+        173,
+        321
+      ]
+    }
+  },
+  "Resonance R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Vulcanus R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "vulcanus": [
+        16,
+        209,
+        248,
+        314
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Fulgora R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "fulgora": [
+        19,
+        80,
+        244,
+        195
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Gleba R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "gleba": [
+        21,
+        212,
+        243,
+        312
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Aquilo R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "aquilo": [
+        21,
+        87,
+        243,
+        187
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Helios R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "vulcanus": [
+        16,
+        209,
+        248,
+        314
+      ],
+      "fulgora": [
+        19,
+        80,
+        244,
+        195
+      ],
+      "afterburner": [
+        90,
+        253,
+        173,
+        323
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Chimera R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "vulcanus": [
+        16,
+        209,
+        248,
+        314
+      ],
+      "gleba": [
+        21,
+        87,
+        242,
+        187
+      ],
+      "chimera": [
+        90,
+        252,
+        173,
+        324
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Janus R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "vulcanus": [
+        16,
+        209,
+        248,
+        314
+      ],
+      "aquilo": [
+        21,
+        87,
+        243,
+        187
+      ],
+      "janus": [
+        90,
+        256,
+        173,
+        320
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Zephyr R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "gleba": [
+        21,
+        212,
+        243,
+        312
+      ],
+      "fulgora": [
+        19,
+        80,
+        244,
+        195
+      ],
+      "zephyr": [
+        90,
+        255,
+        173,
+        322
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Aurora R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "aquilo": [
+        21,
+        212,
+        244,
+        312
+      ],
+      "fulgora": [
+        19,
+        80,
+        244,
+        195
+      ],
+      "aurora": [
+        90,
+        259,
+        173,
+        317
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  },
+  "Endurance R³": {
+    "maximum_overlap_pixels": 0,
+    "frames_with_overlap": 0,
+    "pairs": {},
+    "clipped_parts": 0,
+    "tracked_bounds": {
+      "gleba": [
+        21,
+        212,
+        243,
+        312
+      ],
+      "aquilo": [
+        21,
+        87,
+        243,
+        187
+      ],
+      "endurance": [
+        90,
+        255,
+        173,
+        321
+      ],
+      "resonance": [
+        89,
+        18,
+        174,
+        187
+      ]
+    }
+  }
+}

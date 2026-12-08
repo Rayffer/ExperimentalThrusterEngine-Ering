@@ -1,0 +1,11 @@
+{
+  "author": "Rayffer",
+  "factorio_version": "2.1",
+  "name": "experimental-thruster-engine-ering-assets",
+  "version": "0.9.11",
+  "title": "Experimental Thruster Engine-ering - Assets",
+  "dependencies": [
+    "base >= 2.1.0"
+  ],
+  "description": "Shared graphics for Experimental Thruster Engine-ering. Install the main mod to play."
+}

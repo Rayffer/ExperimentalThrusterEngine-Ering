@@ -1,0 +1,6 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.9.11
+Date: 2026-12-08
+  Changes:
+    - Initial standalone ETE graphics package.
+    - Soften the crimson accents of Chimera, Janus and Aquilo R3.

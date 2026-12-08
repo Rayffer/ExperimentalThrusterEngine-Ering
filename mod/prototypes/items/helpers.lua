@@ -17,7 +17,7 @@ local function make_component_item(name, source, order, visible, stack_size, sub
     item.moved_to_hub_when_building = true
   end
   if custom_icon then
-    item.icon = "__experimental-thruster-engine-ering__/graphics/icons/" .. custom_icon
+    item.icon = "__experimental-thruster-engine-ering-assets__/graphics/icons/" .. custom_icon
     item.icon_size = 64
   elseif source.icons then
     item.icons = table.deepcopy(source.icons)

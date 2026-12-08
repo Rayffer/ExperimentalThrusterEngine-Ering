@@ -1,7 +1,7 @@
 -- Documentation is visible independently of technology unlocks. New IDs
 -- avoid inheriting locked per-player tip states from versions 0.6.0/0.6.1.
 local category="ete-engineering"
-local assets="__experimental-thruster-engine-ering__/graphics/tips/"
+local assets="__experimental-thruster-engine-ering-assets__/graphics/tips/"
 data:extend{{type="tips-and-tricks-item-category",name=category,order="z[ete]"}}
 local function tip(suffix,order,tag,options)
   local t={type="tips-and-tricks-item",name="ete-engineering-guide-"..suffix,

@@ -2,7 +2,7 @@
 -- Preserve the original ordering: first slot, second slot, core off/on.
 local sprites={}
 local planets={"empty","vulcanus","fulgora","gleba","aquilo"}
-local root="__experimental-thruster-engine-ering__/graphics/gui/"
+local root="__experimental-thruster-engine-ering-assets__/graphics/gui/"
 local width,height,columns=226,296,7
 for _,first in ipairs(planets) do
   for _,second in ipairs(planets) do

@@ -8,7 +8,7 @@ Research specialized thruster subsystems, install them and find out which thrust
 
 **AI disclosure and community artwork**
 
-I developed this mod with the help of AI, from code to sprites. The custom sprites are placeholders, so if you happen to like the mod and would like to contribute your own artwork, from item and technology sprites to complete thruster modifications, you are more than welcome to do so.
+I developed this mod with the help of AI, from code to sprites. The custom sprites are AI-assisted artwork, so if you happen to like the mod and would like to contribute your own artwork, from item and technology sprites to complete thruster modifications, you are more than welcome to do so.
 
 Just open a [pull request here](https://github.com/Rayffer/Experimental-Thruster-Engine-Ering).
 
@@ -39,7 +39,9 @@ Just open a [pull request here](https://github.com/Rayffer/Experimental-Thruster
 - Space Age.
 - Native interoperability with [Thruster Efficiency Reader](https://mods.factorio.com/mod/thruster-efficiency-reader) verified.
 - Tested alongside multiple other thruster mods.
-- Multiplayer testing is still pending.
+- **Multiplayer has not been tested.** If you use ETE in multiplayer, please share your experience and report any issues, especially desyncs or simultaneous engineering actions.
+- Requires `experimental-thruster-engine-ering-assets` (matching assets version from `info.json`). Install both ZIPs; future code-only releases may reuse the same assets package.
+- ETE recalculates its relative performance bonuses from the vanilla thruster during `data-final-fixes`. Mods changing vanilla after ETE in that same stage may need an explicit load-order dependency.
 
 Bug reports, balance feedback and artistic contributions are welcome.
 

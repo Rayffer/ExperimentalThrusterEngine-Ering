@@ -30,4 +30,6 @@ with tempfile.TemporaryDirectory() as tmp:
 for test in sorted(tests.glob('*.lua')):
     run([lua, str(test)])
 run([sys.executable, str(tests / 'localisation.py')])
+run([sys.executable, str(tests / 'appearance-pilot.py')])
+run([sys.executable, str(tests / 'synergy-emission.py')])
 print('PASS: all suites', flush=True)

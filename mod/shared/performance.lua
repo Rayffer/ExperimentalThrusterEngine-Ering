@@ -48,4 +48,13 @@ local function multipliers(modules, prom, endpoint)
   end
   return f
 end
-return {components=components,by_key=by_key,core=core,synergy=synergy,multipliers=multipliers}
+-- Copy the final vanilla curve before applying ETE's relative multipliers.
+local function scaled_point(point,modules,prom,endpoint)
+  local p=table.deepcopy(point)
+  local f=multipliers(modules,prom,endpoint)
+  p.fluid_volume=p.fluid_volume*f.volume
+  p.fluid_usage=p.fluid_usage*f.usage
+  p.effectivity=p.effectivity*f.efficiency
+  return p
+end
+return {scaled_point=scaled_point,components=components,by_key=by_key,core=core,synergy=synergy,multipliers=multipliers}

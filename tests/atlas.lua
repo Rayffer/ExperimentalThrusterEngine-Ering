@@ -51,9 +51,9 @@ for i,row in ipairs(expected) do
   local s=actual[i]
   assert(s.name==row[1] and s.x==row[2] and s.y==row[3],row[1])
   assert(s.type=="sprite" and s.width==226 and s.height==296 and s.scale==1,row[1])
-  assert(s.filename=="__experimental-thruster-engine-ering__/graphics/gui/engineering-schematic.png",row[1])
+  assert(s.filename=="__experimental-thruster-engine-ering-assets__/graphics/gui/engineering-schematic.png",row[1])
 end
 local s=actual[#actual]
 assert(s.name=="ete-queue-waiting" and s.type=="sprite" and s.width==64 and s.height==64 and s.scale==1)
-assert(s.filename=="__experimental-thruster-engine-ering__/graphics/gui/queue-waiting.png")
+assert(s.filename=="__experimental-thruster-engine-ering-assets__/graphics/gui/queue-waiting.png")
 print("PASS: all 42 atlas cells and waiting marker match the 0.7.0 definitions")

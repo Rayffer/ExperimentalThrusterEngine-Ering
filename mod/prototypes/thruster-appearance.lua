@@ -1,8 +1,8 @@
--- Selective rendering: native Space Age body with synchronized component overlays.
--- Exhaust lookup textures and existing propulsion illumination are unchanged.
+-- Shared body overlays and paired masked light atlases; preserve vanilla icon markers.
+-- Native rendering pipeline; R3 uses a dedicated crimson flame lookup and plume accents.
 local appearance={}
 local performance=require("shared.performance")
-local path="__experimental-thruster-engine-ering__/graphics/thruster-appearance/"
+local path="__experimental-thruster-engine-ering-assets__/graphics/thruster-appearance/"
 local palette={
   ["vulcanus"]={body={1.0000,0.7500,0.5900}, exhaust={1.0000,0.3882,0.2118}},
   ["fulgora"]={body={0.8800,0.7000,1.0000}, exhaust={0.9059,0.3490,0.7882}},
@@ -16,6 +16,11 @@ local palette={
   ["propellant-recovery"]={body={0.6500,1.0000,0.9400}, exhaust={0.2157,0.8863,0.8392}},
   ["resonance"]={body={1.0000,0.4800,0.5600}, exhaust={0.9412,0.2667,0.3922}},
 }
+-- Mix towards crimson at the existing peak channel, preserving the family colour.
+local function crimson_mix(t,amount)
+  local peak=math.max(t[1],t[2],t[3])
+  return {t[1]*(1-amount)+peak*amount,t[2]*(1-amount)+peak*0.12*amount,t[3]*(1-amount)+peak*0.34*amount}
+end
 local function family(keys)
   local synergy=performance.synergy(keys)
   if synergy then return synergy.id end
@@ -30,6 +35,16 @@ local function tint_sprite(s,t)
     local old=s.tint
     -- Preserve existing alpha, especially additive visualisations.
     s.tint={r=t[1],g=t[2],b=t[3],a=old and (old.a or old[4] or 1) or 1}
+  end
+end
+-- Multiply only the hull tint; leave family hardware, arrows and shadows intact.
+local function tint_resonant_hull(s)
+  if type(s)~="table" then return end
+  if s.layers then
+    for _,layer in pairs(s.layers) do tint_resonant_hull(layer) end
+  elseif not (s.draw_as_shadow or s.draw_as_light or s.draw_as_glow) then
+    local c=s.tint or {}
+    s.tint={r=(c.r or c[1] or 1),g=(c.g or c[2] or 1)*0.82,b=(c.b or c[3] or 1)*0.86,a=c.a or c[4] or 1}
   end
 end
 -- Only attach the overlays to the exact native sheet layout they were built for.
@@ -53,35 +68,41 @@ local function native_body_layer(animation)
   end
 end
 local warned=false
-local function add_details(g,keys,prom)
-  local base=native_body_layer(g.animation)
-  if not base then
-    if not warned then
-      log("[ETE] Thruster atlas differs from expected native layout; localized body overlays skipped.")
-      warned=true
+local native_path="__space-age__/graphics/entity/thruster/"
+local function replace_atlases(g,model,prom)
+  local body=g.animation
+  if not body or body.layers or not native_body_layer(body) then return false end
+  local light
+  for _,v in pairs(g.working_visualisations or {}) do
+    local a=v.animation
+    if v.fadeout and a and not a.layers and a.width==384 and a.height==832
+      and a.frame_count==64 and a.line_length==8 and a.lines_per_file==4
+      and a.filenames and #a.filenames==2
+      and a.filenames[1]==native_path.."thruster-light-1.png"
+      and a.filenames[2]==native_path.."thruster-light-2.png" then
+      light=a; break
     end
-    return
   end
-  local layers=g.animation.layers or {g.animation}
-  local function overlay(name,glow)
-    local layer=table.deepcopy(base)
-    layer.filenames={path..name.."-detail-1.png",path..name.."-detail-2.png"}
-    layer.tint=nil
-    layer.apply_runtime_tint=false
-    layer.draw_as_shadow=false
-    layer.draw_as_light=false
-    layer.draw_as_glow=glow or false
-    layer.blend_mode=glow and "additive" or "normal"
-    -- Standard straight-alpha PNG; let the engine premultiply on loading.
-    layer.premul_alpha=true
-    layers[#layers+1]=layer
+  if not light then return false end
+  local prefix=path.."complete/"..model..(prom and "-r3" or "")
+  local layers={body}
+  local function overlay(stem)
+    local a=table.deepcopy(body)
+    a.filenames={path.."complete/"..stem.."-overlay-1.png",path.."complete/"..stem.."-overlay-2.png"}
+    a.tint=nil
+    a.apply_runtime_tint=false
+    a.draw_as_shadow=false
+    a.draw_as_light=false
+    a.draw_as_glow=false
+    a.blend_mode="normal"
+    a.premul_alpha=true
+    layers[#layers+1]=a
   end
-  for _,key in ipairs(keys) do overlay(string.match(key,"^[^-]+"),false) end
-  if prom then
-    overlay("resonance",false)
-    overlay("resonance-glow",true)
-  end
+  if model~="resonance" then overlay(model) end
+  if prom then overlay("resonance-r3") end
   g.animation={layers=layers}
+  light.filenames={prefix.."-light-1.png",prefix.."-light-2.png"}
+  return light
 end
 local function icon_for(proto,model,prom)
   local icons=proto.icons and table.deepcopy(proto.icons) or {{icon=proto.icon,icon_size=proto.icon_size or 64}}
@@ -94,25 +115,33 @@ end
 function appearance.apply(ent,item,keys,prom)
   local model=family(keys)
   local p=palette[model]
-  local body=prom and palette.resonance.body or p.body
+  local body=prom and {p.body[1],p.body[2]*0.88,p.body[3]*0.91} or p.body
+  local strength=(model=="aquilo" or model=="adaptive-combustion" or model=="thermal-overdrive") and 0.65 or 1
+  local exhaust=prom and crimson_mix(p.exhaust,(model=="resonance" and 0.55 or 0.42)*strength) or p.exhaust
+  local plume=prom and crimson_mix(p.exhaust,(model=="resonance" and 0.45 or 0.34)*strength) or p.exhaust
   local g=ent.graphics_set
+  local paired_light=false
   if g then
-    add_details(g,keys,prom)
-    -- Leave ordinary connection metal untouched. Preserve the exact 0.5.1
-    -- treatment of propulsion lighting, flame sprites and plume visualizations.
+    if prom then tint_resonant_hull(g.animation) end
+    paired_light=replace_atlases(g,model,prom)
+    if not paired_light and not warned then
+      log("[ETE] Thruster atlas differs from expected native layout; using tint-only fallback to avoid unpaired light and old mount artifacts.")
+      warned=true
+    end
+    -- Leave connections and paired emissive hardware untouched. Tint only unpaired exhaust light.
     for _,visual in pairs(g.working_visualisations or {}) do
-      if not (visual.name and string.match(visual.name,"^pipe%-")) then
-        tint_sprite(visual.animation,visual.fadeout and p.exhaust or body)
+      if visual.animation~=paired_light and not (visual.name and string.match(visual.name,"^pipe%-")) then
+        tint_sprite(visual.animation,visual.fadeout and exhaust or body)
       end
     end
     if g.flame_effect then
-      g.flame_effect.filename=path..model.."-flame.png"
+      g.flame_effect.filename=path..model..(prom and "-r3" or "").."-flame.png"
     end
-    if g.flame then tint_sprite(g.flame,p.exhaust) end
+    if g.flame then tint_sprite(g.flame,exhaust) end
   end
   for _,visual in pairs(ent.plumes and ent.plumes.stateless_visualisations or {}) do
     if visual.animation and visual.animation.draw_as_glow then
-      tint_sprite(visual.animation,p.exhaust)
+      tint_sprite(visual.animation,plume)
     end
   end
   icon_for(ent,model,prom)

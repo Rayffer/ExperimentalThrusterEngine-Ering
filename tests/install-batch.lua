@@ -67,6 +67,9 @@ for t=601,4000 do
 end
 assert(completion and stats.removes==1000 and not engines[500].disabled_by_script,'all 500 paid')
 assert(stocks[part..':normal']==0 and stocks[core..':rare']==0,'quality respected')
+assert(#msgs[2]==0,'do not complete while the queue may receive another blueprint wave')
+for t=completion+1,completion+960 do tick(t) end
+completion=completion+960
 assert(#msgs[2]==1 and msgs[2][1].opts.sound==0,'completion only')
 assert(#msgs[3]==0,'disabled receives nothing')
 assert(#msgs[4]==501 and msgs[4][501].opts.sound==1,'individual plus completion')

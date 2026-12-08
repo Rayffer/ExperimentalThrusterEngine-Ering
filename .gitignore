@@ -5,3 +5,6 @@ __pycache__/
 .vs/
 .vscode/
 .idea/
+artwork/visual-complete/renders/
+*.tmp
+.venv/

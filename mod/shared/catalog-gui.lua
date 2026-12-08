@@ -67,7 +67,6 @@ function M.build(root,opts)
       if name then total=total+1; if designs[name] then discovered=discovered+1 end end
     end
   end
-  label(frame,nil,{"ete.catalog-discovered-count",discovered,total},690,COLORS.blue)
   -- Natural-size grid: no scroll pane, no capped container or card height.
   local body=frame.add{type="table",column_count=3}
   body.style.horizontal_spacing=6; body.style.vertical_spacing=4

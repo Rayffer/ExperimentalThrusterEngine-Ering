@@ -8,26 +8,13 @@ if not (base_thruster and base_item) then
   return
 end
 
--- GUI ghost sprite: dedicated asset shipped with the mod
--- (graphics/thruster-ghost.png, a clean RGBA crop of the thruster body).
--- Using our own file avoids depending on the thruster sprite atlas, whose
--- members (flame, background, pipes, tint masks) are unusable individually.
-local ghost_size = 112
-local ghost_w, ghost_h = 298, 553
-add{
-  type="sprite", name="ete-thruster-ghost",
-  filename="__experimental-thruster-engine-ering__/graphics/thruster-ghost.png",
-  size={ghost_w, ghost_h},
-  scale=ghost_size / math.max(ghost_w, ghost_h)
-}
-
 local performance = require("shared.performance")
 local loadout = require("shared.loadout")
 local appearance = require("prototypes.thruster-appearance")
 local components = performance.components
 local available = {}
 for _, c in ipairs(components) do
-  if data.raw.item[c.item] and data.raw.recipe["ete-craft-" .. c.key] then
+  if data.raw.item[c.item] and data.raw.recipe[c.item] then
     available[#available + 1] = c
   else
     log("[ETE] Excluding " .. c.key .. " from thruster combinations; item or recipe prototype unavailable")
@@ -35,17 +22,9 @@ for _, c in ipairs(components) do
 end
 
 local prom_available = data.raw.item["ete-promethium-resonance-core"] ~= nil
-  and data.raw.recipe["ete-synthesize-promethium-core"] ~= nil
+  and data.raw.recipe["ete-promethium-resonance-core"] ~= nil
 
 -- A variant is generated for every one- or two-component combination, with and without the late-game Promethean core.
-local function scale(point, mods, prom, endpoint)
-  local p=copy(point)
-  local keys = {}
-  for _, c in ipairs(mods) do keys[#keys+1] = c.key end
-  local f = performance.multipliers(keys, prom, endpoint)
-  p.fluid_volume=p.fluid_volume*f.volume; p.fluid_usage=p.fluid_usage*f.usage; p.effectivity=p.effectivity*f.efficiency
-  return p
-end
 -- Display designations are deliberately independent of internal prototype IDs.
 local function variant_localised_name(mods, prom)
   local keys = {}
@@ -118,7 +97,7 @@ local function make_variant(mods,prom)
   local name = loadout.variant_name(keys, prom)
   local localised_name = variant_localised_name(sorted_mods, prom)
   local ent=copy(base_thruster); ent.name=name; ent.localised_name=localised_name; ent.minable={mining_time=0.1,result=name}
-  ent.min_performance=scale(base_thruster.min_performance,mods,prom,"min"); ent.max_performance=scale(base_thruster.max_performance,mods,prom,"max")
+  ent.min_performance=performance.scaled_point(base_thruster.min_performance,keys,prom,"min"); ent.max_performance=performance.scaled_point(base_thruster.max_performance,keys,prom,"max")
   local order = variant_order(keys, prom)
   ent.subgroup=variant_subgroup; ent.order=order
   -- Keep the configured item as a placement option, but allow native ghost
@@ -193,6 +172,6 @@ add{type="custom-input",name="ete-paste-config",linked_game_control="paste-entit
 add{type="shortcut",name="ete-design-catalog",action="lua",order="z[ete]",style="blue",
   associated_control_input="ete-open-catalog",
   localised_name={"ete.catalog-title"},
-  icon="__experimental-thruster-engine-ering__/graphics/icons/promethium-resonance-core.png",icon_size=64,
-  small_icon="__experimental-thruster-engine-ering__/graphics/icons/promethium-resonance-core.png",small_icon_size=64}
+  icon="__experimental-thruster-engine-ering-assets__/graphics/icons/promethium-resonance-core.png",icon_size=64,
+  small_icon="__experimental-thruster-engine-ering-assets__/graphics/icons/promethium-resonance-core.png",small_icon_size=64}
 data:extend(prototypes)

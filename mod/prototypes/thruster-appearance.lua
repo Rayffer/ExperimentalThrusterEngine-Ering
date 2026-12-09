@@ -3,6 +3,7 @@
 local appearance={}
 local performance=require("shared.performance")
 local path="__experimental-thruster-engine-ering-assets__/graphics/thruster-appearance/"
+local resonance_path="__experimental-thruster-engine-ering-assets-r3__/graphics/thruster-appearance/"
 local palette={
   ["vulcanus"]={body={1.0000,0.7500,0.5900}, exhaust={1.0000,0.3882,0.2118}},
   ["fulgora"]={body={0.8800,0.7000,1.0000}, exhaust={0.9059,0.3490,0.7882}},
@@ -84,7 +85,7 @@ local function replace_atlases(g,model,prom)
     end
   end
   if not light then return false end
-  local prefix=path.."complete/"..model..(prom and "-r3" or "")
+  local prefix=(prom and resonance_path or path).."complete/"..model..(prom and "-r3" or "")
   local layers={body}
   local function overlay(stem)
     local a=table.deepcopy(body)

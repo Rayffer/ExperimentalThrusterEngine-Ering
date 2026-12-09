@@ -1,0 +1,5 @@
+---------------------------------------------------------------------------------------------------
+Version: 1.0.0
+Date: 2026-12-09
+  Changes:
+    - Separate resonant thruster lighting into its own graphics package to meet the Mod Portal upload limit.

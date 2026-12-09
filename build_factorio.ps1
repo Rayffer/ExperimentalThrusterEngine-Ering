@@ -1,244 +1,129 @@
-﻿# Build and validate independent Factorio mod archives.
-# Windows PowerShell 5.1 / PowerShell 7. No Python or 7-Zip required.
-# Run from the repository root, next to mod/ and assets/.
-# Without -Only, builds assets first and then mod.
+﻿# Package ETE and its two graphical dependencies (Windows PowerShell 5.1 / PowerShell 7).
+# Keep all source PNGs in assets/graphics; only the published ZIPs are split.
 [CmdletBinding()]
 param(
     [Alias('SourceDirectory')]
-    [ValidateSet('mod', 'assets')]
+    [ValidateSet('mod','assets','core-assets','resonance','assets-resonance')]
     [string]$Only,
-
     [Alias('Output')]
     [string]$OutputDirectory = 'dist'
 )
-
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-
-# Validate the output against both packages, even when building just one.
-$repoRoot = (Resolve-Path -LiteralPath $PSScriptRoot).ProviderPath
-if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { $OutputDirectory = 'dist' }
-if (-not [System.IO.Path]::IsPathRooted($OutputDirectory)) {
-    $OutputDirectory = Join-Path $repoRoot $OutputDirectory
-}
-$OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
-$sep = [System.IO.Path]::DirectorySeparatorChar
-$targetPrefix = $OutputDirectory.TrimEnd([char[]]@('\', '/')) + $sep
-foreach ($kind in @('mod', 'assets')) {
-    $packagePrefix = (Join-Path $repoRoot $kind).TrimEnd([char[]]@('\', '/')) + $sep
-    if ($targetPrefix.StartsWith($packagePrefix, [StringComparison]::OrdinalIgnoreCase)) {
-        throw 'La carpeta de salida no puede estar dentro de mod/ ni assets/.'
-    }
-}
-
-if (-not $PSBoundParameters.ContainsKey('Only')) {
-    & $PSCommandPath -Only assets -OutputDirectory $OutputDirectory
-    & $PSCommandPath -Only mod -OutputDirectory $OutputDirectory
-    return
-}
-$SourceDirectory = $Only.ToLowerInvariant()
-
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-
-$repository = (Resolve-Path -LiteralPath $PSScriptRoot).ProviderPath
-$separator = [System.IO.Path]::DirectorySeparatorChar
-$repositoryPrefix = $repository.TrimEnd([char[]]@('\', '/')) + $separator
-if (-not [System.IO.Path]::IsPathRooted($SourceDirectory)) {
-    $SourceDirectory = Join-Path $repository $SourceDirectory
+$root = (Resolve-Path -LiteralPath $PSScriptRoot).ProviderPath
+if (-not [IO.Path]::IsPathRooted($OutputDirectory)) { $OutputDirectory = Join-Path $root $OutputDirectory }
+$OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
+$sep = [IO.Path]::DirectorySeparatorChar
+$destPrefix = $OutputDirectory.TrimEnd([char[]]@('\','/')) + $sep
+foreach ($dir in @('mod','assets','assets-resonance')) {
+    $prefix = (Join-Path $root $dir).TrimEnd([char[]]@('\','/')) + $sep
+    if ($destPrefix.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'Output cannot be inside a source package.' }
 }
-$source = (Resolve-Path -LiteralPath $SourceDirectory).ProviderPath
-$prefix = $source.TrimEnd([char[]]@('\', '/')) + $separator
-if (-not $prefix.StartsWith($repositoryPrefix, [StringComparison]::OrdinalIgnoreCase) -or
-    $prefix.Equals($repositoryPrefix, [StringComparison]::OrdinalIgnoreCase)) {
-    throw 'La carpeta de origen debe ser una subcarpeta del repositorio.'
-}
-# Reject links in the source path, including any ancestor below the repository.
-$dir = Get-Item -LiteralPath $source -Force
-if (-not $dir.PSIsContainer) { throw 'El origen debe ser un directorio.' }
-while ($null -ne $dir -and $dir.FullName.TrimEnd([char[]]@('\', '/')) -ne $repository.TrimEnd([char[]]@('\', '/'))) {
-    if ($dir.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
-        throw "Directorio enlazado no admitido: $($dir.FullName)"
-    }
-    $dir = $dir.Parent
-}
-$infoPath = Join-Path $source 'info.json'
-if (-not (Test-Path -LiteralPath $infoPath -PathType Leaf)) {
-    throw "No se encuentra info.json en: $source"
-}
-$info = Get-Content -LiteralPath $infoPath -Raw -Encoding UTF8 | ConvertFrom-Json
-$name = [string]$info.name
-$version = [string]$info.version
-if ($name -notmatch '^[A-Za-z0-9_-]+$' -or $version -notmatch '^\d+\.\d+\.\d+$') {
-    throw 'info.json debe contener un nombre valido y una version X.Y.Z.'
-}
-$packageName = "${name}_${version}"
-# Require the complete generated atlas set when packaging the graphics mod.
-if ($Only -eq 'assets') {
-    $families = @('vulcanus','fulgora','gleba','aquilo','afterburner','adaptive-combustion','thermal-overdrive','bioelectromagnetic-cruise','superconductive-acceleration','propellant-recovery')
-    $models = @($families) + @($families | ForEach-Object { "$_-r3" }) + @('resonance-r3')
-    foreach ($model in $models) {
-        foreach ($part in 1,2) {
-            $asset = Join-Path $source "graphics/thruster-appearance/complete/$model-light-$part.png"
-            if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing generated atlas: $asset" }
-        }
-    }
-    foreach ($model in (@($families) + @('resonance-r3'))) {
-        foreach ($part in 1,2) {
-            $asset = Join-Path $source "graphics/thruster-appearance/complete/$model-overlay-$part.png"
-            if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Missing generated atlas: $asset" }
-        }
+$portalLimit = 262100000L  # Conservative decimal-byte limit, not 262.1 MiB.
+$mainName = 'experimental-thruster-engine-ering'
+$assetName = "$mainName-assets"
+$resonanceName = "$assetName-r3"
+$assetRoot = Join-Path $root 'assets'
+$resonanceRoot = Join-Path $root 'assets-resonance'
+$atlasDir = 'graphics/thruster-appearance/complete/'
+$families = @('vulcanus','fulgora','gleba','aquilo','afterburner','adaptive-combustion','thermal-overdrive','bioelectromagnetic-cruise','superconductive-acceleration','propellant-recovery')
+$expected = @()
+$r3Names = @()
+foreach ($f in $families) {
+    foreach ($i in 1,2) {
+        $expected += "$atlasDir$f-light-$i.png"
+        $expected += "$atlasDir$f-overlay-$i.png"
     }
 }
-
-if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { $OutputDirectory = 'dist' }
-if (-not [System.IO.Path]::IsPathRooted($OutputDirectory)) {
-    $OutputDirectory = Join-Path $repository $OutputDirectory
+foreach ($f in ($families + @('resonance'))) {
+    foreach ($i in 1,2) { $r3Names += "$atlasDir$f-r3-light-$i.png" }
 }
-$output = [System.IO.Path]::GetFullPath($OutputDirectory)
-$outputPrefix = $output.TrimEnd([char[]]@('\', '/')) + $separator
-if ($outputPrefix.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
-    throw 'La carpeta de salida no puede estar dentro de la carpeta del mod.'
+$expected += $r3Names
+$expected += @("${atlasDir}resonance-r3-overlay-1.png", "${atlasDir}resonance-r3-overlay-2.png")
+if ($expected.Count -ne 64 -or $r3Names.Count -ne 22) { throw 'Internal atlas manifest error.' }
+function Get-Meta([string]$Directory, [string]$ExpectedName) {
+    $info = Get-Content -LiteralPath (Join-Path $Directory 'info.json') -Raw | ConvertFrom-Json
+    if ($info.name -cne $ExpectedName -or $info.version -cnotmatch '^\d+\.\d+\.\d+$') { throw "Invalid metadata: $Directory" }
+    if ($info.name.Length -gt 50 -or $info.title.Length -gt 50) { throw "Mod name or title exceeds 50 characters: $Directory" }
+    return $info
 }
-$null = New-Item -ItemType Directory -Path $output -Force
-$output = (Resolve-Path -LiteralPath $output).ProviderPath
-# Reject linked output paths to avoid writing into the source through a link.
-$dir = Get-Item -LiteralPath $output -Force
-while ($null -ne $dir) {
-    if ($dir.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
-        throw "Directorio de salida enlazado no admitido: $($dir.FullName)"
-    }
-    $dir = $dir.Parent
+$mainMeta = Get-Meta (Join-Path $root 'mod') $mainName
+$coreMeta = Get-Meta $assetRoot $assetName
+$resMeta = Get-Meta $resonanceRoot $resonanceName
+foreach ($dependency in @("$assetName = $($coreMeta.version)", "$resonanceName = $($resMeta.version)")) {
+    if ($mainMeta.dependencies -cnotcontains $dependency) { throw "Missing or mismatched main mod dependency: $dependency" }
 }
-$destination = Join-Path $output "$packageName.zip"
-$tempZip = Join-Path $output (".{0}.{1}.tmp" -f $packageName, [guid]::NewGuid().ToString('N'))
-
-# Include every file, including hidden files. No exclusion rules.
-function Get-ModFiles([string]$Directory) {
-    foreach ($item in Get-ChildItem -LiteralPath $Directory -Force) {
-        if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
-            throw "Archivo o directorio enlazado no admitido: $($item.FullName)"
-        }
-        if ($item.PSIsContainer) {
-            Get-ModFiles -Directory $item.FullName
-        } else {
-            $item
-        }
+function Get-Entries([string]$Directory) {
+    $base = (Resolve-Path -LiteralPath $Directory).ProviderPath.TrimEnd([char[]]@('\','/')) + $sep
+    foreach ($f in Get-ChildItem -LiteralPath $Directory -File -Recurse -Force) {
+        $name = $f.FullName.Substring($base.Length).Replace('\','/')
+        if ($name -match '(^|/)(\.git|\.github|docs|tests|__pycache__|\.venv|\.vs)(/|$)' -or
+            $f.Name -match '^(\.gitignore|\.gitattributes|\.DS_Store|Thumbs\.db)$' -or
+            $f.Extension -in @('.zip','.tmp','.pyc')) { continue }
+        [PSCustomObject]@{ Name=$name; Source=$f.FullName; Length=$f.Length }
     }
 }
-
-$files = @(Get-ModFiles -Directory $source | Sort-Object FullName)
-# Git LFS pointers are small text files. Never distribute them as real assets.
-foreach ($file in $files) {
-    if ($file.Length -le 1024) {
-        $header = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($file.FullName))
-        if ($header.StartsWith('version https://git-lfs.github.com/spec/v1', [StringComparison]::Ordinal)) {
-            throw "Git LFS pointer sin descargar: $($file.FullName). Ejecuta git lfs pull y vuelve a compilar."
-        }
+function Test-LfsPointer($Entry) {
+    if ($Entry.Length -le 1024) {
+        $s = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($Entry.Source))
+        if ($s.StartsWith('version https://git-lfs.github.com/spec/v1',[StringComparison]::Ordinal)) { throw "Unresolved Git LFS pointer: $($Entry.Source). Run git lfs pull." }
     }
 }
-
-$expectedEntries = @($files | ForEach-Object {
-    $relative = $_.FullName.Substring($prefix.Length).Replace('\', '/')
-    "$packageName/$relative"
-})
-if ($expectedEntries -cnotcontains "$packageName/info.json") {
-    throw 'info.json no forma parte del paquete.'
-}
-
-Write-Host "Empaquetando $packageName ($($files.Count) archivos)..."
-try {
-    $archive = [System.IO.Compression.ZipFile]::Open($tempZip, [System.IO.Compression.ZipArchiveMode]::Create)
+function Write-Package($Meta, [object[]]$Entries) {
+    $prefix = "$($Meta.name)_$($Meta.version)"
+    $dest = Join-Path $OutputDirectory "$prefix.zip"
+    $temp = "$dest.$([Guid]::NewGuid().ToString('N')).tmp"
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($e in $Entries) {
+        if (-not $seen.Add($e.Name)) { throw "Duplicate package path: $($e.Name)" }
+        Test-LfsPointer $e
+    }
+    if (-not $seen.Contains('info.json') -or -not $seen.Contains('thumbnail.png')) { throw "Incomplete package: $prefix" }
     try {
-        foreach ($file in $files) {
-            $relative = $file.FullName.Substring($prefix.Length).Replace('\', '/')
-            $null = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
-                $archive, $file.FullName, "$packageName/$relative",
-                [System.IO.Compression.CompressionLevel]::Optimal
-            )
-        }
-    } finally { $archive.Dispose() }
-
-    # Verify the archive structure and read all compressed entries.
-    $check = [System.IO.Compression.ZipFile]::OpenRead($tempZip)
-    try {
-        $actualEntries = @($check.Entries | ForEach-Object { $_.FullName })
-        if ($actualEntries.Count -ne $expectedEntries.Count -or
-            @(Compare-Object -ReferenceObject $expectedEntries -DifferenceObject $actualEntries -CaseSensitive).Count -ne 0) {
-            throw 'El contenido del ZIP no coincide con los archivos seleccionados.'
-        }
-        $entry = $check.GetEntry("$packageName/info.json")
-        if ($null -eq $entry) { throw 'Estructura ZIP incorrecta: falta info.json.' }
-        $reader = [System.IO.StreamReader]::new($entry.Open())
-        try { $packedInfo = $reader.ReadToEnd() | ConvertFrom-Json }
-        finally { $reader.Dispose() }
-        if ($packedInfo.name -cne $name -or $packedInfo.version -cne $version) {
-            throw 'Los metadatos del ZIP no coinciden con su nombre.'
-        }
-        # Compare each decompressed file to its source, not just the ZIP listing.
-        for ($i = 0; $i -lt $files.Count; $i++) {
-            $entry = $check.GetEntry($expectedEntries[$i])
-            if ($null -eq $entry -or $entry.Length -ne $files[$i].Length) {
-                throw "Entrada ZIP incorrecta: $($expectedEntries[$i])"
+        $zip = [IO.Compression.ZipFile]::Open($temp, [IO.Compression.ZipArchiveMode]::Create)
+        try {
+            foreach ($e in ($Entries | Sort-Object Name)) {
+                [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$e.Source,"$prefix/$($e.Name)",[IO.Compression.CompressionLevel]::Optimal)
             }
-            $sourceHash = (Get-FileHash -LiteralPath $files[$i].FullName -Algorithm SHA256).Hash
-            $stream = $entry.Open()
-            try { $entryHash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
-            finally { $stream.Dispose() }
-            if ($entryHash -cne $sourceHash) {
-                throw "Contenido ZIP incorrecto: $($entry.FullName)"
+        } finally { $zip.Dispose() }
+        if ((Get-Item -LiteralPath $temp).Length -gt $portalLimit) { throw "Portal size limit exceeded: $prefix. Previous ZIP left untouched." }
+        $check = [IO.Compression.ZipFile]::OpenRead($temp)
+        try {
+            if ($check.Entries.Count -ne $Entries.Count) { throw 'ZIP entry count mismatch.' }
+            foreach ($e in $Entries) {
+                $entry = $check.GetEntry("$prefix/$($e.Name)")
+                if ($null -eq $entry -or $entry.Length -ne $e.Length) { throw "ZIP entry mismatch: $($e.Name)" }
+                $sourceHash = (Get-FileHash -LiteralPath $e.Source -Algorithm SHA256).Hash
+                $stream = $entry.Open()
+                try { $zipHash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+                finally { $stream.Dispose() }
+                if ($sourceHash -cne $zipHash) { throw "ZIP content mismatch: $($e.Name)" }
             }
+        } finally { $check.Dispose() }
+        if (Test-Path -LiteralPath $dest) {
+            $backup = "$dest.$([Guid]::NewGuid().ToString('N')).bak"
+            [IO.File]::Replace($temp,$dest,$backup)
+            Remove-Item -LiteralPath $backup -Force
         }
-    } finally { $check.Dispose() }
-
-    # Windows resolves paths case-insensitively. A File.Replace can retain the
-    # old spelling, so move the previous file away before creating the final name.
-    $expectedFileName = "$packageName.zip"
-    $existing = @(Get-ChildItem -LiteralPath $output -Force | Where-Object {
-        [string]::Equals($_.Name, $expectedFileName, [StringComparison]::OrdinalIgnoreCase)
-    })
-    if ($existing.Count -gt 1) {
-        throw 'Hay varios archivos que solo se diferencian en mayusculas/minusculas.'
-    }
-    $backup = $null
-    $originalPath = $null
-    $published = $false
-    try {
-        if ($existing.Count -eq 1) {
-            if ($existing[0].PSIsContainer -or
-                ($existing[0].Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
-                throw 'El destino existe y no es un archivo normal.'
-            }
-            $originalPath = $existing[0].FullName
-            $backup = "$tempZip.bak"
-            [System.IO.File]::Move($originalPath, $backup)
-        }
-        [System.IO.File]::Move($tempZip, $destination)
-        $published = $true
-
-        # Enumerate the directory to verify the real on-disk spelling, not just
-        # whether a case-insensitive lookup of the expected path succeeds.
-        $actual = @(Get-ChildItem -LiteralPath $output -Force -File | Where-Object {
-            [string]::Equals($_.Name, $expectedFileName, [StringComparison]::OrdinalIgnoreCase)
-        })
-        if ($actual.Count -ne 1 -or
-            -not [string]::Equals($actual[0].Name, $expectedFileName, [StringComparison]::Ordinal)) {
-            throw "El nombre real del ZIP no coincide exactamente con $expectedFileName."
-        }
-    } catch {
-        if ($published -and [System.IO.File]::Exists($destination)) {
-            [System.IO.File]::Delete($destination)
-        }
-        if ($null -ne $backup -and [System.IO.File]::Exists($backup)) {
-            [System.IO.File]::Move($backup, $originalPath)
-        }
-        throw
-    }
-    if ($null -ne $backup -and [System.IO.File]::Exists($backup)) {
-        Remove-Item -LiteralPath $backup -Force -ErrorAction Continue
-    }
-    $size = (Get-Item -LiteralPath $destination).Length / 1MB
-    Write-Host ('ZIP generado: {0} ({1:N2} MiB)' -f $destination, $size) -ForegroundColor Green
-} finally {
-    if (Test-Path -LiteralPath $tempZip) { Remove-Item -LiteralPath $tempZip -Force }
+        else { [IO.File]::Move($temp,$dest) }
+        Write-Host ('Built {0}: {1:N2} MB' -f $dest, ((Get-Item -LiteralPath $dest).Length / 1000000.0))
+    } finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Force } }
 }
+[void](New-Item -ItemType Directory -Path $OutputDirectory -Force)
+if (-not $Only -or $Only -ne 'mod') {
+    $allAssets = @(Get-Entries $assetRoot)
+    $allNames = @($allAssets | ForEach-Object { $_.Name })
+    foreach ($n in $expected) { if ($allNames -cnotcontains $n) { throw "Missing animation atlas: $n" } }
+    $actualAtlases = @($allAssets | Where-Object { $_.Name -cmatch '^graphics/thruster-appearance/complete/[^/]+-(light|overlay)-[12]\.png$' })
+    if ($actualAtlases.Count -ne $expected.Count) { throw 'Unexpected animation atlas set; update the routing manifest before packaging.' }
+    $core = @($allAssets | Where-Object { $r3Names -cnotcontains $_.Name })
+    $r3 = @($allAssets | Where-Object { $r3Names -ccontains $_.Name })
+    $resMetadata = @(Get-Entries $resonanceRoot)
+    if ($r3.Count -ne 22 -or $core.Count + $r3.Count -ne $allAssets.Count) { throw 'Incomplete graphics partition.' }
+    if (@($resMetadata | Where-Object { $_.Name -like 'graphics/*' }).Count -ne 0) { throw 'Keep all PNG sources in assets/graphics; assets-resonance is metadata only.' }
+    if (-not $Only -or $Only -in @('assets','core-assets')) { Write-Package $coreMeta $core }
+    if (-not $Only -or $Only -in @('assets','resonance','assets-resonance')) { Write-Package $resMeta ($resMetadata + $r3) }
+}
+if (-not $Only -or $Only -eq 'mod') { Write-Package $mainMeta @(Get-Entries (Join-Path $root 'mod')) }

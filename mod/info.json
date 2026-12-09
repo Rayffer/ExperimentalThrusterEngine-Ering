@@ -8,6 +8,7 @@
     "base >= 2.1.7",
     "space-age >= 2.0.0",
     "experimental-thruster-engine-ering-assets = 1.0.1",
+    "experimental-thruster-engine-ering-assets-r3 = 1.0.0",
     "? thruster-force-control >= 1.0.0"
   ],
   "description": "Engineer space thrusters with four planetary subsystems and Promethean resonance. Experiment, discover 21 configurations and tailor your fleet to its mission. Multiplayer has not been tested; please report your multiplayer experience and any issues."

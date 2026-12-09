@@ -7,5 +7,5 @@
   "dependencies": [
     "base >= 2.1.0"
   ],
-  "description": "Shared graphics for Experimental Thruster Engine-ering. Install the main mod to play."
+  "description": "Core graphics for Experimental Thruster Engine-ering. Install the main mod to play."
 }

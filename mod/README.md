@@ -19,7 +19,7 @@ Just open a [pull request here](https://github.com/Rayffer/Experimental-Thruster
 - **Promethean subsystem:** Advanced technology that amplifies synergy effects while also improving thruster performance.
 - **Engineering bench:** Configure your thrusters and see how components modify their attributes and performance (Ctrl + E).
 - **Thruster Design Library:** As you discover more and more designs, they become available here for quick construction (Ctrl + Shift + E).
-- **Native construction selection:** Previously discovered, researched designs are available through the Configuration Catalog, smart pipette and quickbar. Native construction selection is being validated. Building a design still requires a base thruster and matching-quality subsystems.
+- **Native construction selection:** Previously discovered, researched designs are available through the native construction menu, Configuration Catalog, smart pipette and quickbar. Building a design still requires a base thruster and matching-quality subsystems.
 - **Quality support:** Higher-quality thrusters require matching-quality subsystems. Be prepared to set up some large production chains!
 - **Blueprint support:** Blueprint and smart pipette support make the mod easier to use. Both have been tested fairly extensively, although some edge cases may remain.
 - **Installation queue:** To keep the UPS impact of construction under control, an internal queue manages how thrusters are upgraded. Available through the platform hub interface, it shows which components are missing and which thrusters are awaiting installation.
@@ -41,10 +41,10 @@ Just open a [pull request here](https://github.com/Rayffer/Experimental-Thruster
 - Native interoperability with [Thruster Efficiency Reader](https://mods.factorio.com/mod/thruster-efficiency-reader) verified.
 - Tested alongside multiple other thruster mods.
 - **Multiplayer has not been tested.** If you use ETE in multiplayer, please share your experience and report any issues, especially desyncs or simultaneous engineering actions.
-- Requires `experimental-thruster-engine-ering-assets` (the version specified in `mod/info.json`). The in-game mod manager resolves the dependency; for manual installation, place both ZIPs in the mods directory. Future code-only releases may reuse the same assets package.
+- Requires `experimental-thruster-engine-ering-assets` and `experimental-thruster-engine-ering-assets-r3` (versions specified in `mod/info.json`). The in-game mod manager resolves both dependencies automatically. For manual installation, place all three ZIPs in the mods directory. Code-only releases may reuse both graphics packages.
 - Compatible with Thruster Force Control: its startup force multiplier is applied to all engineered thrusters. Other mods that change thruster performance late in the loading process may need a compatibility adjustment.
 
-Bug reports, balance feedback and artistic contributions are welcome. Please include the Factorio version, both ETE versions, active mods and reproduction steps in [issue reports](https://github.com/Rayffer/Experimental-Thruster-Engine-Ering/issues).
+Bug reports, balance feedback and artistic contributions are welcome. Please include the Factorio version, all ETE package versions, active mods and reproduction steps in [issue reports](https://github.com/Rayffer/Experimental-Thruster-Engine-Ering/issues).
 
 See the FAQ and development instructions in the [repository](https://github.com/Rayffer/Experimental-Thruster-Engine-Ering).
 

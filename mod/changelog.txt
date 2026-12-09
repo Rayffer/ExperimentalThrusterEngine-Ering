@@ -3,6 +3,7 @@ Version: 1.0.3
 Date: 2026-12-09
   Bugfixes:
     - Improve nozzle lighting and exhaust transitions for all engineered thrusters while preserving their distinctive colours.
+    - Split graphics into two assets packages to stay within the Mod Portal upload limit, with no change to visual quality.
 ---------------------------------------------------------------------------------------------------
 Version: 1.0.2
 Date: 2026-12-09

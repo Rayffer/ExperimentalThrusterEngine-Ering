@@ -1,0 +1,11 @@
+{
+  "author": "Rayffer",
+  "factorio_version": "2.1",
+  "name": "experimental-thruster-engine-ering-assets-r3",
+  "version": "1.0.0",
+  "title": "Experimental Thruster Engine-ering - Assets R3",
+  "dependencies": [
+    "base >= 2.1.0"
+  ],
+  "description": "Resonant thruster lighting atlases for Experimental Thruster Engine-ering. Install the main mod to play."
+}

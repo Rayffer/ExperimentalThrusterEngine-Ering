@@ -1,0 +1,34 @@
+Tests executed with texlua and Python against the cleaned 1.0.0 candidate, 2026-12-09.
+Factorio and PowerShell not executed in this environment.
+
+PASS: compiled 47 Lua files
+PASS: 21 shared-overlay and paired-light designs, vanilla icons, all family arrows and R3 badges, native metadata, R3 flame lookups, nozzle and plume tints, and fallback
+PASS: all 42 atlas cells and waiting marker match the 0.7.0 definitions
+PASS: native tip init compiled and executed; 21 anonymous slots, 12 panels, 0/21, centered, no scrolling, no runtime scripts
+PASS: 1000 simulated diagnostic cycles disabled; warning retention, live enable/disable, observation cleanup
+PASS: all 21 generated entities and corresponding items use distinct valid flavor keys
+PASS: 21 variants inherit 5x effectiveness, 2x usage, 3x fluid volume and changed fluid boxes; relative multipliers unchanged
+PASS: grouped rebuild (11 variants), identity, duplicate events, refund, quality, redo guard
+PASS: catalog zero/one discoveries, 21 slots, 12 stable panels, progress and click gating
+PASS: strict spacing types and full catalog
+PASS: surface/controller changes close the engineering bench and picker without applying
+PASS: 500 pending motors, bounded checks and transactions, notification aggregation, quality, in-place redo, legacy redo resume, rollback and retry; completed at tick 4370
+PASS: 500 paid and 500 unpaid destroyed, isolated platforms, cleanup without refunds, configuration migration and player removal
+PASS: 155 identity, catalog and blueprint-tag assertions
+PASS: 500 staggered arrivals, paused request, 15-second quiet period, one sound
+PASS: 403 assertions
+PASS: 320 keys in each locale, placeholders, 21 unique descriptions per language
+PASS: es-ES directory, seven translated tutorial titles and descriptions, category
+PASS: 64 native-sized overlay and light atlases and 12 legacy icon markers
+PASS: independent emission mask, cycle, alpha and resonant impulse: afterburner
+PASS: independent emission mask, cycle, alpha and resonant impulse: chimera
+PASS: independent emission mask, cycle, alpha and resonant impulse: janus
+PASS: independent emission mask, cycle, alpha and resonant impulse: zephyr
+PASS: independent emission mask, cycle, alpha and resonant impulse: aurora
+PASS: independent emission mask, cycle, alpha and resonant impulse: endurance
+PASS: independent emission mask, cycle, alpha and resonant impulse: resonance
+PASS: one processed-material reactor across 11 R3 variants
+PASS: new upper and central mounting envelopes, no overlap or clipping across reference frames
+PASS: eleven R3-only flame lookup textures; same dimensions, black retained, stronger crimson mix with measurable pale-band contrast
+PASS: nozzle accent below hardware; stronger at throat, fades into trail
+PASS: all suites

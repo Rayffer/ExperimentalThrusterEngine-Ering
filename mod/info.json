@@ -1,13 +1,13 @@
 {
   "name": "experimental-thruster-engine-ering",
-  "version": "0.9.11",
+  "version": "1.0.0",
   "title": "Experimental Thruster Engine-ering",
   "author": "Rayffer",
   "factorio_version": "2.1",
   "dependencies": [
     "base >= 2.1.0",
     "space-age >= 2.0.0",
-    "experimental-thruster-engine-ering-assets = 0.9.11"
+    "experimental-thruster-engine-ering-assets = 1.0.0"
   ],
-  "description": "After some meddling, you discover that thrusters actually accept subsystems. You inmediately develop a longing for finding a new prupose for technology discovered among the planets. Experiment, discover configurations and build the thruster that adapts to your needs."
+  "description": "Engineer space thrusters with four planetary subsystems and Promethean resonance. Experiment, discover 21 configurations and tailor your fleet to its mission. Multiplayer has not been tested; please report your multiplayer experience and any issues."
 }

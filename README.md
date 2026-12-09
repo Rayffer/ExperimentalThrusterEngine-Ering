@@ -40,10 +40,12 @@ Just open a [pull request here](https://github.com/Rayffer/Experimental-Thruster
 - Native interoperability with [Thruster Efficiency Reader](https://mods.factorio.com/mod/thruster-efficiency-reader) verified.
 - Tested alongside multiple other thruster mods.
 - **Multiplayer has not been tested.** If you use ETE in multiplayer, please share your experience and report any issues, especially desyncs or simultaneous engineering actions.
-- Requires `experimental-thruster-engine-ering-assets` (matching assets version from `info.json`). Install both ZIPs; future code-only releases may reuse the same assets package.
+- Requires `experimental-thruster-engine-ering-assets` (the version specified in `mod/info.json`). The in-game mod manager resolves the dependency; for manual installation, place both ZIPs in the mods directory. Future code-only releases may reuse the same assets package.
 - ETE recalculates its relative performance bonuses from the vanilla thruster during `data-final-fixes`. Mods changing vanilla after ETE in that same stage may need an explicit load-order dependency.
 
-Bug reports, balance feedback and artistic contributions are welcome.
+Bug reports, balance feedback and artistic contributions are welcome. Please include the Factorio version, both ETE versions, active mods and reproduction steps in [issue reports](https://github.com/Rayffer/Experimental-Thruster-Engine-Ering/issues).
+
+See [FAQ](docs/faq-en.md) and [development instructions](docs/DEVELOPMENT.md) in the repository.
 
 *Some discoveries are better made in the workshop than in a changelog.*
 

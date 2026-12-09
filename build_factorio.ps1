@@ -1,20 +1,43 @@
-﻿# Build a Factorio Mod Portal ZIP (Windows PowerShell 5.1 / PowerShell 7).
-# Place this script at the repository root. Runtime code is in mod/, graphics in assets/.
-# No exclusion list: everything in the selected source directory is packaged.
+﻿# Build and validate independent Factorio mod archives.
+# Windows PowerShell 5.1 / PowerShell 7. No Python or 7-Zip required.
+# Run from the repository root, next to mod/ and assets/.
+# Without -Only, builds assets first and then mod.
 [CmdletBinding()]
 param(
-    [string]$SourceDirectory = 'mod',
+    [Alias('SourceDirectory')]
+    [ValidateSet('mod', 'assets')]
+    [string]$Only,
+
+    [Alias('Output')]
     [string]$OutputDirectory = 'dist'
 )
 
-if (-not $PSBoundParameters.ContainsKey('SourceDirectory')) {
-    & $PSCommandPath -SourceDirectory assets -OutputDirectory $OutputDirectory
-    & $PSCommandPath -SourceDirectory mod -OutputDirectory $OutputDirectory
-    return
-}
-
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+# Validate the output against both packages, even when building just one.
+$repoRoot = (Resolve-Path -LiteralPath $PSScriptRoot).ProviderPath
+if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { $OutputDirectory = 'dist' }
+if (-not [System.IO.Path]::IsPathRooted($OutputDirectory)) {
+    $OutputDirectory = Join-Path $repoRoot $OutputDirectory
+}
+$OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
+$sep = [System.IO.Path]::DirectorySeparatorChar
+$targetPrefix = $OutputDirectory.TrimEnd([char[]]@('\', '/')) + $sep
+foreach ($kind in @('mod', 'assets')) {
+    $packagePrefix = (Join-Path $repoRoot $kind).TrimEnd([char[]]@('\', '/')) + $sep
+    if ($targetPrefix.StartsWith($packagePrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'La carpeta de salida no puede estar dentro de mod/ ni assets/.'
+    }
+}
+
+if (-not $PSBoundParameters.ContainsKey('Only')) {
+    & $PSCommandPath -Only assets -OutputDirectory $OutputDirectory
+    & $PSCommandPath -Only mod -OutputDirectory $OutputDirectory
+    return
+}
+$SourceDirectory = $Only.ToLowerInvariant()
+
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -51,7 +74,7 @@ if ($name -notmatch '^[A-Za-z0-9_-]+$' -or $version -notmatch '^\d+\.\d+\.\d+$')
 }
 $packageName = "${name}_${version}"
 # Require the complete generated atlas set when packaging the graphics mod.
-if ($name -ceq 'experimental-thruster-engine-ering-assets') {
+if ($Only -eq 'assets') {
     $families = @('vulcanus','fulgora','gleba','aquilo','afterburner','adaptive-combustion','thermal-overdrive','bioelectromagnetic-cruise','superconductive-acceleration','propellant-recovery')
     $models = @($families) + @($families | ForEach-Object { "$_-r3" }) + @('resonance-r3')
     foreach ($model in $models) {
@@ -105,6 +128,16 @@ function Get-ModFiles([string]$Directory) {
 }
 
 $files = @(Get-ModFiles -Directory $source | Sort-Object FullName)
+# Git LFS pointers are small text files. Never distribute them as real assets.
+foreach ($file in $files) {
+    if ($file.Length -le 1024) {
+        $header = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($file.FullName))
+        if ($header.StartsWith('version https://git-lfs.github.com/spec/v1', [StringComparison]::Ordinal)) {
+            throw "Git LFS pointer sin descargar: $($file.FullName). Ejecuta git lfs pull y vuelve a compilar."
+        }
+    }
+}
+
 $expectedEntries = @($files | ForEach-Object {
     $relative = $_.FullName.Substring($prefix.Length).Replace('\', '/')
     "$packageName/$relative"
@@ -142,10 +175,19 @@ try {
         if ($packedInfo.name -cne $name -or $packedInfo.version -cne $version) {
             throw 'Los metadatos del ZIP no coinciden con su nombre.'
         }
-        foreach ($entry in $check.Entries) {
+        # Compare each decompressed file to its source, not just the ZIP listing.
+        for ($i = 0; $i -lt $files.Count; $i++) {
+            $entry = $check.GetEntry($expectedEntries[$i])
+            if ($null -eq $entry -or $entry.Length -ne $files[$i].Length) {
+                throw "Entrada ZIP incorrecta: $($expectedEntries[$i])"
+            }
+            $sourceHash = (Get-FileHash -LiteralPath $files[$i].FullName -Algorithm SHA256).Hash
             $stream = $entry.Open()
-            try { $stream.CopyTo([System.IO.Stream]::Null) }
+            try { $entryHash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
             finally { $stream.Dispose() }
+            if ($entryHash -cne $sourceHash) {
+                throw "Contenido ZIP incorrecto: $($entry.FullName)"
+            }
         }
     } finally { $check.Dispose() }
 

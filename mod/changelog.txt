@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.0
+Date: 2026-12-09
+  Changes:
+    - First public release of Experimental Thruster Engine-ering.
+    - Remove the unused legacy engineering bench ghost sprite.
+    - Keep the existing thruster balance, discovery system and installation behaviour.
+    - Multiplayer remains untested; feedback is welcome.
+---------------------------------------------------------------------------------------------------
 Version: 0.9.11
 Date: 2026-12-08
   Changes:

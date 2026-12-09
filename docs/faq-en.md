@@ -1,6 +1,6 @@
 # FAQ
 
-**Does it require Space Age?** Yes, along with Factorio 2.1.
+**Does it require Space Age?** Yes, along with Factorio 2.1 and the ETE Assets dependency. The in-game mod manager resolves the dependency; manual installations need both ZIPs.
 
 **How do I upgrade a thruster?** Hover a placed thruster and press Ctrl+E. Supply the selected same-quality parts through the platform hub.
 

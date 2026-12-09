@@ -1,0 +1,35 @@
+{
+  "experimental-thruster-engine-ering_1.0.4.zip": {
+    "bytes": 138053,
+    "entries": 47,
+    "sha256": "789bdece800801cd38ccdbf48db8bc1b7efe9c7564f49628b866c2766b92c811",
+    "changed_files_vs_previous_prepared_build": [
+      "changelog.txt",
+      "info.json"
+    ],
+    "identical_pngs": 1,
+    "zip_crc_passed": true
+  },
+  "experimental-thruster-engine-ering-assets_1.0.2.zip": {
+    "bytes": 145386565,
+    "entries": 114,
+    "sha256": "6876fb92822692433f275e625f11940c063140ad48363f3c86297e1702b982fe",
+    "changed_files_vs_previous_prepared_build": [
+      "changelog.txt",
+      "info.json"
+    ],
+    "identical_pngs": 110,
+    "zip_crc_passed": true
+  },
+  "experimental-thruster-engine-ering-assets-r3_1.0.1.zip": {
+    "bytes": 137793119,
+    "entries": 27,
+    "sha256": "735c348edd221740b2508f26601af92e58861ae644ff84173055064bd2b19a9f",
+    "changed_files_vs_previous_prepared_build": [
+      "changelog.txt",
+      "info.json"
+    ],
+    "identical_pngs": 23,
+    "zip_crc_passed": true
+  }
+}

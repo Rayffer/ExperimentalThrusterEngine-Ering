@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.4
+Date: 2026-12-09
+  Bugfixes:
+    - Restore internal engine illumination to match the original thruster more closely on dark platforms, preserving custom component lights and nozzle colours.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.3
 Date: 2026-12-09
   Bugfixes:

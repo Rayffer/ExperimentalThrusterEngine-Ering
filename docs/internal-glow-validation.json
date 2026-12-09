@@ -1,0 +1,170 @@
+{
+  "adaptive-combustion": {
+    "frames": 64,
+    "changed_pixels": 1471615,
+    "protected_pixels": 13218787,
+    "free_before": 41055575,
+    "free_after": 67640544,
+    "free_native": 65063398
+  },
+  "afterburner": {
+    "frames": 64,
+    "changed_pixels": 1441760,
+    "protected_pixels": 13265665,
+    "free_before": 40462120,
+    "free_after": 66528722,
+    "free_native": 64018467
+  },
+  "aquilo": {
+    "frames": 64,
+    "changed_pixels": 2037399,
+    "protected_pixels": 12166784,
+    "free_before": 61224389,
+    "free_after": 101242200,
+    "free_native": 97305290
+  },
+  "bioelectromagnetic-cruise": {
+    "frames": 64,
+    "changed_pixels": 1447508,
+    "protected_pixels": 13249444,
+    "free_before": 39109475,
+    "free_after": 64411134,
+    "free_native": 61940593
+  },
+  "fulgora": {
+    "frames": 64,
+    "changed_pixels": 1989441,
+    "protected_pixels": 12236864,
+    "free_before": 58271175,
+    "free_after": 96259390,
+    "free_native": 92499053
+  },
+  "gleba": {
+    "frames": 64,
+    "changed_pixels": 2167185,
+    "protected_pixels": 12078674,
+    "free_before": 72106345,
+    "free_after": 118861540,
+    "free_native": 114154973
+  },
+  "propellant-recovery": {
+    "frames": 64,
+    "changed_pixels": 1485918,
+    "protected_pixels": 13191538,
+    "free_before": 41015342,
+    "free_after": 67672883,
+    "free_native": 65073422
+  },
+  "superconductive-acceleration": {
+    "frames": 64,
+    "changed_pixels": 1455203,
+    "protected_pixels": 13232018,
+    "free_before": 39728009,
+    "free_after": 65423948,
+    "free_native": 62902749
+  },
+  "thermal-overdrive": {
+    "frames": 64,
+    "changed_pixels": 1478853,
+    "protected_pixels": 13203299,
+    "free_before": 42317434,
+    "free_after": 69726383,
+    "free_native": 67081580
+  },
+  "vulcanus": {
+    "frames": 64,
+    "changed_pixels": 2163373,
+    "protected_pixels": 12090809,
+    "free_before": 73371865,
+    "free_after": 120831410,
+    "free_native": 116095010
+  },
+  "adaptive-combustion-r3": {
+    "frames": 64,
+    "changed_pixels": 917327,
+    "protected_pixels": 14143523,
+    "free_before": 12002482,
+    "free_after": 19790167,
+    "free_native": 19088554
+  },
+  "afterburner-r3": {
+    "frames": 64,
+    "changed_pixels": 905960,
+    "protected_pixels": 14188777,
+    "free_before": 13094889,
+    "free_after": 21507727,
+    "free_native": 20750496
+  },
+  "aquilo-r3": {
+    "frames": 64,
+    "changed_pixels": 1484455,
+    "protected_pixels": 13091520,
+    "free_before": 32079560,
+    "free_after": 53244457,
+    "free_native": 51190366
+  },
+  "bioelectromagnetic-cruise-r3": {
+    "frames": 64,
+    "changed_pixels": 911704,
+    "protected_pixels": 14172556,
+    "free_before": 11742294,
+    "free_after": 19390169,
+    "free_native": 18672622
+  },
+  "fulgora-r3": {
+    "frames": 64,
+    "changed_pixels": 1454015,
+    "protected_pixels": 13159976,
+    "free_before": 30901229,
+    "free_after": 51236758,
+    "free_native": 49231082
+  },
+  "gleba-r3": {
+    "frames": 64,
+    "changed_pixels": 1608395,
+    "protected_pixels": 13003410,
+    "free_before": 35581128,
+    "free_after": 58845628,
+    "free_native": 56468344
+  },
+  "propellant-recovery-r3": {
+    "frames": 64,
+    "changed_pixels": 932578,
+    "protected_pixels": 14116274,
+    "free_before": 11873357,
+    "free_after": 19676867,
+    "free_native": 18958498
+  },
+  "resonance-r3": {
+    "frames": 64,
+    "changed_pixels": 2033860,
+    "protected_pixels": 12278848,
+    "free_before": 56161266,
+    "free_after": 92693892,
+    "free_native": 89134005
+  },
+  "superconductive-acceleration-r3": {
+    "frames": 64,
+    "changed_pixels": 919400,
+    "protected_pixels": 14155130,
+    "free_before": 12360763,
+    "free_after": 20402939,
+    "free_native": 19634778
+  },
+  "thermal-overdrive-r3": {
+    "frames": 64,
+    "changed_pixels": 925521,
+    "protected_pixels": 14128035,
+    "free_before": 13175412,
+    "free_after": 21730336,
+    "free_native": 20966656
+  },
+  "vulcanus-r3": {
+    "frames": 64,
+    "changed_pixels": 1604585,
+    "protected_pixels": 13015545,
+    "free_before": 36846624,
+    "free_after": 60815482,
+    "free_native": 58408381
+  }
+}

@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.2
+Date: 2026-12-09
+  Bugfixes:
+    - Restore internal engine illumination on non-resonant thrusters while protecting custom hardware and nozzle lighting.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.1
 Date: 2026-12-09
   Bugfixes:

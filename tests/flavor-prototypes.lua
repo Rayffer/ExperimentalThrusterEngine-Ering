@@ -21,7 +21,11 @@ for name,e in pairs(data.raw.thruster) do
  if name~='thruster' then
   local desc=e.localised_description; local key=desc[2][1]; assert(key:match('^ete%.thruster%-flavor%-'))
   assert(locale:find(key:sub(5)..'=',1,true),key); assert(not keys[key],key); keys[key]=true
-  assert(data.raw.item[name].localised_description[2][1]==key); count=count+1
+  assert(data.raw.item[name].localised_description[2][1]==key)
+  assert(data.raw.item[name].hidden==false and data.raw.item[name].place_result==name)
+  local recipe=data.raw.recipe[name]; assert(recipe.enabled==false and recipe.hide_from_player_crafting==false and recipe.auto_recycle==false and recipe.unlock_results==true and recipe.categories[1]=="ete-design-reference" and #recipe.categories==1)
+  assert(e.placeable_by[1].item==name and e.placeable_by[2].item=='thruster')
+  count=count+1
  end
 end
 assert(count==21,count);print('PASS: all 21 generated entities and corresponding items use distinct valid flavor keys')
@@ -31,7 +35,12 @@ local original={};for name,e in pairs(data.raw.thruster) do if name~='thruster' 
 local vanilla=data.raw.thruster.thruster
 for _,k in ipairs({'min_performance','max_performance'}) do vanilla[k].effectivity=vanilla[k].effectivity*5;vanilla[k].fluid_usage=vanilla[k].fluid_usage*2;vanilla[k].fluid_volume=vanilla[k].fluid_volume*3 end
 vanilla.fuel_fluid_box={volume=500};vanilla.oxidizer_fluid_box={volume=400}
+assert(data.raw['recipe-category']['ete-design-reference'])
+data.raw.character={character={crafting_categories={'crafting','ete-design-reference'}}}
+data.raw['assembling-machine']={all_crafter={crafting_categories={'advanced-crafting','ete-design-reference'}}}
 require('data-final-fixes')
+assert(#data.raw.character.character.crafting_categories==1)
+assert(#data.raw['assembling-machine'].all_crafter.crafting_categories==1)
 local function eq(a,b) assert(math.abs(a-b)<1e-10,tostring(a)..' != '..tostring(b)) end
 for name,e in pairs(data.raw.thruster) do if name~='thruster' then
  for _,k in ipairs({'min','max'}) do local p=e[k..'_performance'];local old=original[name][k];eq(p.effectivity,old.effectivity*5);eq(p.fluid_usage,old.fluid_usage*2);eq(p.fluid_volume,old.fluid_volume*3) end

@@ -10,7 +10,9 @@ local part='ete-'..module
 local core='ete-promethium-resonance-core'
 local name='ete-thruster-'..module..'-promethium'
 local tech={}; for _,t in ipairs(require('shared.research').technologies) do tech[t]={researched=true} end
-local force={index=1,technologies=tech,print=function() end,connected_players={}}
+local visible,visibility_calls={},0
+local force={index=1,technologies=tech,recipes={[name]={enabled=false}},print=function() end,connected_players={},
+  set_script_visible=function(id,value) visible[id.type..":"..id.name]=value; visibility_calls=visibility_calls+1 end}
 local msgs={}
 local players={}
 local function new_player(id,mode,sound)
@@ -32,8 +34,8 @@ local function platform(id)
 end
 local surface,stocks,stats,inv=platform(2)
 local surface2,stocks2,stats2=platform(3)
-prototypes={entity={thruster={localised_name='base'},[name]={localised_name={'ete.thruster-resonant-designation',{'ete.thruster-design-vulcanus-combustion-liner'}}}}}
-game={tick=0,connected_players=force.connected_players,get_player=function(id) return players[id] end}; log=function() end
+prototypes={item={[name]={place_result={name=name}}},recipe={[name]={}},entity={thruster={localised_name='base'},[name]={type="thruster",localised_name={'ete.thruster-resonant-designation',{'ete.thruster-design-vulcanus-combustion-liner'}}}}}
+game={forces={force},tick=0,connected_players=force.connected_players,get_player=function(id) return players[id] end}; log=function() end
 storage={ete_loadouts={},ete_pending_builds={},ete_open_entities={},ete_discovered={}}
 local registrations={}
 script.register_on_object_destroyed=function(e)
@@ -54,6 +56,7 @@ end
 local engines={}
 for i=1,500 do engines[i]=entity(i,i<=400 and 'normal' or 'rare'); build(engines[i]) end
 assert(queued()==500 and stats.removes==0 and stats.counts==0,'no work inside mass build events')
+assert(visibility_calls==0 and not force.recipes[name].enabled,'unpaid builds never expose a design')
 for t=1,600 do
  local prev=stats.counts; tick(t); assert(stats.counts-prev<=4,'stock queries bounded per slice'); assert(queued()==500)
 end
@@ -66,6 +69,8 @@ for t=601,4000 do
  if queued()==0 then completion=t; break end
 end
 assert(completion and stats.removes==1000 and not engines[500].disabled_by_script,'all 500 paid')
+assert(visibility_calls==3 and visible['item:'..name] and visible['entity:'..name] and visible['recipe:'..name],'first paid installation exposes exactly one design, not 500 updates')
+assert(force.recipes[name].enabled,'paid design unlocks reference recipe')
 assert(stocks[part..':normal']==0 and stocks[core..':rare']==0,'quality respected')
 assert(#msgs[2]==0,'do not complete while the queue may receive another blueprint wave')
 for t=completion+1,completion+960 do tick(t) end
@@ -151,7 +156,9 @@ game.connected_players={}
 surface.find_entities_filtered=function(q) return {} end
 surface2.find_entities_filtered=function(q) if q.type=='thruster' then return {c,survivor} end return {} end
 game.surfaces={surface,surface2}
+visible={}
 callbacks.configuration_changed()
+assert(visible["item:"..name],"migration restores visibility from saved discovery")
 assert(storage.ete_loadouts[c.unit_number].component_quality=='rare','preserve existing paid quality')
 assert(not storage.ete_loadouts[99999] and not storage.ete_pending_builds[99998],'prune stale records')
 assert(queued()==1 and storage.ete_pending_builds[3000].unpaid and survivor.disabled_by_script)

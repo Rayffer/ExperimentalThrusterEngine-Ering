@@ -1,12 +1,16 @@
-# Experimental Thruster Engine-ering 1.0.0
+# Experimental Thruster Engine-ering 1.0.2
 
-The first public release brings planetary propulsion engineering to Space Age. Research specialized subsystems, discover unique synergies and experiment with late-game Promethium resonance.
+This update improves compatibility with other propulsion mods and integrates discovered designs into Factorio's construction menu.
 
-- 21 discoverable thruster configurations with animated hardware and distinctive propulsion effects.
-- Quality-aware engineering bench, discovery library, blueprints and queued installations.
-- English and Spanish localization and in-game Tips and Tricks.
-- Separate code and graphics packages to keep future code-only updates small.
+- **Thruster Force Control:** All engineered thrusters now inherit the selected force multiplier, while keeping their own strengths and trade-offs.
+- **Construction selection:** Discovered thruster designs now appear in the native construction menu. Construction continues to use the base thruster and matching-quality subsystems from the platform hub.
 
-Requires Factorio 2.1, Space Age and Assets 1.0.0. Install both ZIPs for manual installation. Multiplayer has not yet been tested; feedback is welcome.
+Assets 1.0.0 retains the same graphics and now uses the updated thumbnail. Requires Factorio 2.1.7 or newer and Space Age.
 
-This release preserves the 0.9.11 balance and gameplay behaviour, with repository cleanup and removal of the unused legacy ghost sprite.
+## What the mod brings to Space Age
+
+Research four planetary engineering branches and manufacture their specialized subsystems. Combine them at the engineering bench (Ctrl + E), discover unique synergies, and explore the possibilities of Promethium resonance. There are 21 discoverable configurations, with animated hardware and distinctive exhaust trails.
+
+The Configuration Catalog (Ctrl + Shift + E), quality support, blueprints, smart pipette and automatic installation queue help you reuse designs across your fleet. Installation notifications can be customized. The mod includes English and Spanish localization and in-game Tips and Tricks.
+
+Multiplayer has not yet been tested; feedback is welcome.

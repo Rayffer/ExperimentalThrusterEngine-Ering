@@ -1,4 +1,5 @@
 -- Rebase ETE's relative multipliers on the latest vanilla performance curve.
+-- The optional Thruster Force Control dependency orders its final-fixes first.
 -- Other mods executing their final-fixes after ETE may still require ordering.
 local performance=require("shared.performance")
 local loadout=require("shared.loadout")
@@ -21,6 +22,19 @@ if base then
       end
       entity.fast_replaceable_group=group
       entity.next_upgrade=nil
+    end
+  end
+end
+
+-- A reference recipe is a selector entry, never a production route. Remove
+-- our private category if a mod added every recipe category to its machines.
+for _, prototypes_of_type in pairs(data.raw) do
+  for _, prototype in pairs(prototypes_of_type) do
+    local categories = prototype.crafting_categories
+    if categories then
+      for i = #categories, 1, -1 do
+        if categories[i] == "ete-design-reference" then table.remove(categories, i) end
+      end
     end
   end
 end

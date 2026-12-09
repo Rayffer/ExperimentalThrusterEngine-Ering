@@ -1,10 +1,11 @@
-Tests executed with texlua and Python against the cleaned 1.0.0 candidate, 2026-12-09.
-Factorio and PowerShell not executed in this environment.
+1.0.2 — 2026-12-09
+Executed with texlua and Python using mock Factorio objects. The actual Thruster Force Control 1.0.0 data-final-fixes.lua supplied by the author was executed for each multiplier. Factorio and PowerShell not executed. Native construction menu visibility remains unverified.
 
-PASS: compiled 47 Lua files
+PASS: compiled 50 Lua files
 PASS: 21 shared-overlay and paired-light designs, vanilla icons, all family arrows and R3 badges, native metadata, R3 flame lookups, nozzle and plume tints, and fallback
 PASS: all 42 atlas cells and waiting marker match the 0.7.0 definitions
 PASS: native tip init compiled and executed; 21 anonymous slots, 12 panels, 0/21, centered, no scrolling, no runtime scripts
+PASS: 21 force-local visibility states, migration, research reversal/reset, force creation/merge, missing prototypes, native/fallback Q and quality; private reference recipe unlocks
 PASS: 1000 simulated diagnostic cycles disabled; warning retention, live enable/disable, observation cleanup
 PASS: all 21 generated entities and corresponding items use distinct valid flavor keys
 PASS: 21 variants inherit 5x effectiveness, 2x usage, 3x fluid volume and changed fluid boxes; relative multipliers unchanged
@@ -17,6 +18,7 @@ PASS: 500 paid and 500 unpaid destroyed, isolated platforms, cleanup without ref
 PASS: 155 identity, catalog and blueprint-tag assertions
 PASS: 500 staggered arrivals, paused request, 15-second quiet period, one sound
 PASS: 403 assertions
+PASS: Thruster Force Control x1-x5; all 21 variants, both endpoints, no double scaling; actual external script
 PASS: 320 keys in each locale, placeholders, 21 unique descriptions per language
 PASS: es-ES directory, seven translated tutorial titles and descriptions, category
 PASS: 64 native-sized overlay and light atlases and 12 legacy icon markers

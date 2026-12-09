@@ -10,14 +10,15 @@ queue.mark=function() end; queue.clear_marker=function() end; queue.sync_markers
 local parts={'vulcanus-combustion-liner','fulgora-induction-coil','gleba-bioadaptive-lattice','aquilo-cryogenic-regulator'}
 local core='ete-promethium-resonance-core'
 local tech={}; for _,t in ipairs(require('shared.research').technologies) do tech[t]={researched=true} end
-local force={index=1,technologies=tech,print=function() end}
+local visible={}
+local force={index=1,technologies=tech,recipes={},print=function() end,set_script_visible=function(id,value) visible[id.type..":"..id.name]=value end}
 local stocks={}; local function key(s) return s.name..':'..(s.quality or 'normal') end
 local inv={valid=true,get_item_count=function(s) return stocks[key(s)] or 0 end,
   remove=function(s) local k=key(s); local n=math.min(stocks[k] or 0,s.count); stocks[k]=(stocks[k] or 0)-n; return n end,
   insert=function(s) local k=key(s); stocks[k]=(stocks[k] or 0)+s.count; return s.count end}
 local surface={index=2,name='test platform',platform={name='test platform',hub={valid=true,get_inventory=function() return inv end}}}
 local swaps=0; surface.can_fast_replace=function() swaps=swaps+1; return false end
-prototypes={entity={thruster={localised_name='base'}}}; game={tick=1,connected_players={},get_player=function() end}; log=function() end
+prototypes={entity={thruster={localised_name='base'}},item={},recipe={}}; game={tick=1,connected_players={},get_player=function() end}; log=function() end
 storage={ete_loadouts={},ete_pending_builds={},ete_open_entities={},ete_discovered={}}
 local registrations={}
 script.register_on_object_destroyed=function(e)
@@ -28,7 +29,9 @@ local function check(x,msg) assert(x,msg) end
 local function entity(id,mods,prom,q)
   local sorted={}; for _,m in ipairs(mods) do sorted[#sorted+1]=m end; table.sort(sorted)
   local name='ete-thruster'; for _,m in ipairs(sorted) do name=name..'-'..m end; if prom then name=name..'-promethium' end
-  prototypes.entity[name]={localised_name=name}
+  prototypes.entity[name]={type="thruster",localised_name=name}
+  prototypes.item[name]={place_result={name=name}}
+  prototypes.recipe[name]={}; force.recipes[name]={enabled=false}
   local e={name=name,type='thruster',valid=true,unit_number=id,surface=surface,force=force,position={x=id*4,y=6.5},quality={name=q},disabled_by_script=false,to_be_deconstructed=function() return false end}
   return e
 end
@@ -49,7 +52,7 @@ local engines={entity(1,{},true,'normal')}; for i,m in ipairs(parts) do
 end
 for _,e in ipairs(engines) do build{entity=e,stack={name='thruster'}} end
 for _,e in ipairs(engines) do check(e.disabled_by_script and storage.ete_pending_builds[e.unit_number].unpaid,'unpaid motor retained and disabled') end
-check(swaps==0 and not next(storage.ete_discovered),'no native swap or discovery before payment')
+check(swaps==0 and not next(storage.ete_discovered) and not next(visible),'no native swap, visibility or discovery before payment')
 -- A repeated build event must not discard the unpaid state.
 build{entity=engines[2],stack={name='thruster'}}; check(storage.ete_pending_builds[engines[2].unit_number].unpaid,'duplicate event keeps unpaid status')
 -- Undo before payment: only the base motor is returned.
@@ -64,6 +67,7 @@ check(swaps==0 and stocks[core..':normal']==0,'no replacement and all cores paid
 for _,m in ipairs(parts) do check(stocks['ete-'..m..':normal']==0,'all planetary parts paid exactly once') end
 for _,e in ipairs(engines) do
   check(e.valid and not e.disabled_by_script and storage.ete_loadouts[e.unit_number],'same entity enabled on payment')
+  check(visible['item:'..e.name] and visible['entity:'..e.name] and visible['recipe:'..e.name],'R3 exposed after payment')
   local b,item,returned=buffer_for(e); mine{entity=e,buffer=b}; e.valid=false
   check(item.name=='thruster' and returned[core]==1,'paid undo returns one core and base')
   for _,m in ipairs(parts) do check((returned['ete-'..m] or 0)==(e.name:find(m,1,true) and 1 or 0),'paid undo returns exact planetary parts') end
@@ -100,7 +104,9 @@ end
 -- Verify the stricter mock reproduces the reported native FrameStyle failure.
 check(not pcall(function() widget({type='frame'}).style.vertical_spacing=1 end),'reject spacing on frame')
 for _,e in ipairs(engines) do
-  local name=e.name:gsub('%-promethium$',''); if name~='ete-thruster' then prototypes.entity[name]={localised_name=name} end
+  local name=e.name:gsub('%-promethium$',''); if name~='ete-thruster' then prototypes.entity[name]={type="thruster",localised_name=name}
+  prototypes.item[name]={place_result={name=name}}
+  prototypes.recipe[name]={}; force.recipes[name]={enabled=false} end
 end
 prototypes.quality={normal={level=0,localised_name='Normal'}}
 force.is_quality_unlocked=function(q) return q=='normal' end

@@ -60,9 +60,11 @@ local function variant_order(keys, prom)
 end
 
 -- Factoriopedia joins the item, entity and same-name primary recipe.
--- These recipes document the installed configuration only; the ETE bench
--- remains the sole normal means of installing components. No technology
--- unlocks these recipes, and they cannot generate inverse recycling recipes.
+-- Discovered designs can be unlocked for the native selector, but no character
+-- or crafting machine is assigned this private category. Installation still
+-- goes through the bench or the existing paid construction queue.
+local reference_category = "ete-design-reference"
+add{type="recipe-category", name=reference_category}
 local function add_reference_recipe(name, mods, prom, display_name, order)
   local ingredients = {{type="item", name="thruster", amount=1}}
   for _, c in ipairs(mods) do
@@ -72,10 +74,11 @@ local function add_reference_recipe(name, mods, prom, display_name, order)
     ingredients[#ingredients+1] = {type="item", name="ete-promethium-resonance-core", amount=1}
   end
   add{
-    type="recipe", name=name, categories={"advanced-crafting"},
+    type="recipe", name=name, categories={reference_category},
     subgroup=variant_subgroup, order=order,
     enabled=false, hidden=false, hidden_in_factoriopedia=false,
-    hide_from_player_crafting=true, hide_from_stats=true,
+    hide_from_player_crafting=false, hide_from_stats=true,
+    unlock_results=true, allow_intermediates=false,
     hide_from_signal_gui=true, allow_as_intermediate=false,
     allow_decomposition=false, allow_productivity=false, allow_quality=false,
     auto_recycle=false, energy_required=1,

@@ -77,3 +77,15 @@ Automated Lua mocks do not validate native placement, actual fluid flow, GUI ren
 - Copy a mixed-quality configured blueprint, place it again, and use the native pipette. Check that design IDs and tags resolve exactly as before.
 - Open the live discovery library and its Tips and Tricks demonstration in Spanish.
 - Repeat a small queued installation and native Undo/Redo; check the same costs and pacing.
+
+## 1.0.2 — native discovered design selection and compatibility
+
+- Use Factorio 2.1.7 or newer. In a fresh save, research ETE technology without installing any components. Open the remote construction selector (E) on a platform and inspect the Space tab: no undiscovered ETE designs should appear among normally available items. Check any settings that intentionally display locked entries separately.
+- Install a first design at the bench with matching-quality components. Check that the corresponding item, entity and reference recipe now have visible force state, that the force recipe is enabled (but cannot be crafted in any machine or by hand), and that the design can be selected as a ghost in the native Space tab. Confirm that undiscovered pairs and R3 variants remain locked, and that no variant reference recipe can be crafted.
+- Press Q on a known built engine and on its ghost, including a rare or legendary engine. Check that the selected design and quality match. Also select a discovered configuration from the remote construction menu and, if desired, the quickbar; place it on another platform. Confirm that one base thruster and the exact matching-quality components are consumed, with existing pending-installation behavior if parts are missing.
+- Import a blueprint with an undiscovered design. Check that merely importing/placing a ghost or reviving an unpaid engine does not add a discovery or expose it in the selector. Supply the required components and research to complete the installation, then check visibility again.
+- Upgrade a 1.0.0 save where some discovered designs have no surviving engines. The selector should restore all discovered designs for which research is still available, without re-announcing discoveries. Save/reload, mine the last instance, and verify that the design remains available.
+- In a disposable test, reverse and restore a required research, create another force, and merge forces. Visibility follows the per-force library and research state. Verify that native UI settings for showing locked prototypes and the merged Factoriopedia entries behave as intended.
+- Repeat native placement, Undo/Redo and the 500-engine regression. Check both stock counts and the Factorio log. Native selector rendering, Q behavior and construction remain engine-level tests, not validated by Lua mocks.
+
+- Install Thruster Force Control 1.0.0 and set its startup multiplier to 5. Restart/load the save and compare the vanilla and engineered curves at both endpoints. Relative ETE performance must be preserved while all effectiveness values inherit x5. Repeat with x1 and check that the mod also loads without Thruster Force Control.

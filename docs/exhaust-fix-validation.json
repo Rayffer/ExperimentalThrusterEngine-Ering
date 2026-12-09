@@ -1,0 +1,506 @@
+[
+  {
+    "file": "adaptive-combustion-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318118,
+    "peak_before": 238,
+    "peak_after": 219
+  },
+  {
+    "file": "adaptive-combustion-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318118,
+    "peak_before": 237,
+    "peak_after": 219
+  },
+  {
+    "file": "afterburner-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318656,
+    "peak_before": 254,
+    "peak_after": 219
+  },
+  {
+    "file": "afterburner-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318656,
+    "peak_before": 254,
+    "peak_after": 219
+  },
+  {
+    "file": "aquilo-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318655,
+    "peak_before": 254,
+    "peak_after": 219
+  },
+  {
+    "file": "aquilo-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318310,
+    "peak_before": 241,
+    "peak_after": 219
+  },
+  {
+    "file": "bioelectromagnetic-cruise-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 316983,
+    "peak_before": 242,
+    "peak_after": 219
+  },
+  {
+    "file": "bioelectromagnetic-cruise-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 102451,
+    "peak_before": 217,
+    "peak_after": 217
+  },
+  {
+    "file": "adaptive-combustion-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 363915,
+    "peak_before": 232,
+    "peak_after": 232
+  },
+  {
+    "file": "adaptive-combustion-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 359961,
+    "peak_before": 232,
+    "peak_after": 232
+  },
+  {
+    "file": "adaptive-combustion-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 364068,
+    "peak_before": 231,
+    "peak_after": 231
+  },
+  {
+    "file": "adaptive-combustion-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 359935,
+    "peak_before": 231,
+    "peak_after": 231
+  },
+  {
+    "file": "afterburner-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 470912,
+    "peak_before": 252,
+    "peak_after": 252
+  },
+  {
+    "file": "afterburner-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 464130,
+    "peak_before": 252,
+    "peak_after": 252
+  },
+  {
+    "file": "afterburner-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 470816,
+    "peak_before": 252,
+    "peak_after": 252
+  },
+  {
+    "file": "afterburner-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 464037,
+    "peak_before": 252,
+    "peak_after": 252
+  },
+  {
+    "file": "aquilo-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 1373217,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "aquilo-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 1379764,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "aquilo-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 679107,
+    "peak_before": 234,
+    "peak_after": 234
+  },
+  {
+    "file": "aquilo-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 677994,
+    "peak_before": 234,
+    "peak_after": 234
+  },
+  {
+    "file": "bioelectromagnetic-cruise-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 362611,
+    "peak_before": 237,
+    "peak_after": 237
+  },
+  {
+    "file": "bioelectromagnetic-cruise-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 358362,
+    "peak_before": 237,
+    "peak_after": 237
+  },
+  {
+    "file": "bioelectromagnetic-cruise-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 340689,
+    "peak_before": 199,
+    "peak_after": 199
+  },
+  {
+    "file": "bioelectromagnetic-cruise-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 336102,
+    "peak_before": 199,
+    "peak_after": 199
+  },
+  {
+    "file": "fulgora-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 526136,
+    "peak_before": 244,
+    "peak_after": 244
+  },
+  {
+    "file": "fulgora-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 521338,
+    "peak_before": 244,
+    "peak_after": 244
+  },
+  {
+    "file": "fulgora-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 526027,
+    "peak_before": 244,
+    "peak_after": 244
+  },
+  {
+    "file": "fulgora-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 521239,
+    "peak_before": 244,
+    "peak_after": 244
+  },
+  {
+    "file": "gleba-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 476065,
+    "peak_before": 240,
+    "peak_after": 240
+  },
+  {
+    "file": "gleba-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 470039,
+    "peak_before": 240,
+    "peak_after": 240
+  },
+  {
+    "file": "gleba-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 395283,
+    "peak_before": 225,
+    "peak_after": 225
+  },
+  {
+    "file": "gleba-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 390064,
+    "peak_before": 225,
+    "peak_after": 225
+  },
+  {
+    "file": "propellant-recovery-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 441103,
+    "peak_before": 242,
+    "peak_after": 242
+  },
+  {
+    "file": "propellant-recovery-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 435370,
+    "peak_before": 242,
+    "peak_after": 242
+  },
+  {
+    "file": "propellant-recovery-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 374837,
+    "peak_before": 200,
+    "peak_after": 200
+  },
+  {
+    "file": "propellant-recovery-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 369788,
+    "peak_before": 200,
+    "peak_after": 200
+  },
+  {
+    "file": "resonance-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 623505,
+    "peak_before": 248,
+    "peak_after": 248
+  },
+  {
+    "file": "resonance-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 619348,
+    "peak_before": 248,
+    "peak_after": 248
+  },
+  {
+    "file": "superconductive-acceleration-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 421665,
+    "peak_before": 254,
+    "peak_after": 254
+  },
+  {
+    "file": "superconductive-acceleration-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 415578,
+    "peak_before": 254,
+    "peak_after": 254
+  },
+  {
+    "file": "superconductive-acceleration-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 375106,
+    "peak_before": 231,
+    "peak_after": 231
+  },
+  {
+    "file": "superconductive-acceleration-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 370927,
+    "peak_before": 231,
+    "peak_after": 231
+  },
+  {
+    "file": "thermal-overdrive-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 588914,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "thermal-overdrive-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 582627,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "thermal-overdrive-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 492207,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "thermal-overdrive-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 486901,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "vulcanus-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 1372101,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "vulcanus-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 1378539,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "vulcanus-r3-light-1.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 1371991,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "vulcanus-r3-light-2.png",
+    "kind": "light",
+    "frames": 32,
+    "changed_pixels": 1378442,
+    "peak_before": 255,
+    "peak_after": 255
+  },
+  {
+    "file": "fulgora-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318656,
+    "peak_before": 247,
+    "peak_after": 219
+  },
+  {
+    "file": "fulgora-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318656,
+    "peak_before": 247,
+    "peak_after": 219
+  },
+  {
+    "file": "gleba-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318322,
+    "peak_before": 244,
+    "peak_after": 219
+  },
+  {
+    "file": "gleba-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 273569,
+    "peak_before": 234,
+    "peak_after": 219
+  },
+  {
+    "file": "propellant-recovery-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318406,
+    "peak_before": 246,
+    "peak_after": 219
+  },
+  {
+    "file": "propellant-recovery-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 110101,
+    "peak_before": 215,
+    "peak_after": 215
+  },
+  {
+    "file": "resonance-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318656,
+    "peak_before": 250,
+    "peak_after": 219
+  },
+  {
+    "file": "superconductive-acceleration-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318655,
+    "peak_before": 254,
+    "peak_after": 219
+  },
+  {
+    "file": "superconductive-acceleration-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 310672,
+    "peak_before": 240,
+    "peak_after": 219
+  },
+  {
+    "file": "thermal-overdrive-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318882,
+    "peak_before": 254,
+    "peak_after": 219
+  },
+  {
+    "file": "thermal-overdrive-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 295320,
+    "peak_before": 246,
+    "peak_after": 219
+  },
+  {
+    "file": "vulcanus-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318656,
+    "peak_before": 254,
+    "peak_after": 219
+  },
+  {
+    "file": "vulcanus-r3-flame.png",
+    "kind": "lookup",
+    "frames": 1,
+    "changed_pixels": 318656,
+    "peak_before": 254,
+    "peak_after": 219
+  }
+]

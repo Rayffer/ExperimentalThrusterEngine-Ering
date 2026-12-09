@@ -1,0 +1,306 @@
+{
+  "method": "Exact validated tinted pilot transform, 10% tint, applied once to intensity-corrected assets 1.0.1",
+  "pilot_matches": 8,
+  "atlases": 42,
+  "frames": 1344,
+  "distinct_masks": 64,
+  "native_peak_preserved_in_core": true,
+  "pixels_outside_mask_unchanged": true,
+  "native_renderer_validation": "Four pilot designs tested by user in game; remaining 17 not yet tested in game.",
+  "details": [
+    {
+      "file": "graphics/thruster-appearance/complete/adaptive-combustion-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1690962,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/adaptive-combustion-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1673409,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/adaptive-combustion-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1689780,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/adaptive-combustion-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1672178,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/afterburner-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1684084,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/afterburner-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1666589,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/afterburner-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1682497,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/afterburner-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1664926,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/aquilo-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1677884,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/aquilo-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1659733,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/aquilo-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1678120,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/aquilo-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1660003,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/bioelectromagnetic-cruise-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1685076,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/bioelectromagnetic-cruise-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1666875,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/bioelectromagnetic-cruise-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1687717,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/bioelectromagnetic-cruise-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1669390,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/fulgora-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1681483,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/fulgora-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1663410,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/fulgora-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1681158,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/fulgora-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1663087,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/gleba-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1687960,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/gleba-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1669720,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/gleba-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1687682,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/gleba-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1669470,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/propellant-recovery-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1685659,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/propellant-recovery-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1667581,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/propellant-recovery-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1685556,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/propellant-recovery-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1667602,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/resonance-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1674459,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/resonance-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1656610,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/superconductive-acceleration-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1680576,
+      "matches_validated_pilot": true
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/superconductive-acceleration-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1662523,
+      "matches_validated_pilot": true
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/superconductive-acceleration-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1683784,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/superconductive-acceleration-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1665720,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/thermal-overdrive-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1683445,
+      "matches_validated_pilot": true
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/thermal-overdrive-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1665555,
+      "matches_validated_pilot": true
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/thermal-overdrive-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1684700,
+      "matches_validated_pilot": true
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/thermal-overdrive-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1666641,
+      "matches_validated_pilot": true
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/vulcanus-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1671931,
+      "matches_validated_pilot": true
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/vulcanus-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1654545,
+      "matches_validated_pilot": true
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/vulcanus-r3-light-1.png",
+      "frames": 32,
+      "protected_pixels": 1410774,
+      "changed_pixels": 1670816,
+      "matches_validated_pilot": null
+    },
+    {
+      "file": "graphics/thruster-appearance/complete/vulcanus-r3-light-2.png",
+      "frames": 32,
+      "protected_pixels": 1399098,
+      "changed_pixels": 1653431,
+      "matches_validated_pilot": null
+    }
+  ]
+}

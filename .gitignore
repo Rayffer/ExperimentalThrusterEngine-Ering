@@ -5,6 +5,10 @@ __pycache__/
 .vs/
 .vscode/
 .idea/
-artwork/visual-complete/renders/
-*.tmp
+
+# Generated artwork previews
+/artwork/visual-complete/renders/
+/artwork/visual-complete/ETE-*.png
+/artwork/visual-complete/schematic-index.json
 .venv/
+*.tmp

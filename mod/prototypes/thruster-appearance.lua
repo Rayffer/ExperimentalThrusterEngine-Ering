@@ -87,20 +87,26 @@ local function replace_atlases(g,model,prom)
   if not light then return false end
   local prefix=(prom and resonance_path or path).."complete/"..model..(prom and "-r3" or "")
   local layers={body}
-  local function overlay(stem)
+  local function overlay(stem,root,blend)
     local a=table.deepcopy(body)
-    a.filenames={path.."complete/"..stem.."-overlay-1.png",path.."complete/"..stem.."-overlay-2.png"}
+    a.filenames={root.."complete/"..stem.."-1.png",root.."complete/"..stem.."-2.png"}
     a.tint=nil
     a.apply_runtime_tint=false
     a.draw_as_shadow=false
     a.draw_as_light=false
     a.draw_as_glow=false
-    a.blend_mode="normal"
+    a.blend_mode=blend or "normal"
     a.premul_alpha=true
     layers[#layers+1]=a
   end
-  if model~="resonance" then overlay(model) end
-  if prom then overlay("resonance-r3") end
+  -- G01: native hull colour is unchanged. The shared additive reflection sits below
+  -- the opaque family hardware and core, so those layers retain their occlusion.
+  if prom then overlay("resonance-r3-hull-reflection",resonance_path,"additive") end
+  if model~="resonance" then
+    if prom then overlay(model.."-r3-overlay",resonance_path)
+    else overlay(model.."-overlay",path) end
+  end
+  if prom then overlay("resonance-r3-overlay",path) end
   g.animation={layers=layers}
   light.filenames={prefix.."-light-1.png",prefix.."-light-2.png"}
   return light
@@ -123,8 +129,9 @@ function appearance.apply(ent,item,keys,prom)
   local g=ent.graphics_set
   local paired_light=false
   if g then
-    if prom then tint_resonant_hull(g.animation) end
     paired_light=replace_atlases(g,model,prom)
+    -- Keep the previous safe fallback for non-native graphics; do not attach unaligned reflections.
+    if prom and not paired_light then tint_resonant_hull(g.animation) end
     if not paired_light and not warned then
       log("[ETE] Thruster atlas differs from expected native layout; using tint-only fallback to avoid unpaired light and old mount artifacts.")
       warned=true

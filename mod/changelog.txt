@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.5
+Date: 2026-12-10
+  Changes:
+    - Restore the original native hull colours on resonant thrusters and add subtle, localized crimson reflections to all R3 designs.
+    - Preserve the existing internal illumination, nozzle colours and exhaust effects.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.4
 Date: 2026-12-09
   Bugfixes:

@@ -49,7 +49,7 @@ function M.build(root,opts)
   local frame = root.add{type="frame",name=M.name,direction="vertical",caption={"ete.catalog-title"}}
   frame.auto_center=true
   frame.style.minimal_width=720
-  label(frame,nil,{"ete.catalog-help"},690,COLORS.muted)
+  if not opts.analysis then label(frame,nil,{"ete.catalog-help"},690,COLORS.muted) end
   frame.tags={quality=selected}
   local qrow=frame.add{type="flow",name="ete-catalog-qualities",direction="horizontal"}
   qrow.style.vertical_align="center"; qrow.style.horizontal_align="center"; qrow.style.horizontally_stretchable=true
@@ -60,6 +60,17 @@ function M.build(root,opts)
     if opts.demo then button.enabled=false end
   end
   label(frame,nil,{"ete.catalog-selected-quality",opts.quality_caption(selected)},690,COLORS.blue)
+  -- Keep the isolated Tips and Tricks demo on the original renderer path.
+  local construction=frame
+  local tabs
+  if opts.analysis then
+    tabs=frame.add{type="tabbed-pane",name="ete-catalog-tabs"}
+    tabs.style.horizontally_stretchable=true
+    local tab=tabs.add{type="tab",caption={"ete.catalog-tab-construction"}}
+    construction=tabs.add{type="flow",name="ete-catalog-construction",direction="vertical"}
+    tabs.add_tab(tab,construction)
+  end
+  if tabs then label(construction,nil,{"ete.catalog-help"},690,COLORS.muted) end
   local total,discovered=0,0
   for _,family in ipairs(keys) do
     for _,kind in ipairs({"standard","resonant"}) do
@@ -68,7 +79,7 @@ function M.build(root,opts)
     end
   end
   -- Natural-size grid: no scroll pane, no capped container or card height.
-  local body=frame.add{type="table",column_count=3}
+  local body=construction.add{type="table",column_count=3}
   body.style.horizontal_spacing=6; body.style.vertical_spacing=4
 
   if #keys==0 then
@@ -128,6 +139,13 @@ function M.build(root,opts)
     label(summary_content,nil,{"ete.catalog-summary-hint"},218,COLORS.muted)
   end
 
+  if tabs then
+    local tab=tabs.add{type="tab",caption={"ete.catalog-tab-analysis"}}
+    local analysis=tabs.add{type="flow",name="ete-catalog-analysis",direction="vertical"}
+    tabs.add_tab(tab,analysis)
+    opts.analysis(analysis)
+    tabs.selected_tab_index=opts.tab_index==2 and 2 or 1
+  end
   local footer=frame.add{type="flow",direction="horizontal"}
   local refresh=footer.add{type="button",name="ete-catalog-refresh",caption={"ete.catalog-refresh"}}
   if opts.demo then refresh.enabled=false end

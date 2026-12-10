@@ -13,11 +13,11 @@ for _,a in ipairs(planets) do for _,b in ipairs(planets) do
     local suffix=a..'-'..b..'-'..r
     local x,y=(count%7)*226,math.floor(count/7)*296
     region(sprites['ete-schematic-'..suffix],x,y,226,296)
-    region(sprites['ete-sim-preview-'..suffix],x+42,y,142,296)
+    assert(not sprites['ete-sim-preview-'..suffix])
     count=count+1
   end end
 end end
 assert(count==42)
 local n=0;for _ in pairs(sprites) do n=n+1 end
-assert(n==85 and sprites['ete-queue-waiting'])
-print('PASS: all 84 atlas regions, original cell mapping, 42 preview pairs, queue sprite')
+assert(n==43 and sprites['ete-queue-waiting'])
+print('PASS: all 42 original atlas regions, original cell mapping, queue sprite; retired simulator sprites removed')

@@ -2,14 +2,12 @@
 Version: 1.1.0
 Date: 2026-12-10
   Features:
-    - Add a read-only performance simulator to the engineering bench for discovered designs and unlocked quality levels, with a fixed 50% fill preview.
+    - Add native Construction and Propulsion Analysis tabs to the existing design catalog.
+    - Compare up to four discovered thrusters at the same quality and propellant fill, including theoretical peak thrust.
   Changes:
-    - Show the decorated thruster using a cropped engineering schematic in the simulator.
-    - Replace simulator drop-downs with direct model and quality slot buttons, highlighting the current selection.
-    - Prepare the Engineering Workbench performance curve evaluator and centralize existing endpoint diagnostics without changing balance.
+    - Consolidate the experimental simulator into the catalog instead of duplicating the engineering bench.
+    - Centralize existing endpoint diagnostics and performance calculations without changing balance.
   Bugfixes:
-    - Count atlas cells independently of sprite registrations to preserve original bench mapping and prevent out-of-bounds sprite rectangles.
-    - Fix simulator preview lookup through nested GUI flows and safely close outdated saved preview layouts.
     - Restore native construction menu visibility after a paid design discovery and synchronize existing saves and force research changes.
     - Select native construction ghosts from the design catalog, matching the smart pipette instead of starting blueprint paste.
 ---------------------------------------------------------------------------------------------------

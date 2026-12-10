@@ -5,7 +5,7 @@ local discovery = require("shared.discovery")
 local visibility = require("scripts.design-visibility")
 local pipette = require("scripts.pipette")
 local catalog_gui = require("shared.catalog-gui")
-local simulator = require("scripts.performance-simulator")
+local analysis = require("scripts.performance-simulator")
 local queue_view = require("scripts.queue-view")
 local history = require("scripts.construction-history")
 local install_notices = require("scripts.install-notifications")
@@ -381,10 +381,14 @@ local function refresh_gui(player)
   if not research.is_unlocked(player.force) then destroy_gui(player); return end
   local entity=storage.ete_open_entities and storage.ete_open_entities[player.index]
   if not same_viewed_surface(player,entity) then destroy_gui(player); return end
-  if simulator.is_open(frame) then
-    -- Refresh only authorization, not the hidden draft or simulation metrics.
-    if simulator.check_access(frame,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality) then return end
+  -- Same-version development saves may contain the retired simulator.
+  local retired=frame["ete-performance-simulator"]
+  if retired and retired.valid then
+    retired.destroy()
+    local content=frame["ete-bench-content"];if content and content.valid then content.visible=true end
+    if storage.ete_confirm_ticks then storage.ete_confirm_ticks[player.index]=nil end
   end
+  local old_button=find_child(frame,"ete-sim-open");if old_button and old_button.valid then old_button.destroy() end
   local diagram=find_child(frame,"ete-diagram")
   -- Old GUI may survive a mod update in an existing save.
   if not diagram or not find_child(frame,"ete-bar-min_efficiency") or not find_child(frame,"ete-synergy-target") then destroy_gui(player); return end
@@ -580,7 +584,6 @@ local function open_gui(player, entity)
   local buttons=content.add{type="flow",direction="horizontal"}; buttons.style.horizontally_stretchable=true; buttons.style.horizontal_align="center"; buttons.style.horizontal_spacing=6
   buttons.add{type="button",name="ete-apply",caption={"ete.apply"},style="confirm_button"}
   buttons.add{type="button",name="ete-remove",caption={"ete.remove-all"}}
-  buttons.add{type="button",name="ete-sim-open",caption={"ete.sim-open"}}
   buttons.add{type="button",name="ete-close",caption={"ete.close"}}
   storage.ete_open_entities=storage.ete_open_entities or {}
   storage.ete_open_entities[player.index]=entity
@@ -952,6 +955,14 @@ local function close_catalog(player)
   local frame = player.gui.screen[CATALOG]
   if frame and frame.valid then frame.destroy() end
 end
+-- Dev builds share 1.1.0; safely discard obsolete presentation widgets even
+-- when configuration_changed is not raised. Never apply a retired draft.
+local function retire_legacy_views(player)
+  local frame=player.gui.screen[CATALOG]
+  if frame and frame.valid and not frame["ete-catalog-tabs"] then close_catalog(player) end
+  local bench=player.gui.screen[GUI_NAME]
+  if bench and bench.valid and (bench["ete-performance-simulator"] or find_child(bench,"ete-sim-open")) then destroy_gui(player) end
+end
 local function catalog_qualities(force)
   local result = {}
   for name, prototype in pairs(prototypes.quality) do
@@ -984,6 +995,10 @@ local function catalog_performance_tooltip(name, design, quality, cost, referenc
     "\n",{"ete.catalog-comparison-note"}}
 end
 local function open_catalog(player, requested_quality)
+  local previous=player.gui.screen[CATALOG]
+  local previous_analysis=analysis.snapshot(previous)
+  local previous_tabs=previous and previous.valid and previous["ete-catalog-tabs"]
+  local previous_tab=previous_tabs and previous_tabs.selected_tab_index or 1
   close_catalog(player)
   if not research.is_unlocked(player.force) then player.print({"ete.bench-research-required"}); return end
   destroy_gui(player)
@@ -1006,6 +1021,10 @@ local function open_catalog(player, requested_quality)
   local frame=catalog_gui.build(player.gui.screen,{
     qualities=qualities, selected=selected, quality_caption=quality_caption,
     designs=designs, families=families, keys=keys,
+    tab_index=previous_tab,
+    analysis=function(panel)
+      analysis.build(panel,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,selected,previous_analysis)
+    end,
     entity_name=function(name) return prototypes.entity[name].localised_name end,
     slot_info=function(name,modules,prom,d)
       local locked=research.missing_technology(player.force,modules,prom)
@@ -1145,8 +1164,7 @@ local function on_design_research_changed(event)
       visibility.sync_force(force,storage.ete_discovered)
       for _, player in pairs(force.connected_players) do
         close_catalog(player)
-        local bench=player.gui.screen[GUI_NAME]
-        if simulator.is_open(bench) then simulator.check_access(bench,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality) end
+
         notify_engineering_guide(player)
       end
       return
@@ -1157,12 +1175,14 @@ script.on_event(defines.events.on_research_finished,on_design_research_changed)
 script.on_event(defines.events.on_research_reversed,on_design_research_changed)
 local function on_design_force_reset(event)
   visibility.sync_force(event.force,storage.ete_discovered)
+  for _,player in pairs(event.force.connected_players) do close_catalog(player) end
 end
 script.on_event(defines.events.on_force_created,on_design_force_reset)
 script.on_event(defines.events.on_force_reset,on_design_force_reset)
 script.on_event(defines.events.on_technology_effects_reset,on_design_force_reset)
 script.on_event(defines.events.on_player_joined_game, function(event)
-  notify_engineering_guide(game.get_player(event.player_index))
+  local player=game.get_player(event.player_index)
+  if player then retire_legacy_views(player);notify_engineering_guide(player) end
 end)
 script.on_event(defines.events.on_player_changed_force, function(event)
   local player=game.get_player(event.player_index)
@@ -1206,7 +1226,7 @@ script.on_event("ete-confirm-gui", function(event)
   local player=game.get_player(event.player_index)
   if not player then return end
   local frame=player.gui.screen[GUI_NAME]
-  if not (frame and frame.valid and player.opened==frame) or simulator.is_open(frame) then return end
+  if not (frame and frame.valid and player.opened==frame) or frame["ete-performance-simulator"] then return end
   storage.ete_confirm_ticks=storage.ete_confirm_ticks or {}
   storage.ete_confirm_ticks[player.index]=event.tick
 end)
@@ -1228,18 +1248,16 @@ script.on_event(defines.events.on_gui_click, function(event)
   if not player or not event.element or not event.element.valid then return end
   local name=event.element.name
   local bench=player.gui.screen[GUI_NAME]
-  if name=="ete-sim-open" then
-    local entity=storage.ete_open_entities and storage.ete_open_entities[player.index]
-    if not (bench and bench.valid and same_viewed_surface(player,entity) and not unpaid_for(entity)) then return end
-    close_component_picker(player)
-    if storage.ete_confirm_ticks then storage.ete_confirm_ticks[player.index]=nil end
-    local proposed=variant_name(sorted_modules(selected_module(bench,SLOT_NAMES[1]),selected_module(bench,SLOT_NAMES[2])),slot_item(find_child(bench,SLOT_NAMES[3]))==PROM_ITEM)
-    simulator.open(bench,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,proposed,thruster_quality(entity))
+  if bench and bench.valid and bench["ete-performance-simulator"] then
+    refresh_gui(player);return -- Old hidden bench actions must not apply a draft.
+  end
+  if name=="ete-sim-open" then refresh_gui(player);return end
+  if name:find("ete-analysis-design-",1,true)==1 then
+    local frame=player.gui.screen[CATALOG]
+    if frame and frame.valid and not analysis.click(frame,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then
+      open_catalog(player)
+    end
     return
-  elseif simulator.is_open(bench) then
-    if name=="ete-sim-back" then simulator.close(bench);refresh_gui(player)
-    else simulator.click(bench,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality) end
-    return -- Never dispatch hidden bench or Apply actions from the simulator.
   end
   if string.find(name,"ete-catalog-quality-button-",1,true)==1 then
     local q=event.element.tags.quality
@@ -1259,6 +1277,13 @@ script.on_event(defines.events.on_gui_click, function(event)
   elseif event.element.name == "ete-remove" then apply_from_gui(player, true)
   elseif event.element.name == "ete-close" then destroy_gui(player) end
 end)
+script.on_event(defines.events.on_gui_value_changed,function(event)
+  local player=game.get_player(event.player_index)
+  local e=event.element
+  if not (player and e and e.valid and e.name=="ete-analysis-fill") then return end
+  local frame=player.gui.screen[CATALOG]
+  if frame and frame.valid and not analysis.change_fill(frame,e,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then open_catalog(player) end
+end)
 local function reposition_open_picker(event)
   local player=game.get_player(event.player_index)
   if not player then return end
@@ -1277,7 +1302,7 @@ script.on_event(defines.events.on_gui_closed, function(event)
     if safe_get(event.entity,"type")=="space-platform-hub" then queue_view.close(player) end
     local frame=player.gui.screen[GUI_NAME]
     if frame and frame.valid and event.element==frame then
-      local confirmed=not simulator.is_open(frame) and storage.ete_confirm_ticks and storage.ete_confirm_ticks[player.index]==event.tick
+      local confirmed=not frame["ete-performance-simulator"] and storage.ete_confirm_ticks and storage.ete_confirm_ticks[player.index]==event.tick
       if storage.ete_confirm_ticks then storage.ete_confirm_ticks[player.index]=nil end
       if confirmed then
         -- Recheck inventory and target immediately, not the last periodic refresh.
@@ -1534,6 +1559,10 @@ script.on_event(defines.events.on_tick,function(event)
   -- Dev ZIPs keep version 1.1.0; on_configuration_changed is not guaranteed
   -- when replacing a ZIP with identical metadata. Backfill once per save.
   if storage.ete_design_visibility_revision~=1 then sync_all_design_visibility() end
+  if storage.ete_catalog_ui_revision~=1 then
+    for _,player in pairs(game.connected_players) do retire_legacy_views(player) end
+    storage.ete_catalog_ui_revision=1
+  end
   process_pending_pastes(event)
   history.after_tick(event)
   process_pending_builds(event.tick)

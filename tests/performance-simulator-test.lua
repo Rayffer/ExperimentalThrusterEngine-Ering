@@ -5,6 +5,8 @@ local function element(args,parent)
  -- Reject direction-specific spacing properties just as LuaStyle does.
  local style_values={}
  e.style=setmetatable({}, {__index=style_values,__newindex=function(_,k,v)
+   if k=='vertical_spacing' then assert(e.type=='table' or e.type=='tabbed-pane' or (e.type=='flow' and e.direction~='horizontal'), 'Unsupported vertical_spacing for '..tostring(e.type)) end
+   if k=='horizontal_spacing' then assert(e.type=='table' or (e.type=='flow' and e.direction~='vertical'), 'Unsupported horizontal_spacing for '..tostring(e.type)) end
    if e.type=='flow' then
      assert(not (e.direction=='horizontal' and k=='vertical_spacing'), 'HorizontalFlow rejects vertical_spacing')
      assert(not (e.direction=='vertical' and k=='horizontal_spacing'), 'VerticalFlow rejects horizontal_spacing')
@@ -60,6 +62,7 @@ local graph=p['ete-analysis-graph'];local renderer=require('scripts.analysis-gra
 local order={};for i,e in ipairs(p.children) do if e.name then order[e.name]=i end end
 assert(order['ete-analysis-metrics']<order['ete-analysis-graph'] and order['ete-analysis-graph']<order['ete-analysis-fill'] and order['ete-analysis-fill']<order['ete-analysis-results'])
 assert(not graph['ete-plot-legend'] and p['ete-analysis-counts'].column_count==4 and #p['ete-analysis-counts'].children==4)
+for i=1,4 do local card=p['ete-analysis-counts']['ete-array-slot-'..i];assert(card.type=='frame' and card.visible);local row=card['ete-array-controls'];assert(row.style.top_margin==3);if i>#p.tags.selected then assert(not row['ete-array-count-input-'..i].enabled and not row['ete-analysis-count-plus-'..i].enabled and not row['ete-analysis-count-minus-'..i].enabled) end end
 local function ctx() return storage.ete_analysis_render[1] end
 local camera=graph['ete-plot-camera'];assert(camera and camera.type=='camera' and camera.style.width==renderer.width and camera.style.height==renderer.height)
 assert(mock.created==1 and camera.surface_index==ctx().surface.index and ctx().surface.always_day)

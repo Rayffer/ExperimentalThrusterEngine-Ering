@@ -7,7 +7,7 @@ local constraints=require("shared.operating-constraints")
 local graph=require("scripts.analysis-graph")
 local array=require("shared.thruster-array")
 local controls=require("shared.analysis-controls")
-local M={name="ete-catalog-analysis",limit=4,layout=8}
+local M={name="ete-catalog-analysis",limit=4,layout=9}
 local colors=graph.colors
 local function allowed(force,db,entities,name)
   if type(name)~="string" then return false end
@@ -99,24 +99,35 @@ function M.refresh(p,force,db,entities,qualities,q)
     b.toggled=selected~=nil;b.enabled=selected~=nil or #state.selected<M.limit;b.quality=q
   end
   local count_grid=p["ete-analysis-counts"]
-  count_grid.visible=#state.selected>0
+  count_grid.visible=true
   for i=1,M.limit do
     local card=count_grid["ete-array-slot-"..i]
     local row=card["ete-array-controls"]
     local n=state.selected[i]
-    card.visible=n~=nil
+    local title=card["ete-array-name"]
+    local icon=row["ete-array-icon"]
+    local input=row["ete-array-count-input-"..i]
+    local minus=row["ete-analysis-count-minus-"..i]
+    local plus=row["ete-analysis-count-plus-"..i]
     if n then
       local count=array.count(state.counts[n])
-      card["ete-array-name"].caption=controls.caption(colors[i],entities[n].localised_name)
-      card["ete-array-name"].tooltip=entities[n].localised_name
-      row["ete-array-icon"].sprite="item/"..n
-      row["ete-array-icon"].tooltip=entities[n].localised_name
-      local input=row["ete-array-count-input-"..i]
+      title.caption=controls.caption(colors[i],entities[n].localised_name)
+      title.tooltip=entities[n].localised_name
+      title.style.font_color={.92,.92,.92}
+      icon.visible=true;icon.sprite="item/"..n;icon.tooltip=entities[n].localised_name
+      input.enabled=true
       local text=array.count_text(count)
       if input.text~=text then input.text=text end
       input.tooltip={"ete.analysis-array-value",text}
-      row["ete-analysis-count-minus-"..i].enabled=count>array.minimum
-      row["ete-analysis-count-plus-"..i].enabled=count<array.maximum
+      minus.enabled=count>array.minimum
+      plus.enabled=count<array.maximum
+    else
+      title.caption={"ete.analysis-empty-slot",i}
+      title.tooltip={"ete.analysis-empty-slot-hint"}
+      title.style.font_color={.63,.67,.70}
+      icon.visible=false;icon.tooltip={"ete.analysis-empty-slot-hint"}
+      input.enabled=false; if input.text~="" then input.text="" end; input.tooltip={"ete.analysis-empty-slot-hint"}
+      minus.enabled=false; plus.enabled=false
     end
   end
   local modes=p["ete-analysis-modes"]
@@ -181,7 +192,7 @@ end
 function M.build(p,force,db,entities,qualities,q,previous)
   local choices=M.choices(force,db,entities);local state=M.normalize(choices,previous);state.choices=choices;p.tags=state
   p.style.vertical_spacing=4;p.style.horizontally_stretchable=true
-  local help=label(p,{"ete.analysis-help"},nil,680);help.style.horizontally_squashable=true
+  local help=label(p,{"ete.analysis-help"},nil,graph.width);help.style.horizontally_squashable=true
   local grid=p.add{type="table",name="ete-analysis-designs",column_count=11};grid.style.horizontal_spacing=4;grid.style.vertical_spacing=4
   for i,n in ipairs(choices) do
     local b=grid.add{type="sprite-button",name="ete-analysis-design-"..i,style="slot_button",sprite="item/"..n,quality=q,tooltip=entities[n].localised_name}
@@ -195,9 +206,9 @@ function M.build(p,force,db,entities,qualities,q,previous)
   local slider=p.add{type="slider",name="ete-analysis-fill",minimum_value=0,maximum_value=100,value=state.fill,value_step=1}
   slider.style.horizontally_stretchable=true
   local mode_note=p.add{type="label",name="ete-analysis-mode-note",caption={"ete.analysis-mode-note-"..state.mode}}
-  mode_note.style.width=680;mode_note.style.single_line=false;mode_note.style.horizontally_squashable=true
+  mode_note.style.width=graph.width;mode_note.style.single_line=false;mode_note.style.horizontally_squashable=true
   local results=p.add{type="flow",name="ete-analysis-results",direction="vertical"};results.style.horizontally_stretchable=true
-  local note=label(p,{"ete.analysis-note"},nil,680);note.style.horizontally_squashable=true
+  local note=label(p,{"ete.analysis-note"},nil,graph.width);note.style.horizontally_squashable=true
   return M.refresh(p,force,db,entities,qualities,q)
 end
 function M.click(frame,e,force,db,entities,qualities,q)

@@ -152,9 +152,9 @@ local function axis_number(n)
   return (string.format("%.3f",n):gsub("0+$",""):gsub("%.$",""))
 end
 local function signature(entries,metric,q,level,mode)
-  local parts={"E05-ux-v2",mode,metric,q,tostring(level)}
+  local parts={"E06-array-v1",mode,metric,q,tostring(level)}
   for _,e in ipairs(entries) do
-    parts[#parts+1]=e.name;parts[#parts+1]=tostring(e.index)
+    parts[#parts+1]=e.name;parts[#parts+1]=tostring(e.index);parts[#parts+1]=tostring(e.count or 1)
     if e.curve then
       for _,k in ipairs({"min","max"}) do for _,f in ipairs({"fluid_volume","fluid_usage","effectivity"}) do
         parts[#parts+1]=string.format("%.17g",e.curve[k][f])

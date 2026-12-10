@@ -959,13 +959,19 @@ local function remember_catalog(player)
   local tabs=frame and frame.valid and frame["ete-catalog-tabs"]
   if not (state and tabs and tabs.valid and type(state.selected)=="table") then return end
   local selected={}
+  local counts={}
+  if type(state.counts)=="table" then
+    for name,n in pairs(state.counts) do
+      if type(name)=="string" and type(n)=="number" and n>=1 and n<=64 and n%1==0 then counts[name]=n end
+    end
+  end
   for i,name in ipairs(state.selected) do
     if i>analysis.limit then break end
     if type(name)=="string" then selected[#selected+1]=name end
   end
   storage.ete_catalog_preferences=storage.ete_catalog_preferences or {}
   storage.ete_catalog_preferences[player.index]={
-    selected=selected,fill=state.fill,consumption=state.consumption,thrust=state.thrust,
+    selected=selected,counts=counts,fill=state.fill,consumption=state.consumption,thrust=state.thrust,
     mode=state.mode,metric=state.metric,tab=tabs.selected_tab_index==2 and 2 or 1
   }
 end
@@ -1288,6 +1294,12 @@ script.on_event(defines.events.on_gui_click, function(event)
     refresh_gui(player);return -- Old hidden bench actions must not apply a draft.
   end
   if name=="ete-sim-open" then refresh_gui(player);return end
+  if name:find("ete-analysis-count-",1,true)==1 then
+    local frame=player.gui.screen[CATALOG]
+    if frame and frame.valid and not analysis.change_count(frame,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality,event.shift) then open_catalog(player) end
+    remember_catalog(player)
+    return
+  end
   if name:find("ete-analysis-mode-",1,true)==1 then
     local frame=player.gui.screen[CATALOG]
     if frame and frame.valid and not analysis.change_mode(frame,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then open_catalog(player) end

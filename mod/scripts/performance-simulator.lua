@@ -5,7 +5,8 @@ local visibility=require("scripts.design-visibility")
 local catalog=require("shared.catalog-gui")
 local constraints=require("shared.operating-constraints")
 local graph=require("scripts.analysis-graph")
-local M={name="ete-catalog-analysis",limit=4,layout=5}
+local array=require("shared.thruster-array")
+local M={name="ete-catalog-analysis",limit=4,layout=6}
 local colors=graph.colors
 local function allowed(force,db,entities,name)
   if type(name)~="string" then return false end
@@ -27,7 +28,7 @@ local function contains(list,value)
   for i,v in ipairs(list) do if v==value then return i end end
 end
 function M.normalize(choices,previous)
-  local state={selected={},fill=50,consumption=60,thrust=6,mode="fill",metric="thrust",layout=M.layout}
+  local state={selected={},counts={},fill=50,consumption=60,thrust=6,mode="fill",metric="thrust",layout=M.layout}
   if previous and constraints.valid_mode(previous.mode) then state.mode=previous.mode end
   for _,m in ipairs({"consumption","thrust"}) do
     local x=previous and previous[m]
@@ -42,11 +43,19 @@ function M.normalize(choices,previous)
       if #state.selected<M.limit and contains(choices,n) and not contains(state.selected,n) then state.selected[#state.selected+1]=n end
     end
   end
+  -- Only retain valid quantities for currently authorized designs. Preserve a
+  -- quantity across deselection, not across a lost discovery/authorization.
+  if previous and type(previous.counts)=="table" then
+    for _,n in ipairs(choices) do
+      local count=array.count(previous.counts[n]);if count~=1 then state.counts[n]=count end
+    end
+  end
   return state
 end
-function M.evaluate(force,db,entities,qualities,name,q,fill,mode)
+function M.evaluate(force,db,entities,qualities,name,q,fill,mode,count)
   if not allowed(force,db,entities,name) or not quality_allowed(force,qualities,q) then return nil,"unavailable" end
   local c,err=curve.read_curve(entities[name]);if not c then return nil,err end
+  c=array.curve(c,count)
   local result=constraints.evaluate(c,qualities[q].level,mode or "fill",fill)
   return result,curve.find_peak_thrust(c,qualities[q].level)
 end
@@ -68,7 +77,7 @@ end
 local function format(n,decimals) return n and string.format("%."..decimals.."f",n) or "—" end
 function M.refresh(p,force,db,entities,qualities,q)
   if not (p and p.valid and research.is_unlocked(force) and quality_allowed(force,qualities,q)) then return false end
-  if not (p["ete-analysis-graph"] and p["ete-analysis-metrics"] and p["ete-analysis-modes"]) then return false end
+  if not (p["ete-analysis-graph"] and p["ete-analysis-metrics"] and p["ete-analysis-modes"] and p["ete-analysis-counts"]) then return false end
   local choices=M.choices(force,db,entities)
   local tags=p.tags
   if tags.layout~=M.layout then return false end
@@ -83,6 +92,21 @@ function M.refresh(p,force,db,entities,qualities,q)
     local selected=contains(state.selected,n)
     b.toggled=selected~=nil;b.enabled=selected~=nil or #state.selected<M.limit;b.quality=q
   end
+  local count_grid=p["ete-analysis-counts"]
+  count_grid.visible=#state.selected>0
+  for i=1,M.limit do
+    local row=count_grid["ete-array-slot-"..i]
+    local n=state.selected[i]
+    row.visible=n~=nil
+    if n then
+      local count=array.count(state.counts[n])
+      row["ete-array-icon"].sprite="item/"..n
+      row["ete-array-icon"].tooltip=entities[n].localised_name
+      row["ete-array-count"].caption="×"..count
+      row["ete-analysis-count-minus-"..i].enabled=count>array.minimum
+      row["ete-analysis-count-plus-"..i].enabled=count<array.maximum
+    end
+  end
   local modes=p["ete-analysis-modes"]
   for _,m in ipairs(constraints.modes) do modes["ete-analysis-mode-"..m].toggled=m==state.mode end
   local metrics=p["ete-analysis-metrics"]
@@ -92,7 +116,9 @@ function M.refresh(p,force,db,entities,qualities,q)
   local entries={}
   for i,n in ipairs(state.selected) do
     if allowed(force,db,entities,n) then
-      local c=curve.read_curve(entities[n]);entries[#entries+1]={name=n,index=i,display_name=entities[n].localised_name,curve=c,constraint=constraints.prepare(c,qualities[q].level,state.mode)}
+      local count=array.count(state.counts[n])
+      local c=array.curve(curve.read_curve(entities[n]),count)
+      entries[#entries+1]={name=n,index=i,count=count,display_name={"ete.analysis-array-name",count,entities[n].localised_name},curve=c,constraint=constraints.prepare(c,qualities[q].level,state.mode)}
     end
   end
   local cap=graph.domain(entries,state.mode,qualities[q].level)
@@ -149,6 +175,16 @@ function M.build(p,force,db,entities,qualities,q,previous)
     local b=grid.add{type="sprite-button",name="ete-analysis-design-"..i,style="slot_button",sprite="item/"..n,quality=q,tooltip=entities[n].localised_name}
     b.style.width=44;b.style.height=44
   end
+  local quantities=p.add{type="label",caption={"ete.analysis-array-help"}};quantities.style.single_line=false;quantities.style.maximal_width=680
+  local counts=p.add{type="table",name="ete-analysis-counts",column_count=4}
+  counts.style.horizontal_spacing=8;counts.style.vertical_spacing=2
+  for i=1,M.limit do
+    local row=counts.add{type="flow",name="ete-array-slot-"..i,direction="horizontal"};row.style.horizontal_spacing=2;row.style.vertical_align="center"
+    local icon=row.add{type="sprite",name="ete-array-icon",sprite="item/thruster",resize_to_sprite=false};icon.style.width=32;icon.style.height=32
+    local minus=row.add{type="button",name="ete-analysis-count-minus-"..i,caption="−",tooltip={"ete.analysis-array-step"}};minus.style.width=28;minus.style.height=28;minus.style.padding=0
+    local count=row.add{type="label",name="ete-array-count",caption="×1"};count.style.width=36;count.style.horizontal_align="center";count.style.font_color=colors[i]
+    local plus=row.add{type="button",name="ete-analysis-count-plus-"..i,caption="+",tooltip={"ete.analysis-array-step"}};plus.style.width=28;plus.style.height=28;plus.style.padding=0
+  end
   local modes=p.add{type="flow",name="ete-analysis-modes",direction="horizontal"};modes.style.horizontal_spacing=4
   label(modes,{"ete.analysis-criterion"},colors[2],110)
   for _,m in ipairs(constraints.modes) do
@@ -182,6 +218,22 @@ function M.click(frame,e,force,db,entities,qualities,q)
   local index=contains(tags.selected,n)
   if index then table.remove(tags.selected,index) elseif #tags.selected<M.limit then tags.selected[#tags.selected+1]=n end
   p.tags=tags;return M.refresh(p,force,db,entities,qualities,q)
+end
+function M.change_count(frame,e,force,db,entities,qualities,q,shift)
+  local p=M.panel(frame);if not p or not e.valid or not e.enabled then return false end
+  local direction,i=e.name:match("^ete%-analysis%-count%-(%a+)%-(%d+)$")
+  i=tonumber(i)
+  if not i or i<1 or i>M.limit or (direction~="minus" and direction~="plus") then return false end
+  local grid=p["ete-analysis-counts"]
+  local row=grid and grid["ete-array-slot-"..i]
+  if not row or not row.visible or row[e.name]~=e or p.tags.layout~=M.layout then return false end
+  local tags=p.tags;local n=tags.selected[i]
+  if not allowed(force,db,entities,n) or not quality_allowed(force,qualities,q) then return false end
+  local counts=tags.counts or {}
+  local delta=(shift and 10 or 1)*(direction=="plus" and 1 or -1)
+  counts[n]=array.count(array.count(counts[n])+delta)
+  tags.counts=counts;p.tags=tags
+  return M.refresh(p,force,db,entities,qualities,q)
 end
 function M.change_metric(frame,e,force,db,entities,qualities,q)
   local p=M.panel(frame);if not p then return false end

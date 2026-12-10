@@ -172,6 +172,34 @@ while #panel().tags.selected>0 do click(button(panel().tags.selected[1])) end
 tab(1);handlers.on_player_left_game{player_index=1};handlers['ete-open-catalog']{player_index=1};assert(#panel().tags.selected==0 and frame()['ete-catalog-tabs'].selected_tab_index==1)
 player.force=a;b.is_quality_unlocked=unlock
 print('PASS: remembered per-player tab, selected designs, quality, metric, independent targets, empty selection, force/quality revalidation, removal, explicit X/Y axes and legend')
+-- E06: counts affect only the compared arrays and survive a reopened catalog.
+handlers.on_player_left_game{player_index=1};handlers['ete-open-catalog']{player_index=1}
+click(button(base));click(button(first));mode('fill')
+local function count_button(i,direction) return panel()['ete-analysis-counts']['ete-array-slot-'..i]['ete-analysis-count-'..direction..'-'..i] end
+local function count_click(i,direction,shift) handlers.on_gui_click{player_index=1,element=count_button(i,direction),shift=shift} end
+local initial_bitmap=ctx().static[1]
+count_click(1,'plus',true);assert(panel().tags.counts[base]==11 and not initial_bitmap.valid)
+for i=1,3 do count_click(1,'minus') end
+for i=1,3 do count_click(2,'plus') end
+assert(panel().tags.counts[base]==8 and panel().tags.counts[first]==4)
+assert(panel()['ete-analysis-counts']['ete-array-slot-1']['ete-array-count'].caption=='×8')
+assert(storage.ete_catalog_preferences[1].counts[base]==8)
+local target=panel().tags.fill;local p0=curve.evaluate(assert(curve.read_curve(prototypes.entity[base])),target/100,0)
+assert(result_table().children[8].caption==string.format('%.3f',p0.thrust*8))
+assert(result_table().children[9].caption==string.format('%.2f',p0.consumption*8))
+local bmap=ctx().static[1];s=panel()['ete-analysis-fill'];s.slider_value=50;handlers.on_gui_value_changed{player_index=1,element=s};assert(bmap.valid)
+mode('consumption');s=panel()['ete-analysis-fill'];s.slider_value=480;handlers.on_gui_value_changed{player_index=1,element=s}
+assert(result_table().children[10].caption==string.format('%.2f',panel().tags.consumption))
+mode('thrust');s=panel()['ete-analysis-fill'];s.slider_value=30;handlers.on_gui_value_changed{player_index=1,element=s}
+assert(result_table().children[10].caption~='—')
+click(button(first));click(button(first));assert(panel().tags.counts[first]==4)
+handlers.on_gui_closed{player_index=1,element=frame()};handlers['ete-open-catalog']{player_index=1}
+assert(panel().tags.counts[base]==8 and panel().tags.counts[first]==4)
+for i=1,7 do count_click(1,'plus',true) end
+assert(panel().tags.counts[base]==64 and not count_button(1,'plus').enabled)
+local norm=sim.normalize({base},{selected={base,first},counts={[base]=999,[first]=4}})
+assert(norm.counts[base]==64 and not norm.counts[first])
+print('PASS: per-array controls, shift increments, array totals, render cache, inverse modes, count persistence, bounds and authorization')
 -- A same-version update can retain the retired bench or pre-E04 catalog.
 frame().destroy();local old=screen.add{name=catalog.name};local oldtabs=old.add{name='ete-catalog-tabs'};local oldpanel=oldtabs.add{name=sim.name};oldpanel.add{name='ete-analysis-graph'};local bench=screen.add{name='ete-thruster-engineering'}
 bench.add{name='ete-bench-content',visible=false};bench.add{name='ete-performance-simulator'};player.opened=bench

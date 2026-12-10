@@ -2,6 +2,16 @@
 local function element(args,parent)
  local e={valid=true,visible=true,enabled=true,children={},style={},tags={},parent=parent}
  for k,v in pairs(args or {}) do if k~='style' then e[k]=v end end
+ -- Reject direction-specific spacing properties just as LuaStyle does.
+ local style_values={}
+ e.style=setmetatable({}, {__index=style_values,__newindex=function(_,k,v)
+   if e.type=='flow' then
+     assert(not (e.direction=='horizontal' and k=='vertical_spacing'), 'HorizontalFlow rejects vertical_spacing')
+     assert(not (e.direction=='vertical' and k=='horizontal_spacing'), 'VerticalFlow rejects horizontal_spacing')
+   end
+   if k=='stretch_image_to_widget_size' then assert(e.type=='sprite','ImageStyle required') end
+   style_values[k]=v
+ end})
  if e.type=='slider' then e.slider_value=e.value end
  e.add=function(a) assert(e.valid);local c=element(a,e);e.children[#e.children+1]=c;if c.name then assert(not e[c.name]);e[c.name]=c end;return c end
  e.clear=function() for i=#e.children,1,-1 do e.children[i].destroy() end end

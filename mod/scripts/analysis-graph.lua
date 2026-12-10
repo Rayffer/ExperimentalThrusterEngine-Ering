@@ -105,7 +105,13 @@ function M.model(entries,metric,level)
 end
 local function flow(parent,name,direction)
   local e=parent.add{type="flow",name=name,direction=direction}
-  e.style.horizontal_spacing=0;e.style.vertical_spacing=0;e.style.margin=0;e.style.padding=0
+  -- Factorio 2.1 assigns distinct style types to directional flows.
+  if direction=="horizontal" then
+    e.style.horizontal_spacing=0
+  elseif direction=="vertical" then
+    e.style.vertical_spacing=0
+  end
+  e.style.margin=0;e.style.padding=0
   return e
 end
 local function spacer(parent,w,h)

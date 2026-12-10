@@ -4,9 +4,12 @@ Date: 2026-12-10
   Features:
     - Add a read-only performance simulator to the engineering bench for discovered designs and unlocked quality levels, with a fixed 50% fill preview.
   Changes:
+    - Show the decorated thruster using a cropped engineering schematic in the simulator.
     - Replace simulator drop-downs with direct model and quality slot buttons, highlighting the current selection.
     - Prepare the Engineering Workbench performance curve evaluator and centralize existing endpoint diagnostics without changing balance.
   Bugfixes:
+    - Count atlas cells independently of sprite registrations to preserve original bench mapping and prevent out-of-bounds sprite rectangles.
+    - Fix simulator preview lookup through nested GUI flows and safely close outdated saved preview layouts.
     - Restore native construction menu visibility after a paid design discovery and synchronize existing saves and force research changes.
     - Select native construction ghosts from the design catalog, matching the smart pipette instead of starting blueprint paste.
 ---------------------------------------------------------------------------------------------------

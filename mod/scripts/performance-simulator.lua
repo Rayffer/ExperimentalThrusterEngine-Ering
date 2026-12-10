@@ -59,11 +59,19 @@ end
 function M.is_open(frame)
   local p=frame and frame.valid and frame[M.name];return p and p.valid or false
 end
+-- Named direct-child traversal: LuaGuiElement[name] does not search descendants.
+local function preview_sprite(panel)
+  local body=panel['ete-sim-body']
+  local preview=body and body['ete-sim-preview']
+  local sprite=preview and preview['ete-sim-preview-sprite']
+  return sprite and sprite.valid and sprite or nil
+end
+local function planet(k) return k and k:match('^[^-]+') or 'empty' end
 function M.check_access(frame,force,db,entities,qualities)
   local p=frame[M.name];if not (p and p.valid) then return false end
   if not research.is_unlocked(force) then M.close(frame);return false end
-  -- A save can retain an open simulator from the earlier drop-down revision.
-  if not (p['ete-sim-design-buttons'] and p['ete-sim-quality-buttons'] and p.tags.design_index and p.tags.quality_index) then M.close(frame);return false end
+  -- Saved GUIs can retain earlier drop-down, atlas, or unnamed preview layouts.
+  if not (p['ete-sim-design-buttons'] and p['ete-sim-quality-buttons'] and p.tags.design_index and p.tags.quality_index and preview_sprite(p)) then M.close(frame);return false end
   -- A reset or research reversal can invalidate even an unselected entry.
   -- Drop the entire view, rather than keep previously authorized names visible.
   for _,n in ipairs(p.tags.designs) do if not allowed(force,db,entities,n) then M.close(frame);return false end end
@@ -88,10 +96,10 @@ function M.refresh(frame,force,db,entities,qualities)
   end
   p['ete-sim-selected-quality'].caption={'ete.catalog-selected-quality',{'','[img=quality/'..q..'] ',qualities[q].localised_name}}
   local model=loadout.get_loadout({name=name})
-  local function planet(k) return k and k:match('^[^-]+') or 'empty' end
   local body=p['ete-sim-body'];local details=body['ete-sim-details'];local metrics=p['ete-sim-metrics']
-  body['ete-sim-diagram'].sprite='ete-schematic-'..planet(model.modules[1])..'-'..planet(model.modules[2])..'-'..(model.promethium and 'on' or 'off')
   details['ete-sim-name'].caption=entities[name].localised_name
+  local sprite=preview_sprite(p)
+  sprite.sprite='ete-sim-preview-'..planet(model.modules[1])..'-'..planet(model.modules[2])..'-'..(model.promethium and 'on' or 'off')
   details['ete-sim-icon'].sprite='item/'..name;details['ete-sim-icon'].quality=q
   local components={'',{'ete.sim-components'},'\n'}
   local parts={''}
@@ -149,8 +157,13 @@ function M.open(frame,force,db,entities,qualities,preferred_name,preferred_quali
   label(p,nil,{'ete.catalog-quality'})
   buttons(p,'quality',qs,p.tags.quality_index,qualities)
   label(p,'ete-sim-selected-quality','').style.font_color={0.55,0.76,0.86}
-  local body=p.add{type='flow',name='ete-sim-body',direction='horizontal'};body.style.horizontal_spacing=12;body.style.vertical_align='center'
-  local sprite=body.add{type='sprite',name='ete-sim-diagram',sprite='ete-schematic-empty-empty-off',resize_to_sprite=true};sprite.style.width=226;sprite.style.height=296
+  local body=p.add{type='flow',name='ete-sim-body',direction='horizontal'};body.style.horizontal_spacing=12;body.style.vertical_align='top'
+  local preview=body.add{type='frame',name='ete-sim-preview',style='inside_shallow_frame_with_padding',direction='vertical'}
+  preview.style.width=226;preview.style.height=296;preview.style.padding=8;preview.style.vertically_stretchable=false
+  local preview_title=preview.add{type='label',caption={'ete.sim-preview-title'}};preview_title.style.single_line=false;preview_title.style.font_color={0.55,0.76,0.86}
+  local spacer_top=preview.add{type='empty-widget'};spacer_top.style.vertically_stretchable=true
+  local sprite=preview.add{type='sprite',name='ete-sim-preview-sprite',sprite='ete-sim-preview-empty-empty-off'};sprite.style.width=142;sprite.style.height=296;sprite.style.horizontal_align='center'
+  local spacer_bottom=preview.add{type='empty-widget'};spacer_bottom.style.vertically_stretchable=true
   local details=body.add{type='flow',name='ete-sim-details',direction='vertical'};details.style.width=320;details.style.vertical_spacing=8
   local icon=details.add{type='sprite-button',name='ete-sim-icon',style='slot_button',sprite='item/thruster'};icon.style.width=48;icon.style.height=48;icon.enabled=false
   local title=label(details,'ete-sim-name','');title.style.single_line=false;title.style.maximal_width=310;title.style.font_color={0.55,0.76,0.86}

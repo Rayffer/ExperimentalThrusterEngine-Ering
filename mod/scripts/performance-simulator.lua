@@ -1,10 +1,10 @@
--- Catalog analysis: no inventory, entity, cursor, or persistent writes.
+-- Catalog analysis: read-only gameplay; graph owns its rendering state.
 local curve=require("shared.performance-curve")
 local research=require("shared.research")
 local visibility=require("scripts.design-visibility")
 local catalog=require("shared.catalog-gui")
 local graph=require("scripts.analysis-graph")
-local M={name="ete-catalog-analysis",limit=4}
+local M={name="ete-catalog-analysis",limit=4,layout=3}
 local colors=graph.colors
 local function allowed(force,db,entities,name)
   if type(name)~="string" then return false end
@@ -26,7 +26,7 @@ local function contains(list,value)
   for i,v in ipairs(list) do if v==value then return i end end
 end
 function M.normalize(choices,previous)
-  local state={selected={},fill=50,metric="thrust"}
+  local state={selected={},fill=50,metric="thrust",layout=M.layout}
   if previous and graph.valid_metric(previous.metric) then state.metric=previous.metric end
   if previous and type(previous.fill)=="number" and previous.fill==previous.fill then state.fill=math.floor(math.max(0,math.min(100,previous.fill))+.5) end
   local initial=previous and previous.selected or {"thruster",choices[2]}
@@ -65,6 +65,7 @@ function M.refresh(p,force,db,entities,qualities,q)
   if not (p["ete-analysis-graph"] and p["ete-analysis-metrics"]) then return false end
   local choices=M.choices(force,db,entities)
   local tags=p.tags
+  if tags.layout~=M.layout then return false end
   -- A changed authorization set must not leave stale design names/buttons visible.
   if #choices~=#tags.choices then return false end
   for i,n in ipairs(choices) do if tags.choices[i]~=n then return false end end
@@ -81,7 +82,7 @@ function M.refresh(p,force,db,entities,qualities,q)
   for _,m in ipairs(graph.metrics) do metrics["ete-analysis-metric-"..m].toggled=m==state.metric end
   local entries={}
   for i,n in ipairs(state.selected) do
-    if allowed(force,db,entities,n) then entries[#entries+1]={name=n,index=i,curve=curve.read_curve(entities[n])} end
+    if allowed(force,db,entities,n) then entries[#entries+1]={name=n,index=i,display_name=entities[n].localised_name,curve=curve.read_curve(entities[n])} end
   end
   graph.refresh(p["ete-analysis-graph"],entries,state.metric,q,qualities[q].level,state.fill)
   local results=p["ete-analysis-results"];results.clear()
@@ -110,16 +111,16 @@ function M.build(p,force,db,entities,qualities,q,previous)
     local b=grid.add{type="sprite-button",name="ete-analysis-design-"..i,style="slot_button",sprite="item/"..n,quality=q,tooltip=entities[n].localised_name}
     b.style.width=44;b.style.height=44
   end
-  local fill= p.add{type="label",name="ete-analysis-fill-label",caption={"ete.analysis-fill",state.fill}}
-  fill.style.font_color=colors[2]
-  local slider=p.add{type="slider",name="ete-analysis-fill",minimum_value=0,maximum_value=100,value=state.fill,value_step=1}
-  slider.style.horizontally_stretchable=true
   local metrics=p.add{type="flow",name="ete-analysis-metrics",direction="horizontal"};metrics.style.horizontal_spacing=4
   for _,m in ipairs(graph.metrics) do
     local b=metrics.add{type="button",name="ete-analysis-metric-"..m,caption={"ete.analysis-metric-"..m},toggled=m==state.metric}
     b.style.minimal_width=110
   end
   local plot=p.add{type="flow",name="ete-analysis-graph",direction="vertical"};plot.style.vertical_spacing=2
+  local fill= p.add{type="label",name="ete-analysis-fill-label",caption={"ete.analysis-fill",state.fill}}
+  fill.style.font_color=colors[2]
+  local slider=p.add{type="slider",name="ete-analysis-fill",minimum_value=0,maximum_value=100,value=state.fill,value_step=1}
+  slider.style.horizontally_stretchable=true
   local results=p.add{type="flow",name="ete-analysis-results",direction="vertical"};results.style.horizontally_stretchable=true
   local note=label(p,{"ete.analysis-note"},nil,680);note.style.horizontally_squashable=true
   return M.refresh(p,force,db,entities,qualities,q)

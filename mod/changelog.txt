@@ -6,6 +6,9 @@ Date: 2026-12-10
     - Compare up to four discovered thrusters at the same quality and propellant fill, including theoretical peak thrust.
     - Overlay thrust, per-fluid flow and effectivity curves in the catalog analysis tab with shared colours and a movable operating-point marker.
   Changes:
+    - Replace the column-based analysis plot with native LuaRendering lines, labels and markers in a GUI camera on a shared bounded auxiliary surface.
+    - Keep rendering objects private to each player and release them when the catalog closes; update only the operating-point overlay when fill changes.
+    - Place the fill slider below the graph.
     - Consolidate the experimental simulator into the catalog instead of duplicating the engineering bench.
     - Centralize existing endpoint diagnostics and performance calculations without changing balance.
   Bugfixes:

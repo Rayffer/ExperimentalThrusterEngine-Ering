@@ -1,11 +1,16 @@
--- E04. A bounded, event-driven GUI plot. No surfaces, render objects, or ticks.
--- Each of the 101 columns consists of run-length-encoded solid colour strips.
--- The fill marker changes only two columns, not the sampled graph.
+-- E04b: native world rendering viewed through a GUI camera. A single bounded
+-- laboratory surface is shared; every object belongs to one player only.
+-- No rendering in on_tick, no new entities, no gameplay surface writes.
 local curve=require("shared.performance-curve")
-local M={columns=101,column_width=5,height=144,top=8,bottom=136}
+local M={width=672,height=256,intervals=100,surface_name="ete-propulsion-analysis-render-v1"}
 M.colors={{199/255,209/255,219/255},{102/255,191/255,250/255},{242/255,161/255,71/255},{219/255,120/255,184/255}}
 M.metrics={"thrust","consumption","efficiency"}
-local prefix="ete-analysis-plot-"
+M.bounds={left=64,right=650,top=18,bottom=222}
+local bg={23/255,27/255,30/255,1}
+local grid={53/255,63/255,70/255,1}
+local axis={.42,.49,.53,1}
+local ink={.77,.82,.85,1}
+local center={x=16,y=16}
 function M.valid_metric(metric)
   for _,m in ipairs(M.metrics) do if m==metric then return true end end
   return false
@@ -17,132 +22,63 @@ local function value(p,metric)
   if metric=="efficiency" and v then v=v*100 end
   if finite(v) and v>=0 then return v end
 end
-local function ceiling(v)
-  if not finite(v) or v<=0 then return 1 end
-  local power=10^math.floor(math.log(v)/math.log(10))
-  if not finite(power) or power==0 then return v end
+-- Choose round tick steps, with a tighter ceiling than rounding the whole
+-- range to a power of ten. Both the labels and raster use these exact ticks.
+local function scale(v)
+  if not finite(v) or v<=0 then return 1,4 end
+  local target=v/5
+  local power=10^math.floor(math.log(target)/math.log(10))
+  if not finite(power) or power==0 then return v,4 end
   for _,n in ipairs({1,2,2.5,5,10}) do
-    local cap=power*n
-    if finite(cap) and cap>=v then return cap end
+    local step=power*n
+    if step>=target then
+      local divisions=math.max(2,math.ceil(v/step))
+      local cap=step*divisions
+      if finite(cap) and cap>=v then return cap,divisions end
+    end
   end
-  return v
+  return v,4
 end
-local function pixel(v,cap)
-  return math.max(M.top,math.min(M.bottom,math.floor(M.bottom-(v/cap)*(M.bottom-M.top)+.5)))
+-- Logical pixel coordinates; never quantize a curve to raster columns.
+function M.xy(fill,v,cap)
+  local b=M.bounds
+  return b.left+fill*(b.right-b.left), b.bottom-v/cap*(b.bottom-b.top)
 end
--- Entries include their selected-list index even if a prototype is unsupported.
--- No fallback invented for a missing curve. Exact sampled breakpoints/peak
--- determine scale and are also rasterized; the off point is never joined to
--- the positive-fill line (effectivity at zero is undefined).
+local function pos(x,y)
+  return {x=center.x+(x-M.width/2)/32,y=center.y+(y-M.height/2)/32}
+end
 function M.model(entries,metric,level)
   assert(M.valid_metric(metric))
-  local samples,cap,count={},0,0
+  local series,cap={},0
   for _,entry in ipairs(entries) do
-    local points=entry.curve and curve.sample(entry.curve,100,level)
+    local points=entry.curve and curve.sample(entry.curve,M.intervals,level)
     if points then
       local values={}
+      -- Sample the positive-side limit independently of the stopped point.
+      local first=curve.evaluate(entry.curve,1e-12,level)
+      local v=value(first,metric)
+      if v~=nil then values[#values+1]={fill=0,value=v};cap=math.max(cap,v) end
+      local off=value(points[1],metric)
+      if off~=nil then cap=math.max(cap,off) end
       for _,p in ipairs(points) do
-        local v=value(p,metric)
-        if v~=nil then
-          cap=math.max(cap,v)
-          values[#values+1]={fill=p.fill,value=v}
+        if p.fill>0 then
+          local v=value(p,metric)
+          if v~=nil then values[#values+1]={fill=p.fill,value=v};cap=math.max(cap,v) end
         end
       end
-      if #values>0 then samples[#samples+1]={index=entry.index,values=values};count=count+1 end
+      if #values>0 then series[#series+1]={index=entry.index,values=values,off=off} end
     end
   end
-  cap=ceiling(cap)
-  local cells={}
-  for x=0,100 do cells[x+1]={} end
-  local function paint(x,y,index)
-    if x<0 or x>100 or y<1 or y>M.height then return end
-    local cell=cells[x+1];local row=cell[y] or {};cell[y]=row;row[index]=true
-  end
-  local function stroke(x,y,index)
-    paint(x,y,index);paint(x,y+1,index)
-  end
-  for _,series in ipairs(samples) do
-    local lastx,lasty
-    for _,p in ipairs(series.values) do
-      -- Keep the first positive sample in a separate column from the off point.
-      local x=p.fill==0 and 0 or math.max(1,math.min(100,math.floor(p.fill*100+.5)))
-      local y=pixel(p.value,cap)
-      if lastx and lastx>0 and x>=lastx then
-        -- Rasterise connecting segments, including vertical sub-percent steps.
-        if x==lastx then
-          for j=math.min(lasty,y),math.max(lasty,y) do stroke(x,j,series.index) end
-        else
-          for col=lastx+1,x do
-            local t=(col-lastx)/(x-lastx)
-            local py=math.floor(lasty+(y-lasty)*t+.5)
-            local prev=math.floor(lasty+(y-lasty)*(t-1/(x-lastx))+.5)
-            for j=math.min(py,prev),math.max(py,prev) do stroke(col,j,series.index) end
-          end
-        end
-      else stroke(x,y,series.index) end
-      lastx,lasty=x,y
-    end
-  end
-  local columns={}
-  for x=0,100 do
-    local runs={};local previous,length
-    for y=1,M.height do
-      local row=cells[x+1][y];local color
-      if row then
-        local indices={};for i=1,4 do if row[i] then indices[#indices+1]=i end end
-        -- Coincident lines alternate colours instead of hiding one another.
-        color="series-"..indices[(x%#indices)+1]
-      elseif y>=M.top and y<=M.bottom and ((y-M.top)%32==0 or x%25==0) then color="grid"
-      else color="background" end
-      if color==previous then length=length+1 else
-        if previous then runs[#runs+1]=previous;runs[#runs+1]=length end
-        previous,length=color,1
-      end
-    end
-    runs[#runs+1]=previous;runs[#runs+1]=length;columns[x+1]=runs
-  end
-  return {cap=cap,columns=columns,count=count}
-end
-local function flow(parent,name,direction)
-  local e=parent.add{type="flow",name=name,direction=direction}
-  -- Factorio 2.1 assigns distinct style types to directional flows.
-  if direction=="horizontal" then
-    e.style.horizontal_spacing=0
-  elseif direction=="vertical" then
-    e.style.vertical_spacing=0
-  end
-  e.style.margin=0;e.style.padding=0
-  return e
-end
-local function spacer(parent,w,h)
-  local e=parent.add{type="empty-widget"};e.style.width=w;e.style.height=h;e.style.margin=0;e.style.padding=0;return e
-end
-local function strip(parent,color,w,h)
-  local e=parent.add{type="sprite",sprite=prefix..color,resize_to_sprite=false}
-  e.style.stretch_image_to_widget_size=true;e.style.padding=0;e.style.margin=0
-  e.style.width=w;e.style.height=h;return e
-end
-local function column_render(col,marked)
-  local runs=col.tags.runs
-  col.clear()
-  for i=1,#runs,2 do
-    local color=runs[i]
-    if marked and (color=="background" or color=="grid") then color="cursor" end
-    strip(col,color,M.column_width,runs[i+1])
-  end
-end
-local function axis_label(parent,text,w,h,align)
-  local e=parent.add{type="label",caption=text};e.style.width=w;e.style.height=h
-  e.style.horizontal_align=align;e.style.vertical_align="center";e.style.font_color={.68,.74,.78};e.style.margin=0;e.style.padding=0
-  return e
+  local divisions;cap,divisions=scale(cap)
+  return {cap=cap,divisions=divisions,series=series,count=#series}
 end
 local function axis_number(n)
   if n==0 then return "0" end
-  if n<.01 or n>=10000 then return string.format("%.2g",n) end
-  return (string.format("%.2f",n):gsub("0+$",""):gsub("%.$",""))
+  if n<.1 or n>=10000 then return string.format("%.4g",n) end
+  return (string.format("%.3f",n):gsub("0+$",""):gsub("%.$",""))
 end
 local function signature(entries,metric,q,level)
-  local parts={metric,q,tostring(level)}
+  local parts={"E04b-v1",metric,q,tostring(level)}
   for _,e in ipairs(entries) do
     parts[#parts+1]=e.name;parts[#parts+1]=tostring(e.index)
     if e.curve then
@@ -153,43 +89,154 @@ local function signature(entries,metric,q,level)
   end
   return table.concat(parts,"|")
 end
-function M.refresh(chart,entries,metric,q,level,fill)
-  local key=signature(entries,metric,q,level)
-  local tags=chart.tags
-  if tags.signature==key then
-    local plot=chart["ete-plot-body"] and chart["ete-plot-body"]["ete-plot-columns"]
-    if tags.fill~=fill and plot then
-      local old=plot["ete-plot-col-"..tags.fill];local new=plot["ete-plot-col-"..fill]
-      if old and new then column_render(old,false);column_render(new,true) end
-    end
-    tags.fill=fill;chart.tags=tags;return
+local function objects()
+  storage.ete_analysis_render=storage.ete_analysis_render or {}
+  return storage.ete_analysis_render
+end
+local function destroy(list)
+  for _,o in ipairs(list or {}) do if o.valid then o.destroy() end end
+end
+function M.release(index)
+  local state=storage.ete_analysis_render and storage.ete_analysis_render[index]
+  if state then destroy(state.static);destroy(state.marker);storage.ete_analysis_render[index]=nil end
+end
+function M.reset()
+  for index in pairs(storage.ete_analysis_render or {}) do M.release(index) end
+end
+function M.hide_surface(force)
+  local s=game.surfaces and game.surfaces[M.surface_name]
+  if s and s.valid then force.set_surface_hidden(s,true) end
+end
+local function surface()
+  local s=game.surfaces[M.surface_name]
+  if not s then
+    s=game.create_surface(M.surface_name,{width=64,height=64})
+    s.generate_with_lab_tiles=true;s.always_day=true
+    for _,force in pairs(game.forces) do force.set_surface_hidden(s,true) end
   end
-  chart.clear();chart.tags={signature=key,fill=fill}
+  if not s.is_chunk_generated({0,0}) then
+    s.request_to_generate_chunks(center,0);s.force_generate_chunk_requests()
+  end
+  return s
+end
+local function zoom(index)
+  local p=game.get_player(index)
+  -- 2.1 high-DPI camera scaling; the density property is optional on early builds.
+  local ok,density=pcall(function() return p.display_density_scale end)
+  return (p.display_scale or 1)/(ok and type(density)=="number" and density>0 and density or 1)
+end
+function M.update_zoom(chart)
+  local camera=chart and chart.valid and chart["ete-plot-camera"]
+  if camera and camera.valid then camera.zoom=zoom(chart.player_index) end
+end
+local function draw(ctx,list,kind,args)
+  args.surface=ctx.surface;args.players={ctx.index};args.render_mode="game"
+  local object=rendering[kind](args);list[#list+1]=object
+  return object
+end
+local function line(ctx,list,x1,y1,x2,y2,color,width,dashed)
+  if x1==x2 and y1==y2 then return end
+  local args={from=pos(x1,y1),to=pos(x2,y2),color=color,width=width}
+  if dashed then args.dash_length=5/32;args.gap_length=4/32 end
+  draw(ctx,list,"draw_line",args)
+end
+local function circle(ctx,list,x,y,r,color)
+  draw(ctx,list,"draw_circle",{target=pos(x,y),radius=r/32,color=color,filled=true})
+end
+local function text(ctx,list,x,y,caption,align,color)
+  draw(ctx,list,"draw_text",{target=pos(x,y),text=caption,color=color or ink,alignment=align,vertical_alignment="middle",scale=.85,scale_with_zoom=false})
+end
+local function render_static(ctx,model)
+  local list=ctx.static;local b=M.bounds
+  draw(ctx,list,"draw_rectangle",{left_top={0,0},right_bottom={32,32},color=bg,filled=true,draw_on_ground=true})
+  for i=0,model.divisions do
+    local v=model.cap*i/model.divisions;local _,y=M.xy(0,v,model.cap)
+    line(ctx,list,b.left,y,b.right,y,grid,1)
+    text(ctx,list,b.left-9,y,axis_number(v),"right")
+  end
+  for i=0,4 do
+    local x=M.xy(i/4,0,model.cap)
+    line(ctx,list,x,b.top,x,b.bottom,grid,1)
+    text(ctx,list,x,b.bottom+15,(i*25).."%","center")
+  end
+  line(ctx,list,b.left,b.bottom,b.right,b.bottom,axis,1)
+  line(ctx,list,b.left,b.top,b.left,b.bottom,axis,1)
+  -- Draw individual native line segments. Group exact overlapping segments so
+  -- coincident curves alternate colours instead of hiding one another.
+  local segments,order={},{}
+  for _,s in ipairs(model.series) do
+    for i=2,#s.values do
+      local a,c=s.values[i-1],s.values[i]
+      local x1,y1=M.xy(a.fill,a.value,model.cap);local x2,y2=M.xy(c.fill,c.value,model.cap)
+      local key=string.format("%.9f:%.9f:%.9f:%.9f",x1,y1,x2,y2)
+      local seg=segments[key]
+      if not seg then seg={x1,y1,x2,y2,indices={}};segments[key]=seg;order[#order+1]=seg end
+      seg.indices[#seg.indices+1]=s.index
+    end
+  end
+  for i,seg in ipairs(order) do
+    line(ctx,list,seg[1],seg[2],seg[3],seg[4],M.colors[seg.indices[(i-1)%#seg.indices+1]],2)
+  end
+  -- At zero, thrust and consumption are zero; effectivity is undefined.
+  local stopped={}
+  for _,s in ipairs(model.series) do if s.off~=nil then stopped[#stopped+1]=s.index end end
+  if #stopped>0 then
+    local x,y=M.xy(0,0,model.cap)
+    for i,index in ipairs(stopped) do circle(ctx,list,x,y,3-(i-1)*.65,M.colors[index]) end
+  end
+end
+local function render_marker(ctx,entries,metric,level,fill)
+  destroy(ctx.marker);ctx.marker={}
+  local x=M.xy(fill/100,0,ctx.cap);local b=M.bounds
+  line(ctx,ctx.marker,x,b.top,x,b.bottom,{.65,.71,.75,.9},1,true)
+  local hits={}
+  for _,entry in ipairs(entries) do
+    local p=entry.curve and curve.evaluate(entry.curve,fill/100,level)
+    local v=value(p,metric)
+    if v~=nil then
+      local _,y=M.xy(fill/100,v,ctx.cap);local n=0
+      for _,previous in ipairs(hits) do if math.abs(previous-y)<.01 then n=n+1 end end
+      hits[#hits+1]=y
+      if n==0 then circle(ctx,ctx.marker,x,y,4.5,bg) end
+      circle(ctx,ctx.marker,x,y,3.5-n*.75,M.colors[entry.index])
+    end
+  end
+  ctx.fill=fill
+end
+local function refresh(chart,entries,metric,q,level,fill)
+  local index=chart.player_index;local key=signature(entries,metric,q,level)
+  local ctx=objects()[index];local camera=chart["ete-plot-camera"]
+  if ctx and ctx.surface.valid and ctx.static[1] and ctx.static[1].valid and ctx.signature==key and camera and camera.valid and camera.surface_index==ctx.surface.index then
+    if ctx.fill~=fill then render_marker(ctx,entries,metric,level,fill) end
+    chart.tags={signature=key,fill=fill,cap=ctx.cap};return
+  end
+  M.release(index);chart.clear()
   local model=M.model(entries,metric,level)
+  chart.tags={signature=key,fill=fill,cap=model.cap}
   if model.count==0 then
     if #entries>0 then chart.add{type="label",caption={"ete.analysis-graph-unavailable"}} end
     return
   end
-  local heading=chart.add{type="label",caption={"ete.analysis-graph-axis-"..metric}}
-  heading.style.font_color=M.colors[2]
-  local body=flow(chart,"ete-plot-body","horizontal");body.style.horizontal_spacing=6
-  local axis=flow(body,"ete-plot-y","vertical")
-  for i=0,4 do
-    if i>0 then spacer(axis,54,16) end
-    axis_label(axis,axis_number(model.cap*(4-i)/4),54,16,"right")
+  local heading=chart.add{type="label",caption={"ete.analysis-graph-axis-"..metric}};heading.style.font_color=M.colors[2]
+  local legend=chart.add{type="table",name="ete-plot-legend",column_count=2};legend.style.horizontal_spacing=8;legend.style.vertical_spacing=0
+  for _,entry in ipairs(entries) do
+    if entry.curve then
+      local row=legend.add{type="flow",direction="horizontal"};row.style.horizontal_spacing=5;row.style.vertical_align="center"
+      local name=row.add{type="label",caption={"","━ ",entry.display_name or entry.name}};name.style.font_color=M.colors[entry.index]
+    end
   end
-  local plot=flow(body,"ete-plot-columns","horizontal")
-  for i,runs in ipairs(model.columns) do
-    local col=flow(plot,"ete-plot-col-"..(i-1),"vertical")
-    col.tags={runs=runs};column_render(col,i-1==fill)
+  local s=surface();ctx={surface=s,index=index,signature=key,cap=model.cap,static={},marker={}};objects()[index]=ctx
+  render_static(ctx,model);render_marker(ctx,entries,metric,level,fill)
+  camera=chart.add{type="camera",name="ete-plot-camera",position=center,surface_index=s.index,zoom=zoom(index)}
+  camera.style.width=M.width;camera.style.height=M.height;camera.style.margin=0;camera.style.padding=0
+end
+-- A graphics API/driver incompatibility must not make construction unusable.
+function M.refresh(chart,entries,metric,q,level,fill)
+  local ok,err=pcall(refresh,chart,entries,metric,q,level,fill)
+  if not ok then
+    M.release(chart.player_index);chart.clear();chart.tags={}
+    chart.add{type="label",caption={"ete.analysis-render-error"}}
+    log("[ETE] Propulsion Analysis rendering failed: "..tostring(err))
   end
-  local xrow=flow(chart,"ete-plot-x","horizontal");spacer(xrow,60,16)
-  axis_label(xrow,"0%",25,16,"left");spacer(xrow,77,16)
-  for _,v in ipairs({25,50,75}) do
-    axis_label(xrow,v.."%",51,16,"center")
-    spacer(xrow,v==75 and 60 or 74,16)
-  end
-  -- Plot width 505: 25 + 77 + (51+74)*2 + 51 + 60 + 42 = 505.
-  axis_label(xrow,"100%",42,16,"right")
 end
 return M

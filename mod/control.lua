@@ -6,6 +6,7 @@ local visibility = require("scripts.design-visibility")
 local pipette = require("scripts.pipette")
 local catalog_gui = require("shared.catalog-gui")
 local analysis = require("scripts.performance-simulator")
+local analysis_graph = require("scripts.analysis-graph")
 local queue_view = require("scripts.queue-view")
 local history = require("scripts.construction-history")
 local install_notices = require("scripts.install-notifications")
@@ -954,6 +955,7 @@ local CATALOG = catalog_gui.name
 local function close_catalog(player)
   local frame = player.gui.screen[CATALOG]
   if frame and frame.valid then frame.destroy() end
+  analysis_graph.release(player.index)
 end
 -- Dev builds share 1.1.0; safely discard obsolete presentation widgets even
 -- when configuration_changed is not raised. Never apply a retired draft.
@@ -961,7 +963,7 @@ local function retire_legacy_views(player)
   local frame=player.gui.screen[CATALOG]
   if frame and frame.valid then
     local panel=analysis.panel(frame)
-    if not (panel and panel["ete-analysis-graph"]) then close_catalog(player) end
+    if not (panel and panel["ete-analysis-graph"] and panel.tags.layout==analysis.layout) then close_catalog(player) end
   end
   local bench=player.gui.screen[GUI_NAME]
   if bench and bench.valid and (bench["ete-performance-simulator"] or find_child(bench,"ete-sim-open")) then destroy_gui(player) end
@@ -1097,6 +1099,7 @@ local function sync_all_design_visibility()
 end
 
 local function initialise_and_notify()
+  analysis_graph.reset()
   initialise_storage()
   storage.ete_queue_sweep=nil
   storage.ete_queue_next_poll=nil
@@ -1177,6 +1180,7 @@ end
 script.on_event(defines.events.on_research_finished,on_design_research_changed)
 script.on_event(defines.events.on_research_reversed,on_design_research_changed)
 local function on_design_force_reset(event)
+  analysis_graph.hide_surface(event.force)
   visibility.sync_force(event.force,storage.ete_discovered)
   for _,player in pairs(event.force.connected_players) do close_catalog(player) end
 end
@@ -1187,6 +1191,18 @@ script.on_event(defines.events.on_player_joined_game, function(event)
   local player=game.get_player(event.player_index)
   if player then retire_legacy_views(player);notify_engineering_guide(player) end
 end)
+script.on_event(defines.events.on_player_left_game, function(event)
+  local player=game.get_player(event.player_index)
+  if player then close_catalog(player) else analysis_graph.release(event.player_index) end
+end)
+local function update_analysis_zoom(event)
+  local player=game.get_player(event.player_index)
+  local panel=player and analysis.panel(player.gui.screen[CATALOG])
+  if panel then analysis_graph.update_zoom(panel["ete-analysis-graph"]) end
+end
+if defines.events.on_player_display_density_scale_changed then
+  script.on_event(defines.events.on_player_display_density_scale_changed,update_analysis_zoom)
+end
 script.on_event(defines.events.on_player_changed_force, function(event)
   local player=game.get_player(event.player_index)
   if player then close_catalog(player); destroy_gui(player); notify_engineering_guide(player) end
@@ -1303,7 +1319,10 @@ script.on_event(defines.events.on_gui_location_changed, function(event)
   if event.element and event.element.valid and event.element.name==GUI_NAME then reposition_open_picker(event) end
 end)
 script.on_event(defines.events.on_player_display_resolution_changed, reposition_open_picker)
-script.on_event(defines.events.on_player_display_scale_changed, reposition_open_picker)
+script.on_event(defines.events.on_player_display_scale_changed, function(event)
+  reposition_open_picker(event)
+  update_analysis_zoom(event)
+end)
 script.on_event(defines.events.on_gui_closed, function(event)
   local player = game.get_player(event.player_index)
   if player then
@@ -1567,9 +1586,9 @@ script.on_event(defines.events.on_tick,function(event)
   -- Dev ZIPs keep version 1.1.0; on_configuration_changed is not guaranteed
   -- when replacing a ZIP with identical metadata. Backfill once per save.
   if storage.ete_design_visibility_revision~=1 then sync_all_design_visibility() end
-  if storage.ete_catalog_ui_revision~=2 then
+  if storage.ete_catalog_ui_revision~=3 then
     for _,player in pairs(game.connected_players) do retire_legacy_views(player) end
-    storage.ete_catalog_ui_revision=2
+    storage.ete_catalog_ui_revision=3
   end
   process_pending_pastes(event)
   history.after_tick(event)
@@ -1662,13 +1681,20 @@ end)
 -- undelivered chat summaries rather than announcing a completed queue.
 local function clear_surface_notices(event)
   install_notices.clear_surface(event.surface_index)
+  for index,state in pairs(storage.ete_analysis_render or {}) do
+    if not state.surface.valid or state.surface.index==event.surface_index then
+      local player=game.get_player(index)
+      if player then close_catalog(player) else analysis_graph.release(index) end
+    end
+  end
 end
 script.on_event(defines.events.on_surface_deleted,clear_surface_notices)
 script.on_event(defines.events.on_surface_cleared,clear_surface_notices)
 
 script.on_event(defines.events.on_player_removed,function(event)
   local index=event.player_index
-  for _,key in ipairs({"ete_clipboard","ete_open_entities","ete_confirm_ticks","ete_install_notices"}) do
+  analysis_graph.release(index)
+  for _,key in ipairs({"ete_catalog_quality","ete_clipboard","ete_open_entities","ete_confirm_ticks","ete_install_notices"}) do
     if storage[key] then storage[key][index]=nil end
   end
   local prefix=tostring(index)..":"

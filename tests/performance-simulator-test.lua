@@ -1,6 +1,6 @@
 -- Exercise real catalog and analysis handlers with strict direct-child GUI mocks.
 local function element(args,parent)
- local e={valid=true,visible=true,enabled=true,children={},style={},tags={},parent=parent}
+ local e={valid=true,visible=true,enabled=true,children={},style={},tags={},parent=parent,player_index=parent and parent.player_index or 1}
  for k,v in pairs(args or {}) do if k~='style' then e[k]=v end end
  -- Reject direction-specific spacing properties just as LuaStyle does.
  local style_values={}
@@ -27,7 +27,7 @@ end
 local base=add({},false);local first=add({loadout.components[1]},false);local second=add({loadout.components[2]},false);local third=add({loadout.components[3]},false);local fourth=add({loadout.components[4]},false);local core=add({},true);local secret=add({loadout.components[1]},true)
 local function force(id)
  local f={index=id,technologies={},connected_players={}};for _,n in ipairs(research.technologies) do f.technologies[n]={researched=true} end
- f.is_quality_unlocked=function(q) return q=='normal' or q=='legendary' or q=='secret' end;return f
+ f.set_surface_hidden=function(s,v) assert(s.valid and v==true) end;f.is_quality_unlocked=function(q) return q=='normal' or q=='legendary' or q=='secret' end;return f
 end
 local a,b=force(1),force(2);local db={};for _,n in ipairs({first,third,fourth,core}) do discovery.record(db,1,n,loadout.get_loadout{name=n}) end;discovery.record(db,2,second,loadout.get_loadout{name=second})
 local function has(list,v) for i,n in ipairs(list) do if n==v then return i end end end
@@ -35,7 +35,7 @@ local choices=sim.choices(a,db,prototypes.entity);assert(#choices==5 and choices
 local state=sim.normalize(choices,{selected={secret,first,first,third,base,core,fourth},fill=110});assert(#state.selected==4 and not has(state.selected,secret) and state.fill==100)
 assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,second,'normal',50));assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,base,'rare',50));assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,base,'secret',50))
 local handlers={};script={on_event=function(e,f) assert(not handlers[e],e);handlers[e]=f end,on_init=function() end,on_configuration_changed=function() end,on_nth_tick=function() end};defines={events=setmetatable({},{__index=function(_,k)return k end}),print_sound={never=0}};settings={global={}};log=function()end
-storage={ete_discovered=db,ete_open_entities={},ete_confirm_ticks={}};local screen=element{};local player={index=1,force=a,gui={screen=screen},print=function()end};game={get_player=function()return player end};assert(loadfile('control.lua'))()
+storage={ete_discovered=db,ete_open_entities={},ete_confirm_ticks={}};local screen=element{};local player={index=1,force=a,gui={screen=screen},print=function()end};game={get_player=function()return player end};local test_path=debug.getinfo(1,'S').source:sub(2);local test_dir=test_path:match('^(.*[/\\])') or './';local mock=dofile(test_dir..'rendering-mock.lua');mock.forces={a,b};mock.install({[1]=player,[2]={index=2}});assert(loadfile('control.lua'))()
 local function frame() return screen[catalog.name] end
 local function panel() return sim.panel(frame()) end
 local function click(e) handlers.on_gui_click{player_index=1,element=e} end
@@ -50,34 +50,54 @@ tabs.selected_tab_index=2
 for _,n in ipairs(choices) do if #p.tags.selected<4 and not has(p.tags.selected,n) then click(button(n)) end end
 assert(frame()==f and #p.tags.selected==4)
 for _,n in ipairs(choices) do assert(button(n).toggled==(has(p.tags.selected,n)~=nil));if not has(p.tags.selected,n) then assert(not button(n).enabled) end end
-local graph=p['ete-analysis-graph'];assert(graph.tags.fill==50)
-local function cols() return panel()['ete-analysis-graph']['ete-plot-body']['ete-plot-columns'] end
-assert(#cols().children==101)
-local stable=cols()['ete-plot-col-25'].children[1];local old_marker=cols()['ete-plot-col-50'].children[1]
+local graph=p['ete-analysis-graph'];local renderer=require('scripts.analysis-graph');assert(graph.tags.fill==50)
+local order={};for i,e in ipairs(p.children) do if e.name then order[e.name]=i end end
+assert(order['ete-analysis-metrics']<order['ete-analysis-graph'] and order['ete-analysis-graph']<order['ete-analysis-fill'] and order['ete-analysis-fill']<order['ete-analysis-results'])
+assert(#graph['ete-plot-legend'].children==4)
+local function ctx() return storage.ete_analysis_render[1] end
+local camera=graph['ete-plot-camera'];assert(camera and camera.type=='camera' and camera.style.width==renderer.width and camera.style.height==renderer.height)
+assert(mock.created==1 and camera.surface_index==ctx().surface.index and ctx().surface.always_day)
+player.display_scale=1.5;player.display_density_scale=1.25;handlers.on_player_display_scale_changed{player_index=1};assert(math.abs(camera.zoom-1.2)<1e-10)
+player.display_density_scale=2;handlers.on_player_display_density_scale_changed{player_index=1};assert(camera.zoom==.75)
+player.display_scale=1;player.display_density_scale=1;handlers.on_player_display_scale_changed{player_index=1};assert(camera.zoom==1)
+local static=ctx().static[1];local old_marker=ctx().marker[1];assert(static.valid and old_marker.valid)
 local s=p['ete-analysis-fill'];s.slider_value=0;handlers.on_gui_value_changed{player_index=1,element=s};assert(p.tags.fill==0 and result_table().children[8].caption=='0.000' and result_table().children[10].caption=='—')
-assert(stable.valid and not old_marker.valid and graph.tags.fill==0)
-s.slider_value=37;handlers.on_gui_value_changed{player_index=1,element=s};assert(p.tags.fill==37)
-assert(stable.valid and graph.tags.fill==37)
-local before_metric=cols()['ete-plot-col-25'].children[1]
+assert(static.valid and not old_marker.valid and graph.tags.fill==0 and camera.valid)
+s.slider_value=37;handlers.on_gui_value_changed{player_index=1,element=s};assert(p.tags.fill==37 and static.valid and graph.tags.fill==37)
+assert(ctx().marker[1].args.dash_length>0 and #ctx().marker<=9)
 local effect=p['ete-analysis-metrics']['ete-analysis-metric-efficiency'];click(effect)
-assert(p.tags.metric=='efficiency' and effect.toggled and not before_metric.valid)
+assert(p.tags.metric=='efficiency' and effect.toggled and not static.valid and not camera.valid)
 assert(not p['ete-analysis-metrics']['ete-analysis-metric-thrust'].toggled)
+-- Separate camera ownership on shared surface, no cross-player destruction.
+local other=element{player_index=2};local original_get=game.get_player
+ game.get_player=function(i) if i==2 then return {index=2,display_scale=1} end return original_get(i) end
+renderer.refresh(other,{{index=1,name=base,curve=assert(curve.read_curve(prototypes.entity[base]))}},'thrust','normal',0,50)
+local other_state=storage.ete_analysis_render[2];assert(other_state.surface==ctx().surface and mock.created==1)
+for _,o in ipairs(other_state.static) do assert(o.args.players[1]==2) end
+renderer.release(2);assert(not other_state.static[1].valid and ctx().static[1].valid)
+ game.get_player=original_get
 local before=p.tags.selected;click(f['ete-catalog-qualities']['ete-catalog-quality-button-legendary']);assert(not f.valid and frame()['ete-catalog-tabs'].selected_tab_index==2 and panel().tags.fill==37 and frame().tags.quality=='legendary' and panel().tags.metric=='efficiency')
 for i,n in ipairs(before) do assert(panel().tags.selected[i]==n and button(n).quality=='legendary') end
 expected=curve.evaluate(assert(curve.read_curve(prototypes.entity[base])),.37,5);assert(result_table().children[8].caption==string.format('%.3f',expected.thrust))
 -- Rebuild on revoked research: previously selected designs are filtered, not leaked.
 a.technologies[research.core_technology].researched=false;click(frame().children[#frame().children]['ete-catalog-refresh']);assert(not has(panel().tags.choices,core) and not has(panel().tags.selected,core))
 while #panel().tags.selected>0 do click(button(panel().tags.selected[1])) end
-assert(panel()['ete-analysis-results'].children[1].caption[1]=='ete.analysis-empty')
+assert(panel()['ete-analysis-results'].children[1].caption[1]=='ete.analysis-empty' and not storage.ete_analysis_render[1])
 assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,core,'normal',50))
 -- Native tips-and-tricks remains self-contained, no runtime analysis tab.
 local demo=catalog.simulation_init(function(n)return prototypes.entity[n]~=nil end);assert(load(demo));assert(not demo:find('ete%-catalog%-tabs'))
 -- No state writes in analysis; all real discoveries stay intact.
 assert(db[1][first] and db[1][core] and not db[1][second]);assert(not player.cursor_ghost)
+-- Render errors leave the catalog usable and do not leak allocated objects.
+local saved=rendering.draw_line;rendering.draw_line=function() error('mock renderer failure') end
+click(button(base));assert(panel()['ete-analysis-graph'].children[1].caption[1]=='ete.analysis-render-error' and not storage.ete_analysis_render[1]);rendering.draw_line=saved
+click(button(base));click(button(base));assert(storage.ete_analysis_render[1]);local last=storage.ete_analysis_render[1].static[1]
+handlers.on_player_left_game{player_index=1};assert(not frame() and not last.valid and not storage.ete_analysis_render[1]);handlers['ete-open-catalog']{player_index=1}
+local current=storage.ete_analysis_render[1];handlers.on_gui_closed{player_index=1,element=frame()};assert(not frame() and not current.static[1].valid and not storage.ete_analysis_render[1]);handlers['ete-open-catalog']{player_index=1}
 -- A same-version update can retain the retired bench or pre-E04 catalog.
-frame().destroy();local old=screen.add{name=catalog.name};local oldtabs=old.add{name='ete-catalog-tabs'};oldtabs.add{name=sim.name};local bench=screen.add{name='ete-thruster-engineering'}
+frame().destroy();local old=screen.add{name=catalog.name};local oldtabs=old.add{name='ete-catalog-tabs'};local oldpanel=oldtabs.add{name=sim.name};oldpanel.add{name='ete-analysis-graph'};local bench=screen.add{name='ete-thruster-engineering'}
 bench.add{name='ete-bench-content',visible=false};bench.add{name='ete-performance-simulator'};player.opened=bench
 storage.ete_confirm_ticks[1]=7
 handlers['ete-confirm-gui']{player_index=1,tick=9};assert(storage.ete_confirm_ticks[1]==7)
 handlers.on_player_joined_game{player_index=1};assert(not old.valid and not bench.valid and not storage.ete_confirm_ticks[1])
-print('PASS: graph metric switching, marker-only updates, metric preservation, native tab registration, shared quality, per-force choices, four-way selection, 0/37/50% metrics, quality rebuild preserves tab and selection, revoked research, empty state, unchanged demo and no cursor writes')
+print('PASS: camera, metric switching, marker-only updates, GUI/DPI scale, shared-surface isolation, cleanup on close/disconnect, rendering-error recovery, native tabs, selection/quality/research and unchanged demo')

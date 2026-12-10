@@ -1,0 +1,63 @@
+---------------------------------------------------------------------------------------------------
+Version: 1.1.0
+Date: 2026-12-10
+  Changes:
+    - Simulator: show a cropped thruster schematic preview instead of a large item icon.
+    - Reuse the engineering atlas without the colored arrows in the simulator preview.
+
+---------------------------------------------------------------------------------------------------
+Version: 1.1.0
+Date: 2026-12-10
+  Features:
+    - Add a read-only performance simulator to the engineering bench for discovered designs and unlocked quality levels, with a fixed 50% fill preview.
+  Changes:
+    - Replace the simulator engineering atlas with an arrow-free standalone item preview.
+    - Replace simulator drop-downs with direct model and quality slot buttons, highlighting the current selection.
+    - Prepare the Engineering Workbench performance curve evaluator and centralize existing endpoint diagnostics without changing balance.
+  Bugfixes:
+    - Fix simulator preview lookup through nested GUI flows and safely close outdated saved preview layouts.
+    - Restore native construction menu visibility after a paid design discovery and synchronize existing saves and force research changes.
+    - Select native construction ghosts from the design catalog, matching the smart pipette instead of starting blueprint paste.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.5
+Date: 2026-12-10
+  Changes:
+    - Restore the original native hull colours on resonant thrusters and add subtle, localized crimson reflections to all R3 designs.
+    - Preserve the existing internal illumination, nozzle colours and exhaust effects.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.4
+Date: 2026-12-09
+  Bugfixes:
+    - Restore internal engine illumination to match the original thruster more closely on dark platforms, preserving custom component lights and nozzle colours.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.3
+Date: 2026-12-09
+  Bugfixes:
+    - Improve nozzle lighting and exhaust transitions for all engineered thrusters while preserving their distinctive colours.
+    - Split graphics into two assets packages to stay within the Mod Portal upload limit, with no change to visual quality.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.2
+Date: 2026-12-09
+  Compatibility:
+    - Thruster Force Control's startup multiplier now applies to all engineered thrusters, preserving their individual performance profiles.
+  Features:
+    - Discovered thruster designs now appear in the native construction menu. Building them still requires the appropriate subsystems. Requires Factorio 2.1.7 or later.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.0
+Date: 2026-12-09
+  Major Features:
+    - Discover 21 experimental thruster configurations, each with its own performance profile and visual identity.
+    - Research specialized engineering technologies on Vulcanus, Fulgora, Gleba and Aquilo, with dedicated subsystem production chains.
+    - Combine up to two planetary subsystems and experiment with their technological synergies. Explore further possibilities with Promethium resonance.
+    - Configure thrusters at the engineering bench (Ctrl + E) and compare their performance before applying modifications.
+    - Revisit and build discovered designs from the Configuration Catalog (Ctrl + Shift + E).
+  Features:
+    - Support for all quality levels, with matching-quality components required for installation.
+    - Blueprint, smart pipette, quickbar, configuration copy/paste and Undo/Redo support.
+    - Automatic installation of queued thrusters using supplies from the platform hub, with a display of missing components and customizable notifications.
+    - Detailed animated hardware, distinctive exhaust trails and crimson accents for resonant thrusters.
+    - In-game Tips and Tricks, Factoriopedia entries, and English and Spanish localization.
+  Changes:
+    - Graphics are distributed in a separate assets mod, so code-only updates do not require downloading them again.
+  Info:
+    - First public release. Multiplayer has not yet been tested; feedback is welcome.

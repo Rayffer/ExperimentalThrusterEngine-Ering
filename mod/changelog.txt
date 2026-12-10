@@ -4,12 +4,13 @@ Date: 2026-12-10
   Major Features:
     - Added a Propulsion Analysis tab to the design catalog. Compare up to four discovered designs or sets of identical thrusters, including compatible thrusters from other mods.
     - Compare at equal propellant fill, exact flow or exact thrust. Find peak thrust, required fill and the lowest-consumption operating point for a target thrust.
-    - Explore interactive performance graphs with antialiased curves on Factorio 2.1.26 and later, and a detailed results table.
+    - Explore interactive performance graphs with antialiased curves and a detailed results table.
   Features:
     - Set thruster quantities directly or use the +/- buttons (Shift-click changes by ten). Your last comparison is remembered per player and save.
     - Added illustrated Tips and Tricks guides for propulsion analysis in English and Spanish.
   Changes:
-    - Improved the catalog layout and screen-size adaptation. Thruster balance is unchanged.
+    - Increased the minimum required Factorio version to 2.1.26.
+    - Improved the catalog layout and screen-size adaptation.
   Bugfixes:
     - Fixed native construction menu visibility after discovering new thruster designs.
     - Catalog selection now uses native construction ghosts, matching smart pipette behavior.

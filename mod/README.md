@@ -19,6 +19,7 @@ Just open a [pull request here](https://github.com/Rayffer/Experimental-Thruster
 - **Promethean subsystem:** Advanced technology that amplifies synergy effects while also improving thruster performance.
 - **Engineering bench:** Configure your thrusters and see how components modify their attributes and performance (Ctrl + E).
 - **Thruster Design Library:** As you discover more and more designs, they become available here for quick construction (Ctrl + Shift + E).
+- **Propulsion analysis:** Compare thruster designs, explore their performance curves and experiment with different configurations.
 - **Native construction selection:** Previously discovered, researched designs are available through the native construction menu, Configuration Catalog, smart pipette and quickbar. Building a design still requires a base thruster and matching-quality subsystems.
 - **Quality support:** Higher-quality thrusters require matching-quality subsystems. Be prepared to set up some large production chains!
 - **Blueprint support:** Blueprint and smart pipette support make the mod easier to use. Both have been tested fairly extensively, although some edge cases may remain.
@@ -34,9 +35,22 @@ Just open a [pull request here](https://github.com/Rayffer/Experimental-Thruster
 - The platform hub supplies the required components. If any are missing, the thruster will remain disabled until they become available.
   - Any thruster waiting for components displays a clock icon above it.
 
+## Propulsion Analysis
+
+So you've discovered a bunch of thruster designs, but which one is actually better for your platform? Well, that depends. More thrust is nice, but burning through your entire fuel supply halfway to Aquilo might not be such a great idea.
+
+Open the Thruster Design Library (Ctrl + Shift + E) and head over to the **Propulsion Analysis** tab. Here you can:
+
+- Compare up to four thruster designs, including thrusters from other mods.
+- Experiment with different propellant fill levels and thruster qualities.
+- Compare designs and sets of thrusters under equal propellant consumption or equal thrust.
+- Find out where each thruster delivers its maximum thrust and how much propellant it needs.
+
+Interactive performance graphs should help you make sense of all those numbers.
+
 ## Requirements and compatibility
 
-- Factorio 2.1.7 or newer (2.1 series).
+- Factorio 2.1.26 or newer (2.1 series).
 - Space Age.
 - Native interoperability with [Thruster Efficiency Reader](https://mods.factorio.com/mod/thruster-efficiency-reader) verified.
 - Tested alongside multiple other thruster mods.

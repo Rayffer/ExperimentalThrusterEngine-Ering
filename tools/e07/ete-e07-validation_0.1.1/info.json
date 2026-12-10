@@ -1,0 +1,9 @@
+{
+  "name": "ete-e07-validation",
+  "version": "0.1.1",
+  "title": "ETE E07 — Development validation only",
+  "author": "ETE development",
+  "factorio_version": "2.1",
+  "dependencies": ["base >= 2.1.26", "space-age", "experimental-thruster-engine-ering = 1.1.0"],
+  "description": "Disposable-save laboratory for measuring ETE performance. Not a gameplay mod."
+}

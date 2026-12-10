@@ -5,7 +5,7 @@
   "author": "Rayffer",
   "factorio_version": "2.1",
   "dependencies": [
-    "base >= 2.1.7",
+    "base >= 2.1.26",
     "space-age >= 2.0.0",
     "experimental-thruster-engine-ering-assets = 1.0.2",
     "experimental-thruster-engine-ering-assets-r3 = 1.0.2",

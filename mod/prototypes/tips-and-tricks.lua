@@ -67,3 +67,7 @@ tip("catalog","g[catalog]","[item=ete-aquilo-cryogenic-regulator]",{
       show_surface_list=false,show_hotkey_suggestions=false}
   }
 })
+
+-- Text-only guides keep the catalog demo isolated and require no new assets.
+tip("analysis-graphs","h[analysis-graphs]","[item=thruster]")
+tip("analysis-constraints","i[analysis-constraints]","[item=thruster]")

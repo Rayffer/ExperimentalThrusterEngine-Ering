@@ -2,10 +2,15 @@
 Version: 1.1.0
 Date: 2026-12-10
   Features:
+    - Remember each player's last catalog tab, comparison designs, quality, metric and operating targets across reopen and save/load.
+    - Add localized Tips and Tricks guides for reading analysis graphs and comparing operating constraints.
+    - Compare discovered thrusters at equal exact per-fluid flow or equal exact thrust; show required fill and unreachable targets.
+    - Choose the minimum-flow operating point for equal thrust and the maximum-thrust point for equal flow, with constraint-specific graph axes.
     - Add native Construction and Propulsion Analysis tabs to the existing design catalog.
     - Compare up to four discovered thrusters at the same quality and propellant fill, including theoretical peak thrust.
     - Overlay thrust, per-fluid flow and effectivity curves in the catalog analysis tab with shared colours and a movable operating-point marker.
   Changes:
+    - Separate graph legend from explicit horizontal and vertical axis titles for easier reading.
     - Antialias comparison curves with 4x4 subpixel coverage bitmaps on Factorio 2.1.26+; use layered native strokes on older builds.
     - Increase curve sampling to 200 intervals while preserving exact breakpoints and marker-only updates.
     - Replace the column-based analysis plot with native LuaRendering lines, labels and markers in a GUI camera on a shared bounded auxiliary surface.

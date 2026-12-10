@@ -12,7 +12,13 @@ local function element(args,parent)
    if k=='stretch_image_to_widget_size' then assert(e.type=='sprite','ImageStyle required') end
    style_values[k]=v
  end})
- if e.type=='slider' then e.slider_value=e.value end
+ if e.type=='slider' then
+   e.slider_value=e.value
+   e.get_slider_maximum=function() return e.maximum_value end
+   e.get_slider_value_step=function() return e.value_step end
+   e.set_slider_value_step=function(v) assert(v>0 and v<=e.maximum_value-e.minimum_value);e.value_step=v end
+   e.set_slider_minimum_maximum=function(a,b) assert(b>a and e.value_step<=b-a);e.minimum_value=a;e.maximum_value=b;e.slider_value=math.max(a,math.min(b,e.slider_value)) end
+ end
  e.add=function(a) assert(e.valid);local c=element(a,e);e.children[#e.children+1]=c;if c.name then assert(not e[c.name]);e[c.name]=c end;return c end
  e.clear=function() for i=#e.children,1,-1 do e.children[i].destroy() end end
  e.destroy=function() e.clear();e.valid=false;if parent then if e.name then parent[e.name]=nil end;for i,c in ipairs(parent.children) do if c==e then table.remove(parent.children,i);break end end end end
@@ -68,6 +74,32 @@ assert(ctx().marker[1].args.dash_length>0 and #ctx().marker<=9)
 local effect=p['ete-analysis-metrics']['ete-analysis-metric-efficiency'];click(effect)
 assert(p.tags.metric=='efficiency' and effect.toggled and not static.valid and not camera.valid)
 assert(not p['ete-analysis-metrics']['ete-analysis-metric-thrust'].toggled)
+-- E05: real mode dispatch, physical slider units, exact inverse results and
+-- static bitmap reuse. Keep the saved fill independent of the constraint.
+local function mode(m) click(panel()['ete-analysis-modes']['ete-analysis-mode-'..m]) end
+mode('consumption');assert(p.tags.mode=='consumption' and p.tags.metric=='thrust' and p.tags.fill==37)
+assert(p['ete-analysis-modes']['ete-analysis-mode-consumption'].toggled and not p['ete-analysis-metrics']['ete-analysis-metric-consumption'].visible and p['ete-analysis-metrics']['ete-analysis-metric-fill'].visible)
+assert(s.get_slider_maximum()>=120 and result_table().column_count==7 and ctx().mode=='consumption' and ctx().backend=='bitmap')
+s.slider_value=40;handlers.on_gui_value_changed{player_index=1,element=s}
+local flow_static=ctx().static[1];local flow_marker=ctx().marker[1]
+s.slider_value=60;handlers.on_gui_value_changed{player_index=1,element=s}
+local result=assert(sim.evaluate(a,db,prototypes.entity,prototypes.quality,base,'normal',p.tags.consumption,'consumption'))
+assert(result_table().children[9].caption==string.format('%.3f',result.thrust) and result_table().children[10].caption=='60.00')
+assert(result_table().children[14].caption==string.format('%.2f',result.fill*100)..'%')
+assert(flow_static.valid and not flow_marker.valid and ctx().static[1]==flow_static)
+s.slider_value=1;handlers.on_gui_value_changed{player_index=1,element=s};assert(result_table().children[9].caption=='—' and #ctx().marker==1 and flow_static.valid)
+click(p['ete-analysis-metrics']['ete-analysis-metric-fill']);assert(p.tags.metric=='fill' and not flow_static.valid)
+mode('thrust');assert(p.tags.mode=='thrust' and p.tags.metric=='consumption' and p.tags.fill==37)
+s.slider_value=6;handlers.on_gui_value_changed{player_index=1,element=s}
+local target=p.tags.thrust;local inverse=assert(sim.evaluate(a,db,prototypes.entity,prototypes.quality,base,'normal',target,'thrust'))
+assert(result_table().children[9].caption==string.format('%.3f',target) and result_table().children[10].caption==string.format('%.2f',inverse.consumption))
+local peak_static=ctx().static[1];s.slider_value=s.get_slider_maximum();handlers.on_gui_value_changed{player_index=1,element=s};assert(result_table().children[9].caption=='—' and peak_static.valid)
+-- Quality rebuild retains the physical constraint when possible and mode.
+s.slider_value=6;handlers.on_gui_value_changed{player_index=1,element=s}
+click(f['ete-catalog-qualities']['ete-catalog-quality-button-legendary']);assert(panel().tags.mode=='thrust' and panel().tags.metric=='consumption' and math.abs(panel().tags.thrust-6)<.02 and panel().tags.fill==37)
+click(frame()['ete-catalog-qualities']['ete-catalog-quality-button-normal']);f=frame();p=panel();tabs=f['ete-catalog-tabs'];graph=p['ete-analysis-graph'];s=p['ete-analysis-fill']
+mode('fill');assert(p.tags.mode=='fill' and p.tags.fill==37 and s.get_slider_maximum()==100 and s.get_slider_value_step()==1 and result_table().column_count==6)
+click(p['ete-analysis-metrics']['ete-analysis-metric-efficiency'])
 -- Separate camera ownership on shared surface, no cross-player destruction.
 local other=element{player_index=2};local original_get=game.get_player
  game.get_player=function(i) if i==2 then return {index=2,display_scale=1} end return original_get(i) end
@@ -100,6 +132,46 @@ click(button(base));assert(panel()['ete-analysis-graph'].children[1].caption[1]=
 click(button(base));click(button(base));assert(storage.ete_analysis_render[1]);local last=storage.ete_analysis_render[1].static[1]
 handlers.on_player_left_game{player_index=1};assert(not frame() and not last.valid and not storage.ete_analysis_render[1]);handlers['ete-open-catalog']{player_index=1}
 local current=storage.ete_analysis_render[1];handlers.on_gui_closed{player_index=1,element=frame()};assert(not frame() and not current.static[1].valid and not storage.ete_analysis_render[1]);handlers['ete-open-catalog']{player_index=1}
+-- E05 UX: preferences survive GUI teardown, save-state reuse and reconnect.
+local function assert_axes(mode,metric)
+  local g=panel()['ete-analysis-graph']
+  assert(g['ete-plot-y-title'].caption[1]=='ete.analysis-axis-y' and g['ete-plot-y-title'].caption[2][1]=='ete.analysis-graph-y-'..metric)
+  assert(g['ete-plot-x-title'].caption[1]=='ete.analysis-axis-x' and g['ete-plot-x-title'].caption[2][1]=='ete.analysis-graph-x-'..mode)
+  assert(g['ete-plot-legend-title'].caption[1]=='ete.analysis-legend')
+  for _,row in ipairs(g['ete-plot-legend'].children) do assert(row.children[1].caption=='━━' and #row.children==2) end
+  local order={};for j,e in ipairs(g.children) do order[e.name or j]=j end
+  assert(order['ete-plot-y-title']<order['ete-plot-camera'] and order['ete-plot-x-title']>order['ete-plot-camera'])
+end
+-- Choose a non-default configuration; store all three independent targets.
+if not has(panel().tags.selected,first) then click(button(first)) end
+mode('fill');s=panel()['ete-analysis-fill'];s.slider_value=43;handlers.on_gui_value_changed{player_index=1,element=s};assert_axes('fill','thrust')
+mode('consumption');s=panel()['ete-analysis-fill'];s.slider_value=60;handlers.on_gui_value_changed{player_index=1,element=s};assert_axes('consumption','thrust')
+mode('thrust');s=panel()['ete-analysis-fill'];s.slider_value=5;handlers.on_gui_value_changed{player_index=1,element=s}
+click(panel()['ete-analysis-metrics']['ete-analysis-metric-fill']);assert_axes('thrust','fill')
+local function tab(n) local t=frame()['ete-catalog-tabs'];t.selected_tab_index=n;handlers.on_gui_selected_tab_changed{player_index=1,element=t} end
+tab(2)
+local prefs=storage.ete_catalog_preferences[1]
+assert(prefs.mode=='thrust' and prefs.metric=='fill' and prefs.tab==2 and prefs.fill==43 and math.abs(prefs.consumption-60)<.1 and math.abs(prefs.thrust-5)<.1)
+assert(not prefs.choices and not prefs.layout and has(prefs.selected,first))
+local old_plot=ctx().static[1];handlers.on_gui_closed{player_index=1,element=frame()};assert(not old_plot.valid)
+handlers['ete-open-catalog']{player_index=1}
+assert(frame()['ete-catalog-tabs'].selected_tab_index==2 and frame().tags.quality=='legendary')
+assert(panel().tags.mode==prefs.mode and panel().tags.metric==prefs.metric and panel().tags.fill==prefs.fill and panel().tags.consumption==prefs.consumption and math.abs(panel().tags.thrust-prefs.thrust)<1e-8)
+for i,n in ipairs(prefs.selected) do assert(panel().tags.selected[i]==n) end
+assert_axes('thrust','fill')
+-- A second player must not pick up player 1's settings.
+local player2={index=2,force=b,gui={screen=element{player_index=2}},print=function()end}
+game.get_player=function(i) if i==2 then return player2 end return original_get(i) end
+handlers['ete-open-catalog']{player_index=2}
+local p2=sim.panel(player2.gui.screen[catalog.name]);assert(p2.tags.mode=='fill' and p2.tags.fill==50 and not has(p2.tags.selected,first))
+assert(storage.ete_catalog_preferences[2]~=storage.ete_catalog_preferences[1]);handlers.on_player_left_game{player_index=2};handlers.on_player_removed{player_index=2};assert(not storage.ete_catalog_preferences[2] and storage.ete_catalog_preferences[1]);game.get_player=original_get
+-- Force change revalidates remembered discoveries and quality before displaying.
+handlers.on_player_left_game{player_index=1};player.force=b;local unlock=b.is_quality_unlocked;b.is_quality_unlocked=function(q) return q=='normal' end
+handlers['ete-open-catalog']{player_index=1};assert(not has(panel().tags.selected,first) and frame().tags.quality=='normal');assert(panel().tags.mode=='thrust')
+while #panel().tags.selected>0 do click(button(panel().tags.selected[1])) end
+tab(1);handlers.on_player_left_game{player_index=1};handlers['ete-open-catalog']{player_index=1};assert(#panel().tags.selected==0 and frame()['ete-catalog-tabs'].selected_tab_index==1)
+player.force=a;b.is_quality_unlocked=unlock
+print('PASS: remembered per-player tab, selected designs, quality, metric, independent targets, empty selection, force/quality revalidation, removal, explicit X/Y axes and legend')
 -- A same-version update can retain the retired bench or pre-E04 catalog.
 frame().destroy();local old=screen.add{name=catalog.name};local oldtabs=old.add{name='ete-catalog-tabs'};local oldpanel=oldtabs.add{name=sim.name};oldpanel.add{name='ete-analysis-graph'};local bench=screen.add{name='ete-thruster-engineering'}
 bench.add{name='ete-bench-content',visible=false};bench.add{name='ete-performance-simulator'};player.opened=bench

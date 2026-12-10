@@ -121,6 +121,13 @@ function M.evaluate(curve,fill,level)
   return operating_point(curve,fill,q)
 end
 
+-- Positive-side limit, distinct from the stopped point at fill=0.
+function M.running_limit(c,level)
+  local q,err=check(c,level)
+  if not q then return nil,err end
+  return operating_point(c,0,q,true)
+end
+
 -- Exact maximum of the product of two piecewise-linear curves, not a sampled
 -- approximation. Include the stationary point of the quadratic on the ramp.
 function M.find_peak_thrust(curve,level)

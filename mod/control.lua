@@ -952,7 +952,25 @@ local function process_pending_pastes()
 end
 
 local CATALOG = catalog_gui.name
+-- Preferences are plain per-player save data, never GUI or rendering objects.
+local function remember_catalog(player)
+  local frame=player.gui.screen[CATALOG]
+  local state=analysis.snapshot(frame)
+  local tabs=frame and frame.valid and frame["ete-catalog-tabs"]
+  if not (state and tabs and tabs.valid and type(state.selected)=="table") then return end
+  local selected={}
+  for i,name in ipairs(state.selected) do
+    if i>analysis.limit then break end
+    if type(name)=="string" then selected[#selected+1]=name end
+  end
+  storage.ete_catalog_preferences=storage.ete_catalog_preferences or {}
+  storage.ete_catalog_preferences[player.index]={
+    selected=selected,fill=state.fill,consumption=state.consumption,thrust=state.thrust,
+    mode=state.mode,metric=state.metric,tab=tabs.selected_tab_index==2 and 2 or 1
+  }
+end
 local function close_catalog(player)
+  remember_catalog(player)
   local frame = player.gui.screen[CATALOG]
   if frame and frame.valid then frame.destroy() end
   analysis_graph.release(player.index)
@@ -1000,11 +1018,9 @@ local function catalog_performance_tooltip(name, design, quality, cost, referenc
     "\n",{"ete.catalog-comparison-note"}}
 end
 local function open_catalog(player, requested_quality)
-  local previous=player.gui.screen[CATALOG]
-  local previous_analysis=analysis.snapshot(previous)
-  local previous_tabs=previous and previous.valid and previous["ete-catalog-tabs"]
-  local previous_tab=previous_tabs and previous_tabs.selected_tab_index or 1
   close_catalog(player)
+  local previous_analysis=storage.ete_catalog_preferences and storage.ete_catalog_preferences[player.index]
+  local previous_tab=previous_analysis and previous_analysis.tab or 1
   if not research.is_unlocked(player.force) then player.print({"ete.bench-research-required"}); return end
   destroy_gui(player)
   local qualities=catalog_qualities(player.force)
@@ -1044,6 +1060,7 @@ local function open_catalog(player, requested_quality)
     end
   })
   player.opened=frame
+  remember_catalog(player)
 end
 local function place_catalog_design(player, element)
   local frame=player.gui.screen[CATALOG]
@@ -1271,9 +1288,16 @@ script.on_event(defines.events.on_gui_click, function(event)
     refresh_gui(player);return -- Old hidden bench actions must not apply a draft.
   end
   if name=="ete-sim-open" then refresh_gui(player);return end
+  if name:find("ete-analysis-mode-",1,true)==1 then
+    local frame=player.gui.screen[CATALOG]
+    if frame and frame.valid and not analysis.change_mode(frame,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then open_catalog(player) end
+    remember_catalog(player)
+    return
+  end
   if name:find("ete-analysis-metric-",1,true)==1 then
     local frame=player.gui.screen[CATALOG]
     if frame and frame.valid and not analysis.change_metric(frame,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then open_catalog(player) end
+    remember_catalog(player)
     return
   end
   if name:find("ete-analysis-design-",1,true)==1 then
@@ -1281,6 +1305,7 @@ script.on_event(defines.events.on_gui_click, function(event)
     if frame and frame.valid and not analysis.click(frame,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then
       open_catalog(player)
     end
+    remember_catalog(player)
     return
   end
   if string.find(name,"ete-catalog-quality-button-",1,true)==1 then
@@ -1307,6 +1332,14 @@ script.on_event(defines.events.on_gui_value_changed,function(event)
   if not (player and e and e.valid and e.name=="ete-analysis-fill") then return end
   local frame=player.gui.screen[CATALOG]
   if frame and frame.valid and not analysis.change_fill(frame,e,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then open_catalog(player) end
+  remember_catalog(player)
+end)
+script.on_event(defines.events.on_gui_selected_tab_changed,function(event)
+  local player=game.get_player(event.player_index)
+  local frame=player and player.gui.screen[CATALOG]
+  if frame and frame.valid and event.element and event.element.valid and event.element==frame["ete-catalog-tabs"] then
+    remember_catalog(player)
+  end
 end)
 local function reposition_open_picker(event)
   local player=game.get_player(event.player_index)
@@ -1586,9 +1619,9 @@ script.on_event(defines.events.on_tick,function(event)
   -- Dev ZIPs keep version 1.1.0; on_configuration_changed is not guaranteed
   -- when replacing a ZIP with identical metadata. Backfill once per save.
   if storage.ete_design_visibility_revision~=1 then sync_all_design_visibility() end
-  if storage.ete_catalog_ui_revision~=3 then
+  if storage.ete_catalog_ui_revision~=4 then
     for _,player in pairs(game.connected_players) do retire_legacy_views(player) end
-    storage.ete_catalog_ui_revision=3
+    storage.ete_catalog_ui_revision=4
   end
   process_pending_pastes(event)
   history.after_tick(event)
@@ -1694,7 +1727,7 @@ script.on_event(defines.events.on_surface_cleared,clear_surface_notices)
 script.on_event(defines.events.on_player_removed,function(event)
   local index=event.player_index
   analysis_graph.release(index)
-  for _,key in ipairs({"ete_catalog_quality","ete_clipboard","ete_open_entities","ete_confirm_ticks","ete_install_notices"}) do
+  for _,key in ipairs({"ete_catalog_quality","ete_catalog_preferences","ete_clipboard","ete_open_entities","ete_confirm_ticks","ete_install_notices"}) do
     if storage[key] then storage[key][index]=nil end
   end
   local prefix=tostring(index)..":"

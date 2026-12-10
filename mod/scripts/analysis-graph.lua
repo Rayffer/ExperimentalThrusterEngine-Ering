@@ -2,10 +2,12 @@
 -- laboratory surface is shared; every object belongs to one player only.
 -- No rendering in on_tick, no new entities, no gameplay surface writes.
 local curve=require("shared.performance-curve")
+local constraints=require("shared.operating-constraints")
 local bitmap=require("scripts.graph-bitmap")
 local M={width=672,height=256,intervals=200,surface_name="ete-propulsion-analysis-render-v1"}
 M.colors={{199/255,209/255,219/255},{102/255,191/255,250/255},{242/255,161/255,71/255},{219/255,120/255,184/255}}
 M.metrics={"thrust","consumption","efficiency"}
+M.metric_buttons={"thrust","consumption","efficiency","fill"}
 M.bounds={left=64,right=650,top=18,bottom=222}
 local bg={23/255,27/255,30/255,1}
 local grid={53/255,63/255,70/255,1}
@@ -13,14 +15,14 @@ local axis={.42,.49,.53,1}
 local ink={.77,.82,.85,1}
 local center={x=16,y=16}
 function M.valid_metric(metric)
-  for _,m in ipairs(M.metrics) do if m==metric then return true end end
+  for _,m in ipairs(M.metric_buttons) do if m==metric then return true end end
   return false
 end
 local function finite(n) return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge end
 local function value(p,metric)
   if not p then return nil end
   local v=p[metric]
-  if metric=="efficiency" and v then v=v*100 end
+  if (metric=="efficiency" or metric=="fill") and v then v=v*100 end
   if finite(v) and v>=0 then return v end
 end
 -- Choose round tick steps, with a tighter ceiling than rounding the whole
@@ -48,8 +50,79 @@ end
 local function pos(x,y)
   return {x=center.x+(x-M.width/2)/32,y=center.y+(y-M.height/2)/32}
 end
-function M.model(entries,metric,level)
+-- Four equal, round horizontal intervals in the physical constraint units.
+function M.domain(entries,mode,level)
+  if mode==nil or mode=="fill" then return 100 end
+  local maximum=0
+  for _,e in ipairs(entries) do
+    local prepared=e.constraint or constraints.prepare(e.curve,level,mode)
+    if prepared then maximum=math.max(maximum,prepared.maximum) end
+  end
+  if maximum<=0 then return 1 end
+  local target=maximum/4
+  local power=10^math.floor(math.log(target)/math.log(10))
+  if not finite(power) or power<=0 then return maximum end
+  for _,n in ipairs({1,2,2.5,5,10}) do
+    local cap=4*power*n
+    if cap>=maximum and finite(cap) then return cap end
+  end
+  return maximum
+end
+local function constraint_model(entries,metric,level,mode)
+  local xcap=M.domain(entries,mode,level)
+  local series,cap={},0
+  for _,entry in ipairs(entries) do
+    local model=entry.constraint or constraints.prepare(entry.curve,level,mode)
+    if model then
+      local paths,dots={},{}
+      local function point(x,p)
+        local v=value(p,metric)
+        if v~=nil then cap=math.max(cap,v);return {fill=x/xcap,value=v} end
+      end
+      -- Split at the endpoints of every monotonic branch. Choose a branch
+      -- inside each interval, then use its one-sided limits at the edges.
+      -- Never connect across impossible targets or discontinuous optima.
+      for i=2,#model.breaks do
+        local lo,hi=model.breaks[i-1],model.breaks[i]
+        local _,branch=constraints.solve(model,(lo+hi)/2)
+        if branch and hi>lo then
+          local path={};local count=math.max(1,math.ceil(M.intervals*(hi-lo)/xcap))
+          for j=0,count do
+            local x=j==0 and lo or j==count and hi or lo+(hi-lo)*j/count
+            local p=point(x,constraints.on_branch(model,branch,x,true))
+            if p then path[#path+1]=p end
+          end
+          if #path>1 then paths[#paths+1]=path end
+        end
+      end
+      for _,x in ipairs(model.breaks) do
+        if x>0 then
+          local p=point(x,constraints.solve(model,x))
+          if p then
+            local matches=false
+            for _,path in ipairs(paths) do
+              for _,endp in ipairs({path[1],path[#path]}) do
+                if math.abs(p.fill-endp.fill)<1e-10 and math.abs(p.value-endp.value)<1e-8 then matches=true end
+              end
+            end
+            if not matches then dots[#dots+1]=p end
+          end
+        end
+      end
+      local off=value(model.off,metric)
+      if off~=nil then cap=math.max(cap,off) end
+      if #paths>0 or #dots>0 or off~=nil then
+        series[#series+1]={index=entry.index,paths=paths,dots=dots,off=off,values={}}
+      end
+    end
+  end
+  local divisions;cap,divisions=scale(cap)
+  return {cap=cap,divisions=divisions,series=series,count=#series,xcap=xcap,mode=mode}
+end
+function M.model(entries,metric,level,mode)
   assert(M.valid_metric(metric))
+  mode=mode or "fill"
+  if mode~="fill" then return constraint_model(entries,metric,level,mode) end
   local series,cap={},0
   for _,entry in ipairs(entries) do
     local points=entry.curve and curve.sample(entry.curve,M.intervals,level)
@@ -71,15 +144,15 @@ function M.model(entries,metric,level)
     end
   end
   local divisions;cap,divisions=scale(cap)
-  return {cap=cap,divisions=divisions,series=series,count=#series}
+  return {cap=cap,divisions=divisions,series=series,count=#series,xcap=100,mode="fill"}
 end
 local function axis_number(n)
   if n==0 then return "0" end
   if n<.1 or n>=10000 then return string.format("%.4g",n) end
   return (string.format("%.3f",n):gsub("0+$",""):gsub("%.$",""))
 end
-local function signature(entries,metric,q,level)
-  local parts={"E04c-v1",metric,q,tostring(level)}
+local function signature(entries,metric,q,level,mode)
+  local parts={"E05-ux-v2",mode,metric,q,tostring(level)}
   for _,e in ipairs(entries) do
     parts[#parts+1]=e.name;parts[#parts+1]=tostring(e.index)
     if e.curve then
@@ -151,13 +224,15 @@ end
 local function segments_for(model)
   local segments,order={},{}
   for _,s in ipairs(model.series) do
-    for i=2,#s.values do
-      local a,c=s.values[i-1],s.values[i]
+    for _,path in ipairs(s.paths or {s.values}) do
+    for i=2,#path do
+      local a,c=path[i-1],path[i]
       local x1,y1=M.xy(a.fill,a.value,model.cap);local x2,y2=M.xy(c.fill,c.value,model.cap)
       local key=string.format("%.9f:%.9f:%.9f:%.9f",x1,y1,x2,y2)
       local seg=segments[key]
       if not seg then seg={x1,y1,x2,y2,indices={}};segments[key]=seg;order[#order+1]=seg end
       seg.indices[#seg.indices+1]=s.index
+    end
     end
   end
   for i,seg in ipairs(order) do seg.color=seg.indices[(i-1)%#seg.indices+1] end
@@ -211,11 +286,16 @@ local function render_static(ctx,model)
   end
   for i=0,4 do
     local x=M.xy(i/4,0,model.cap)
-    text(ctx,list,x,b.bottom+15,(i*25).."%","center")
+    text(ctx,list,x,b.bottom+15,model.mode=="fill" and (i*25).."%" or axis_number(model.xcap*i/4),"center")
   end
   -- At zero, thrust and consumption are zero; effectivity is undefined.
   local stopped={}
-  for _,s in ipairs(model.series) do if s.off~=nil then stopped[#stopped+1]=s.index end end
+  for _,s in ipairs(model.series) do
+    if s.off~=nil then stopped[#stopped+1]=s.index end
+    for _,p in ipairs(s.dots or {}) do
+      local x,y=M.xy(p.fill,p.value,model.cap);circle(ctx,list,x,y,2,M.colors[s.index])
+    end
+  end
   if #stopped>0 then
     local x,y=M.xy(0,0,model.cap)
     for i,index in ipairs(stopped) do circle(ctx,list,x,y,3-(i-1)*.65,M.colors[index]) end
@@ -223,14 +303,17 @@ local function render_static(ctx,model)
 end
 local function render_marker(ctx,entries,metric,level,fill)
   destroy(ctx.marker);ctx.marker={}
-  local x=M.xy(fill/100,0,ctx.cap);local b=M.bounds
+  local fraction=fill/ctx.xcap
+  local x=M.xy(fraction,0,ctx.cap);local b=M.bounds
   line(ctx,ctx.marker,x,b.top,x,b.bottom,{.65,.71,.75,.9},1,true)
   local hits={}
   for _,entry in ipairs(entries) do
-    local p=entry.curve and curve.evaluate(entry.curve,fill/100,level)
+    local p
+    if ctx.mode=="fill" then p=entry.curve and curve.evaluate(entry.curve,fill/100,level)
+    else p=constraints.solve(entry.constraint or constraints.prepare(entry.curve,level,ctx.mode),fill) end
     local v=value(p,metric)
     if v~=nil then
-      local _,y=M.xy(fill/100,v,ctx.cap);local n=0
+      local _,y=M.xy(fraction,v,ctx.cap);local n=0
       for _,previous in ipairs(hits) do if math.abs(previous-y)<.01 then n=n+1 end end
       hits[#hits+1]=y
       if n==0 then circle(ctx,ctx.marker,x,y,4.5,bg) end
@@ -239,36 +322,43 @@ local function render_marker(ctx,entries,metric,level,fill)
   end
   ctx.fill=fill
 end
-local function refresh(chart,entries,metric,q,level,fill)
-  local index=chart.player_index;local key=signature(entries,metric,q,level)
+local function refresh(chart,entries,metric,q,level,fill,mode)
+  mode=mode or "fill"
+  local index=chart.player_index;local key=signature(entries,metric,q,level,mode)
   local ctx=objects()[index];local camera=chart["ete-plot-camera"]
   if ctx and ctx.surface.valid and ctx.static[1] and ctx.static[1].valid and ctx.signature==key and camera and camera.valid and camera.surface_index==ctx.surface.index then
     if ctx.fill~=fill then render_marker(ctx,entries,metric,level,fill) end
     chart.tags={signature=key,fill=fill,cap=ctx.cap};return
   end
   M.release(index);chart.clear()
-  local model=M.model(entries,metric,level)
+  local model=M.model(entries,metric,level,mode)
   chart.tags={signature=key,fill=fill,cap=model.cap}
   if model.count==0 then
     if #entries>0 then chart.add{type="label",caption={"ete.analysis-graph-unavailable"}} end
     return
   end
-  local heading=chart.add{type="label",caption={"ete.analysis-graph-axis-"..metric}};heading.style.font_color=M.colors[2]
+  local legend_title=chart.add{type="label",name="ete-plot-legend-title",caption={"ete.analysis-legend"}}
+  legend_title.style.font_color=ink
   local legend=chart.add{type="table",name="ete-plot-legend",column_count=2};legend.style.horizontal_spacing=8;legend.style.vertical_spacing=0
   for _,entry in ipairs(entries) do
     if entry.curve then
       local row=legend.add{type="flow",direction="horizontal"};row.style.horizontal_spacing=5;row.style.vertical_align="center"
-      local name=row.add{type="label",caption={"","━ ",entry.display_name or entry.name}};name.style.font_color=M.colors[entry.index]
+      local swatch=row.add{type="label",caption="━━"};swatch.style.font_color=M.colors[entry.index]
+      local name=row.add{type="label",caption=entry.display_name or entry.name};name.style.font_color=ink
     end
   end
-  local s=surface();ctx={surface=s,index=index,signature=key,cap=model.cap,static={},marker={}};objects()[index]=ctx
+  local heading=chart.add{type="label",name="ete-plot-y-title",caption={"ete.analysis-axis-y",{"ete.analysis-graph-y-"..metric}}}
+  heading.style.font_color=M.colors[2]
+  local s=surface();ctx={surface=s,index=index,signature=key,cap=model.cap,xcap=model.xcap,mode=mode,static={},marker={}};objects()[index]=ctx
   render_static(ctx,model);render_marker(ctx,entries,metric,level,fill)
   camera=chart.add{type="camera",name="ete-plot-camera",position=center,surface_index=s.index,zoom=zoom(index)}
   camera.style.width=M.width;camera.style.height=M.height;camera.style.margin=0;camera.style.padding=0
+  local x_title=chart.add{type="label",name="ete-plot-x-title",caption={"ete.analysis-axis-x",{"ete.analysis-graph-x-"..mode}}}
+  x_title.style.width=M.width;x_title.style.horizontal_align="center";x_title.style.font_color=M.colors[2]
 end
 -- A graphics API/driver incompatibility must not make construction unusable.
-function M.refresh(chart,entries,metric,q,level,fill)
-  local ok,err=pcall(refresh,chart,entries,metric,q,level,fill)
+function M.refresh(chart,entries,metric,q,level,fill,mode)
+  local ok,err=pcall(refresh,chart,entries,metric,q,level,fill,mode)
   if not ok then
     M.release(chart.player_index);chart.clear();chart.tags={}
     chart.add{type="label",caption={"ete.analysis-render-error"}}

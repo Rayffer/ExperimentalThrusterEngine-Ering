@@ -3,8 +3,9 @@ local curve=require("shared.performance-curve")
 local research=require("shared.research")
 local visibility=require("scripts.design-visibility")
 local catalog=require("shared.catalog-gui")
+local constraints=require("shared.operating-constraints")
 local graph=require("scripts.analysis-graph")
-local M={name="ete-catalog-analysis",limit=4,layout=3}
+local M={name="ete-catalog-analysis",limit=4,layout=5}
 local colors=graph.colors
 local function allowed(force,db,entities,name)
   if type(name)~="string" then return false end
@@ -26,8 +27,14 @@ local function contains(list,value)
   for i,v in ipairs(list) do if v==value then return i end end
 end
 function M.normalize(choices,previous)
-  local state={selected={},fill=50,metric="thrust",layout=M.layout}
+  local state={selected={},fill=50,consumption=60,thrust=6,mode="fill",metric="thrust",layout=M.layout}
+  if previous and constraints.valid_mode(previous.mode) then state.mode=previous.mode end
+  for _,m in ipairs({"consumption","thrust"}) do
+    local x=previous and previous[m]
+    if type(x)=="number" and x==x and x>=0 and x<math.huge then state[m]=x end
+  end
   if previous and graph.valid_metric(previous.metric) then state.metric=previous.metric end
+  if state.metric==state.mode then state.metric=state.mode=="thrust" and "consumption" or "thrust" end
   if previous and type(previous.fill)=="number" and previous.fill==previous.fill then state.fill=math.floor(math.max(0,math.min(100,previous.fill))+.5) end
   local initial=previous and previous.selected or {"thruster",choices[2]}
   if type(initial)=="table" then
@@ -37,11 +44,10 @@ function M.normalize(choices,previous)
   end
   return state
 end
-function M.evaluate(force,db,entities,qualities,name,q,fill)
+function M.evaluate(force,db,entities,qualities,name,q,fill,mode)
   if not allowed(force,db,entities,name) or not quality_allowed(force,qualities,q) then return nil,"unavailable" end
   local c,err=curve.read_curve(entities[name]);if not c then return nil,err end
-  local result,why=curve.evaluate(c,fill/100,qualities[q].level)
-  if not result then return nil,why end
+  local result=constraints.evaluate(c,qualities[q].level,mode or "fill",fill)
   return result,curve.find_peak_thrust(c,qualities[q].level)
 end
 function M.panel(frame)
@@ -62,7 +68,7 @@ end
 local function format(n,decimals) return n and string.format("%."..decimals.."f",n) or "—" end
 function M.refresh(p,force,db,entities,qualities,q)
   if not (p and p.valid and research.is_unlocked(force) and quality_allowed(force,qualities,q)) then return false end
-  if not (p["ete-analysis-graph"] and p["ete-analysis-metrics"]) then return false end
+  if not (p["ete-analysis-graph"] and p["ete-analysis-metrics"] and p["ete-analysis-modes"]) then return false end
   local choices=M.choices(force,db,entities)
   local tags=p.tags
   if tags.layout~=M.layout then return false end
@@ -70,34 +76,66 @@ function M.refresh(p,force,db,entities,qualities,q)
   if #choices~=#tags.choices then return false end
   for i,n in ipairs(choices) do if tags.choices[i]~=n then return false end end
   local state=M.normalize(choices,tags)
-  state.choices=choices;p.tags=state
+  state.choices=choices
   local buttons=p["ete-analysis-designs"]
   for i,n in ipairs(choices) do
     local b=buttons["ete-analysis-design-"..i]
     local selected=contains(state.selected,n)
     b.toggled=selected~=nil;b.enabled=selected~=nil or #state.selected<M.limit;b.quality=q
   end
-  p["ete-analysis-fill-label"].caption={"ete.analysis-fill",state.fill}
+  local modes=p["ete-analysis-modes"]
+  for _,m in ipairs(constraints.modes) do modes["ete-analysis-mode-"..m].toggled=m==state.mode end
   local metrics=p["ete-analysis-metrics"]
-  for _,m in ipairs(graph.metrics) do metrics["ete-analysis-metric-"..m].toggled=m==state.metric end
+  for _,m in ipairs(graph.metric_buttons) do
+    local b=metrics["ete-analysis-metric-"..m];b.visible=m~=state.mode;b.toggled=m==state.metric
+  end
   local entries={}
   for i,n in ipairs(state.selected) do
-    if allowed(force,db,entities,n) then entries[#entries+1]={name=n,index=i,display_name=entities[n].localised_name,curve=curve.read_curve(entities[n])} end
+    if allowed(force,db,entities,n) then
+      local c=curve.read_curve(entities[n]);entries[#entries+1]={name=n,index=i,display_name=entities[n].localised_name,curve=c,constraint=constraints.prepare(c,qualities[q].level,state.mode)}
+    end
   end
-  graph.refresh(p["ete-analysis-graph"],entries,state.metric,q,qualities[q].level,state.fill)
+  local cap=graph.domain(entries,state.mode,qualities[q].level)
+  local slider=p["ete-analysis-fill"]
+  local step=state.mode=="fill" and 1 or cap/1000
+  -- Range transitions can shrink below the previous step. Change to a safe
+  -- temporary step before setting the new range. Never mutate the range on drag.
+  if slider.get_slider_maximum()~=cap or slider.get_slider_value_step()~=step then
+    slider.set_slider_value_step(math.min(slider.get_slider_maximum(),cap)/1000)
+    slider.set_slider_minimum_maximum(0,cap)
+    slider.set_slider_value_step(step)
+  end
+  local target=math.min(cap,state[state.mode])
+  if state.mode~="fill" then target=math.min(cap,math.floor(target/step+.5)*step) end
+  slider.slider_value=target
+  target=slider.slider_value;state[state.mode]=target;p.tags=state
+  p["ete-analysis-fill-label"].caption={"ete.analysis-target-"..state.mode,state.mode=="fill" and target or format(target,3)}
+  p["ete-analysis-mode-note"].caption={"ete.analysis-mode-note-"..state.mode}
+  graph.refresh(p["ete-analysis-graph"],entries,state.metric,q,qualities[q].level,target,state.mode)
   local results=p["ete-analysis-results"];results.clear()
   if #state.selected==0 then label(results,{"ete.analysis-empty"});return true end
-  local table_=results.add{type="table",column_count=6}
+  local table_=results.add{type="table",column_count=state.mode=="fill" and 6 or 7}
   table_.style.horizontal_spacing=8;table_.style.vertical_spacing=6
-  for _,k in ipairs({"design","thrust","flow","effectivity","peak","peak-fill"}) do label(table_,{"ete.analysis-col-"..k},colors[2]) end
-  for i,n in ipairs(state.selected) do
-    local result,peak=M.evaluate(force,db,entities,qualities,n,q,state.fill)
-    local name=label(table_,{"","[item="..n.."] ",entities[n].localised_name},colors[i],220)
+  local widths={design=170,thrust=72,flow=76,effectivity=70,peak=66,["peak-fill"]=76,fill=84}
+  for _,k in ipairs({"design","thrust","flow","effectivity","peak","peak-fill"}) do label(table_,{"ete.analysis-col-"..k},colors[2],state.mode~="fill" and widths[k] or nil) end
+  if state.mode~="fill" then label(table_,{"ete.analysis-col-fill"},colors[2],widths.fill) end
+  for i,entry in ipairs(entries) do
+    local c=entry.curve;local result,peak
+    if c then
+      if state.mode=="fill" then result=curve.evaluate(c,target/100,qualities[q].level)
+      else result=constraints.solve(entry.constraint,target) end
+      peak=curve.find_peak_thrust(c,qualities[q].level)
+    end
+    local name=label(table_,{"","[item="..entry.name.."] ",entry.display_name},colors[entry.index],state.mode=="fill" and 220 or widths.design)
     if result then
       label(table_,format(result.thrust,3));label(table_,format(result.consumption,2));label(table_,result.efficiency and format(result.efficiency*100,1).."%" or "—")
-      label(table_,peak and peak.attained and format(peak.thrust,3) or "—");label(table_,peak and peak.attained and format(peak.fill*100,1).."%" or "—")
     else
-      name.tooltip={"ete.sim-unavailable"};for _=1,5 do label(table_,"—") end
+      name.tooltip={c and "ete.analysis-unreachable" or "ete.sim-unavailable"};for _=1,3 do label(table_,"—") end
+    end
+    label(table_,peak and peak.attained and format(peak.thrust,3) or "—");label(table_,peak and peak.attained and format(peak.fill*100,1).."%" or "—")
+    if state.mode~="fill" then
+      local l=label(table_,result and format(result.fill*100,2).."%" or "—",not result and {1,.65,.3} or nil)
+      if not result then l.tooltip={c and "ete.analysis-unreachable" or "ete.sim-unavailable"};name.caption={"",name.caption," [color=orange]![/color]"} end
     end
   end
   return true
@@ -111,8 +149,15 @@ function M.build(p,force,db,entities,qualities,q,previous)
     local b=grid.add{type="sprite-button",name="ete-analysis-design-"..i,style="slot_button",sprite="item/"..n,quality=q,tooltip=entities[n].localised_name}
     b.style.width=44;b.style.height=44
   end
+  local modes=p.add{type="flow",name="ete-analysis-modes",direction="horizontal"};modes.style.horizontal_spacing=4
+  label(modes,{"ete.analysis-criterion"},colors[2],110)
+  for _,m in ipairs(constraints.modes) do
+    local b=modes.add{type="button",name="ete-analysis-mode-"..m,caption={"ete.analysis-mode-"..m},tooltip={"ete.analysis-mode-note-"..m},toggled=m==state.mode}
+    b.style.minimal_width=140
+  end
   local metrics=p.add{type="flow",name="ete-analysis-metrics",direction="horizontal"};metrics.style.horizontal_spacing=4
-  for _,m in ipairs(graph.metrics) do
+  label(metrics,{"ete.analysis-plot"},colors[2],110)
+  for _,m in ipairs(graph.metric_buttons) do
     local b=metrics.add{type="button",name="ete-analysis-metric-"..m,caption={"ete.analysis-metric-"..m},toggled=m==state.metric}
     b.style.minimal_width=110
   end
@@ -121,6 +166,8 @@ function M.build(p,force,db,entities,qualities,q,previous)
   fill.style.font_color=colors[2]
   local slider=p.add{type="slider",name="ete-analysis-fill",minimum_value=0,maximum_value=100,value=state.fill,value_step=1}
   slider.style.horizontally_stretchable=true
+  local mode_note=p.add{type="label",name="ete-analysis-mode-note",caption={"ete.analysis-mode-note-"..state.mode}}
+  mode_note.style.width=680;mode_note.style.single_line=false;mode_note.style.horizontally_squashable=true
   local results=p.add{type="flow",name="ete-analysis-results",direction="vertical"};results.style.horizontally_stretchable=true
   local note=label(p,{"ete.analysis-note"},nil,680);note.style.horizontally_squashable=true
   return M.refresh(p,force,db,entities,qualities,q)
@@ -140,14 +187,24 @@ function M.change_metric(frame,e,force,db,entities,qualities,q)
   local p=M.panel(frame);if not p then return false end
   local m=e.name:match("^ete%-analysis%-metric%-(%a+)$")
   local row=p["ete-analysis-metrics"]
-  if not graph.valid_metric(m) or not row or row[e.name]~=e or not research.is_unlocked(force) or not quality_allowed(force,qualities,q) then return false end
+  if not graph.valid_metric(m) or m==p.tags.mode or not row or row[e.name]~=e or not e.visible or not research.is_unlocked(force) or not quality_allowed(force,qualities,q) then return false end
   local tags=p.tags;tags.metric=m;p.tags=tags
+  return M.refresh(p,force,db,entities,qualities,q)
+end
+function M.change_mode(frame,e,force,db,entities,qualities,q)
+  local p=M.panel(frame);if not p then return false end
+  local m=e.name:match("^ete%-analysis%-mode%-(%a+)$")
+  local row=p["ete-analysis-modes"]
+  if not constraints.valid_mode(m) or not row or row[e.name]~=e or not research.is_unlocked(force) or not quality_allowed(force,qualities,q) then return false end
+  local tags=p.tags;tags.mode=m
+  -- Each criterion opens on the metric most useful to its decision.
+  tags.metric=m=="thrust" and "consumption" or "thrust";p.tags=tags
   return M.refresh(p,force,db,entities,qualities,q)
 end
 function M.change_fill(frame,e,force,db,entities,qualities,q)
   local p=M.panel(frame);if not p or p["ete-analysis-fill"]~=e then return false end
   if not research.is_unlocked(force) or not quality_allowed(force,qualities,q) then return false end
-  local tags=p.tags;tags.fill=e.slider_value;p.tags=tags
+  local tags=p.tags;if not constraints.valid_mode(tags.mode) then return false end;tags[tags.mode]=e.slider_value;p.tags=tags
   return M.refresh(p,force,db,entities,qualities,q)
 end
 return M

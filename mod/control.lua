@@ -1,7 +1,11 @@
 local performance = require("shared.performance")
+local curve = require("shared.performance-curve")
 local research = require("shared.research")
 local discovery = require("shared.discovery")
+local visibility = require("scripts.design-visibility")
+local pipette = require("scripts.pipette")
 local catalog_gui = require("shared.catalog-gui")
+local simulator = require("scripts.performance-simulator")
 local queue_view = require("scripts.queue-view")
 local history = require("scripts.construction-history")
 local install_notices = require("scripts.install-notifications")
@@ -202,7 +206,9 @@ local function discover(entity, player)
   if entity.name == "thruster" or entity.name ~= variant_name(loadout.modules, loadout.promethium) then return end
   storage.ete_discovered = storage.ete_discovered or {}
   local force = entity.force
-  if not discovery.record(storage.ete_discovered,force.index,entity.name,loadout) then return end
+  local newly_discovered=discovery.record(storage.ete_discovered,force.index,entity.name,loadout)
+  if not newly_discovered then return end
+  if not storage.ete_importing_discoveries then visibility.sync_design(force,storage.ete_discovered,entity.name) end
   -- A successful paid installation is shared by the entire force, including automation.
   if player or not storage.ete_importing_discoveries then
     -- Automatic discoveries must not bypass the install sound preference.
@@ -298,30 +304,7 @@ local METRICS = {
   {key="min_usage",caption="ete.metric-min-usage",tooltip="ete.metric-min-usage-tip",lower=true},
   {key="min_efficiency",caption="ete.metric-min-effectivity",tooltip="ete.metric-min-effectivity-tip",lower=false}
 }
-local REFERENCE_POINTS={min={fluid_volume=0.1,fluid_usage=0.1,effectivity=1},max={fluid_volume=0.8,fluid_usage=2,effectivity=0.51}}
-local function endpoint_values(proto, endpoint, fallback)
-  local point=safe_get(proto,endpoint.."_performance")
-  local result={}
-  for _,stat in ipairs({"fluid_volume","fluid_usage","effectivity"}) do
-    local value=safe_get(point,stat)
-    result[stat]=type(value)=="number" and value>0 and value or fallback[stat]
-  end
-  return result
-end
-local function read_performance(proto, modules, prom, reference, quality_factor)
-  local result={}
-  for _,endpoint in ipairs({"min","max"}) do
-    local base=reference[endpoint]
-    local f=performance.multipliers(modules,prom,endpoint)
-    local p=endpoint_values(proto,endpoint,{fluid_volume=base.fluid_volume*f.volume,fluid_usage=base.fluid_usage*f.usage,effectivity=base.effectivity*f.efficiency})
-    local prefix=endpoint=="min" and "min_" or ""
-    result[prefix.."volume"]=p.fluid_volume
-    result[prefix.."usage"]=p.fluid_usage/base.fluid_usage
-    result[prefix.."efficiency"]=p.effectivity/base.effectivity
-    result[prefix.."thrust"]=6*p.fluid_usage*p.effectivity*quality_factor
-  end
-  return result
-end
+local read_performance = curve.endpoint_stats
 local function synergy_caption(modules,prom)
   local sy=performance.synergy(modules)
   if not sy then return {prom and "ete.synergy-core-only" or "ete.synergy-none"} end
@@ -398,6 +381,10 @@ local function refresh_gui(player)
   if not research.is_unlocked(player.force) then destroy_gui(player); return end
   local entity=storage.ete_open_entities and storage.ete_open_entities[player.index]
   if not same_viewed_surface(player,entity) then destroy_gui(player); return end
+  if simulator.is_open(frame) then
+    -- Refresh only authorization, not the hidden draft or simulation metrics.
+    if simulator.check_access(frame,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality) then return end
+  end
   local diagram=find_child(frame,"ete-diagram")
   -- Old GUI may survive a mod update in an existing save.
   if not diagram or not find_child(frame,"ete-bar-min_efficiency") or not find_child(frame,"ete-synergy-target") then destroy_gui(player); return end
@@ -471,10 +458,10 @@ local function refresh_gui(player)
   local synergy_detail=find_child(frame,"ete-synergy-detail")
   synergy_detail.caption=unknown and {"ete.synergy-undiscovered-hint"} or new_synergy and {"ete.synergy-"..new_synergy.id..(prom and "-amplified" or "-effect")} or {prom and "ete.synergy-direct-only" or "ete.synergy-instruction"}
   local vanilla=prototypes.entity["thruster"]
-  local reference={min=endpoint_values(vanilla,"min",REFERENCE_POINTS.min),max=endpoint_values(vanilla,"max",REFERENCE_POINTS.max)}
+  local reference=curve.reference_curve(vanilla)
   local quality=safe_get(entity,"quality")
   local level=safe_get(quality,"level")
-  local quality_factor=1+0.3*(type(level)=="number" and level or 0)
+  local quality_factor=curve.quality_factor(level)
   local reference_stats=read_performance(vanilla,{},false,reference,quality_factor)
   local current=read_performance(safe_get(entity,"prototype"),old.modules,old.promethium,reference,quality_factor)
   local proposed=read_performance(prototypes.entity[variant_name(modules,prom)],modules,prom,reference,quality_factor)
@@ -593,6 +580,7 @@ local function open_gui(player, entity)
   local buttons=content.add{type="flow",direction="horizontal"}; buttons.style.horizontally_stretchable=true; buttons.style.horizontal_align="center"; buttons.style.horizontal_spacing=6
   buttons.add{type="button",name="ete-apply",caption={"ete.apply"},style="confirm_button"}
   buttons.add{type="button",name="ete-remove",caption={"ete.remove-all"}}
+  buttons.add{type="button",name="ete-sim-open",caption={"ete.sim-open"}}
   buttons.add{type="button",name="ete-close",caption={"ete.close"}}
   storage.ete_open_entities=storage.ete_open_entities or {}
   storage.ete_open_entities[player.index]=entity
@@ -1007,9 +995,9 @@ local function open_catalog(player, requested_quality)
   if not allowed then selected=qualities[1].name end
   storage.ete_catalog_quality[player.index]=selected
   local vanilla=prototypes.entity["thruster"]
-  local reference={min=endpoint_values(vanilla,"min",REFERENCE_POINTS.min),max=endpoint_values(vanilla,"max",REFERENCE_POINTS.max)}
+  local reference=curve.reference_curve(vanilla)
   local level=safe_get(prototypes.quality[selected],"level")
-  local quality_factor=1+0.3*(type(level)=="number" and level or 0)
+  local quality_factor=curve.quality_factor(level)
   local reference_stats=read_performance(vanilla,{},false,reference,quality_factor)
 
 
@@ -1042,49 +1030,16 @@ local function place_catalog_design(player, element)
   if not design or not quality or not player.force.is_quality_unlocked(quality) then return end
   local locked=research.missing_technology(player.force,design.modules,design.promethium)
   if locked then player.print(research_required(locked)); return end
-  -- A temporary blueprint is copied into the native paste queue. It grants no
-  -- physical item, and the same base thruster + component costs apply on build.
-  local inv=game.create_inventory(1)
-  local tags={ete_modules=copy_modules(design.modules),ete_promethium=design.promethium}
-  local ok, err=pcall(function()
-    local bp=inv[1]
-    assert(bp.set_stack{name="blueprint",count=1})
-    bp.set_blueprint_entities{{entity_number=1,name=name,position={x=0,y=0},
-      direction=defines.direction.north,quality=quality,
-      tags=tags}}
-    bp.set_blueprint_entity_tags(1,tags)
-    local function verify(blueprint)
-      local entities=blueprint.get_blueprint_entities()
-      assert(entities and #entities==1 and entities[1].name==name, "unexpected blueprint entity")
-      assert((entities[1].quality or "normal")==quality, "unexpected blueprint quality")
-      local actual=blueprint.get_blueprint_entity_tags(entities[1].entity_number)
-      assert(actual and type(actual.ete_modules)=="table" and
-        variant_name(actual.ete_modules,actual.ete_promethium==true)==name, "missing or incorrect engineering tags")
-    end
-    verify(bp)
-    player.add_to_clipboard(bp)
+  if not visibility.can_select(player.force,storage.ete_discovered,name) then return end
+  -- Use the same native item ghost as Q, not a paste blueprint. The prototype
+  -- encodes the design; existing native ghost/build handlers supply its tags
+  -- and charge the base motor and components. Never issue a configured item.
+  local ok, selected=pcall(pipette.select_ghost,player,name,quality)
+  if ok and selected then
     close_catalog(player)
-    player.activate_paste()
-    -- Factorio 2.1 may expose a blueprint record rather than a physical stack.
-    -- Validate the actual cursor copy and never silently place an untagged thruster.
-    local cursor=safe_get(player,"cursor_record") or safe_get(player,"cursor_stack")
-    if cursor then
-      local verified=pcall(verify,cursor)
-      if not verified then
-        local entities=cursor.get_blueprint_entities()
-        assert(entities and #entities==1 and entities[1].name=="thruster" and
-          (entities[1].quality or "normal")==quality,"unexpected cursor blueprint")
-        cursor.set_blueprint_entity_tags(entities[1].entity_number,tags)
-        verify(cursor)
-      end
-    else error("no active blueprint after paste") end
-  end)
-  inv.destroy()
-  if not ok then
-    log("[ETE] Catalog blueprint failed: "..tostring(err))
-    player.clear_cursor()
+  else
+    log("[ETE] Catalog selection failed: "..tostring(selected))
     player.print({"ete.catalog-failed"})
-    if not player.gui.screen[CATALOG] then open_catalog(player) end
   end
 end
 
@@ -1110,6 +1065,13 @@ local function notify_engineering_guide(player)
   if storage.ete_guide_notified_235[key] then return end
   player.print({"ete.engineering-guide-notification"})
   storage.ete_guide_notified_235[key] = true
+end
+
+local function sync_all_design_visibility()
+  for _,force in pairs(game.forces) do
+    visibility.sync_force(force,storage.ete_discovered)
+  end
+  storage.ete_design_visibility_revision=1
 end
 
 local function initialise_and_notify()
@@ -1166,6 +1128,7 @@ local function initialise_and_notify()
     if not live[unit] then storage.ete_loadouts[unit]=nil end
   end
   storage.ete_importing_discoveries=nil
+  sync_all_design_visibility()
   for _, player in pairs(game.connected_players) do
     destroy_gui(player)
     close_catalog(player)
@@ -1175,16 +1138,29 @@ local function initialise_and_notify()
 end
 script.on_init(initialise_and_notify)
 script.on_configuration_changed(initialise_and_notify)
-script.on_event(defines.events.on_research_finished, function(event)
+local function on_design_research_changed(event)
   for _, name in ipairs(research.technologies) do
     if event.research.name == name then
-      for _, player in pairs(event.research.force.connected_players) do
+      local force=event.research.force
+      visibility.sync_force(force,storage.ete_discovered)
+      for _, player in pairs(force.connected_players) do
+        close_catalog(player)
+        local bench=player.gui.screen[GUI_NAME]
+        if simulator.is_open(bench) then simulator.check_access(bench,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality) end
         notify_engineering_guide(player)
       end
       return
     end
   end
-end)
+end
+script.on_event(defines.events.on_research_finished,on_design_research_changed)
+script.on_event(defines.events.on_research_reversed,on_design_research_changed)
+local function on_design_force_reset(event)
+  visibility.sync_force(event.force,storage.ete_discovered)
+end
+script.on_event(defines.events.on_force_created,on_design_force_reset)
+script.on_event(defines.events.on_force_reset,on_design_force_reset)
+script.on_event(defines.events.on_technology_effects_reset,on_design_force_reset)
 script.on_event(defines.events.on_player_joined_game, function(event)
   notify_engineering_guide(game.get_player(event.player_index))
 end)
@@ -1202,6 +1178,7 @@ script.on_event(defines.events.on_player_changed_surface,close_bench_on_view_cha
 script.on_event(defines.events.on_player_controller_changed,close_bench_on_view_change)
 script.on_event(defines.events.on_forces_merged,function(event)
   discovery.merge(storage.ete_discovered or {},event.source_index,event.destination.index)
+  visibility.sync_force(event.destination,storage.ete_discovered)
   for _,player in pairs(event.destination.connected_players) do close_catalog(player) end
 end)
 script.on_event(defines.events.on_lua_shortcut, function(event)
@@ -1229,7 +1206,7 @@ script.on_event("ete-confirm-gui", function(event)
   local player=game.get_player(event.player_index)
   if not player then return end
   local frame=player.gui.screen[GUI_NAME]
-  if not (frame and frame.valid and player.opened==frame) then return end
+  if not (frame and frame.valid and player.opened==frame) or simulator.is_open(frame) then return end
   storage.ete_confirm_ticks=storage.ete_confirm_ticks or {}
   storage.ete_confirm_ticks[player.index]=event.tick
 end)
@@ -1250,6 +1227,20 @@ script.on_event(defines.events.on_gui_click, function(event)
   local player = game.get_player(event.player_index)
   if not player or not event.element or not event.element.valid then return end
   local name=event.element.name
+  local bench=player.gui.screen[GUI_NAME]
+  if name=="ete-sim-open" then
+    local entity=storage.ete_open_entities and storage.ete_open_entities[player.index]
+    if not (bench and bench.valid and same_viewed_surface(player,entity) and not unpaid_for(entity)) then return end
+    close_component_picker(player)
+    if storage.ete_confirm_ticks then storage.ete_confirm_ticks[player.index]=nil end
+    local proposed=variant_name(sorted_modules(selected_module(bench,SLOT_NAMES[1]),selected_module(bench,SLOT_NAMES[2])),slot_item(find_child(bench,SLOT_NAMES[3]))==PROM_ITEM)
+    simulator.open(bench,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,proposed,thruster_quality(entity))
+    return
+  elseif simulator.is_open(bench) then
+    if name=="ete-sim-back" then simulator.close(bench);refresh_gui(player)
+    else simulator.click(bench,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality) end
+    return -- Never dispatch hidden bench or Apply actions from the simulator.
+  end
   if string.find(name,"ete-catalog-quality-button-",1,true)==1 then
     local q=event.element.tags.quality
     if q and player.force.is_quality_unlocked(q) and player.gui.screen[CATALOG] then open_catalog(player,q) end
@@ -1286,7 +1277,7 @@ script.on_event(defines.events.on_gui_closed, function(event)
     if safe_get(event.entity,"type")=="space-platform-hub" then queue_view.close(player) end
     local frame=player.gui.screen[GUI_NAME]
     if frame and frame.valid and event.element==frame then
-      local confirmed=storage.ete_confirm_ticks and storage.ete_confirm_ticks[player.index]==event.tick
+      local confirmed=not simulator.is_open(frame) and storage.ete_confirm_ticks and storage.ete_confirm_ticks[player.index]==event.tick
       if storage.ete_confirm_ticks then storage.ete_confirm_ticks[player.index]=nil end
       if confirmed then
         -- Recheck inventory and target immediately, not the last periodic refresh.
@@ -1540,6 +1531,9 @@ if defines.events.on_redo_applied then
   end)
 end
 script.on_event(defines.events.on_tick,function(event)
+  -- Dev ZIPs keep version 1.1.0; on_configuration_changed is not guaranteed
+  -- when replacing a ZIP with identical metadata. Backfill once per save.
+  if storage.ete_design_visibility_revision~=1 then sync_all_design_visibility() end
   process_pending_pastes(event)
   history.after_tick(event)
   process_pending_builds(event.tick)
@@ -1656,4 +1650,4 @@ queue_view.configure{valid_thruster=valid_thruster,safe_get=safe_get,
 script.on_event(defines.events.on_gui_opened,queue_view.on_opened)
 
 -- Native Q may choose a base placement item for an engineered entity.
-script.on_event(defines.events.on_player_pipette, require("scripts.pipette").on_player_pipette)
+script.on_event(defines.events.on_player_pipette, pipette.on_player_pipette)

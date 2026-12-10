@@ -2,7 +2,7 @@
 Version: 1.1.0
 Date: 2026-12-10
   Features:
-    - Compare homogeneous arrays of 1–64 identical thrusters per selected design, with total thrust and flow, persistent counts and localized guidance.
+    - Compare homogeneous arrays of identical thrusters with editable positive integer quantities, +/-1 and +/-10 controls, total thrust and flow, persistent counts and localized guidance.
     - Remember each player's last catalog tab, comparison designs, quality, metric and operating targets across reopen and save/load.
     - Add localized Tips and Tricks guides for reading analysis graphs and comparing operating constraints.
     - Compare discovered thrusters at equal exact per-fluid flow or equal exact thrust; show required fill and unreachable targets.

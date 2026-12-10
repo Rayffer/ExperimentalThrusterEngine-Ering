@@ -7,6 +7,7 @@ local pipette = require("scripts.pipette")
 local catalog_gui = require("shared.catalog-gui")
 local analysis = require("scripts.performance-simulator")
 local analysis_graph = require("scripts.analysis-graph")
+local thruster_array = require("shared.thruster-array")
 local queue_view = require("scripts.queue-view")
 local history = require("scripts.construction-history")
 local install_notices = require("scripts.install-notifications")
@@ -962,7 +963,7 @@ local function remember_catalog(player)
   local counts={}
   if type(state.counts)=="table" then
     for name,n in pairs(state.counts) do
-      if type(name)=="string" and type(n)=="number" and n>=1 and n<=64 and n%1==0 then counts[name]=n end
+      if type(name)=="string" and thruster_array.valid_count(n) then counts[name]=n end
     end
   end
   for i,name in ipairs(state.selected) do
@@ -1337,6 +1338,14 @@ script.on_event(defines.events.on_gui_click, function(event)
   elseif event.element.name == "ete-apply" then apply_from_gui(player, false)
   elseif event.element.name == "ete-remove" then apply_from_gui(player, true)
   elseif event.element.name == "ete-close" then destroy_gui(player) end
+end)
+script.on_event(defines.events.on_gui_confirmed,function(event)
+  local player=game.get_player(event.player_index)
+  local e=event.element
+  if not (player and e and e.valid and e.name:match("^ete%-array%-count%-input%-%d+$")) then return end
+  local frame=player.gui.screen[CATALOG]
+  if frame and frame.valid and not analysis.confirm_count(frame,e,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then open_catalog(player) end
+  remember_catalog(player)
 end)
 script.on_event(defines.events.on_gui_value_changed,function(event)
   local player=game.get_player(event.player_index)

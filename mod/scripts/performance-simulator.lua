@@ -6,7 +6,7 @@ local catalog=require("shared.catalog-gui")
 local constraints=require("shared.operating-constraints")
 local graph=require("scripts.analysis-graph")
 local array=require("shared.thruster-array")
-local M={name="ete-catalog-analysis",limit=4,layout=6}
+local M={name="ete-catalog-analysis",limit=4,layout=7}
 local colors=graph.colors
 local function allowed(force,db,entities,name)
   if type(name)~="string" then return false end
@@ -74,7 +74,11 @@ local function label(parent,caption,color,width)
   if width then e.style.width=width;e.style.single_line=false end
   return e
 end
-local function format(n,decimals) return n and string.format("%."..decimals.."f",n) or "—" end
+local function format(n,decimals)
+  if not n then return "—" end
+  if math.abs(n)>=1000000 then return string.format("%.5g",n) end
+  return string.format("%."..decimals.."f",n)
+end
 function M.refresh(p,force,db,entities,qualities,q)
   if not (p and p.valid and research.is_unlocked(force) and quality_allowed(force,qualities,q)) then return false end
   if not (p["ete-analysis-graph"] and p["ete-analysis-metrics"] and p["ete-analysis-modes"] and p["ete-analysis-counts"]) then return false end
@@ -102,7 +106,11 @@ function M.refresh(p,force,db,entities,qualities,q)
       local count=array.count(state.counts[n])
       row["ete-array-icon"].sprite="item/"..n
       row["ete-array-icon"].tooltip=entities[n].localised_name
-      row["ete-array-count"].caption="×"..count
+      local input=row["ete-array-count-input-"..i]
+      local text=array.count_text(count)
+      if input.text~=text then input.text=text end
+      row["ete-analysis-count-minusbig-"..i].enabled=count>array.minimum
+      row["ete-analysis-count-plusbig-"..i].enabled=count<array.maximum
       row["ete-analysis-count-minus-"..i].enabled=count>array.minimum
       row["ete-analysis-count-plus-"..i].enabled=count<array.maximum
     end
@@ -118,7 +126,7 @@ function M.refresh(p,force,db,entities,qualities,q)
     if allowed(force,db,entities,n) then
       local count=array.count(state.counts[n])
       local c=array.curve(curve.read_curve(entities[n]),count)
-      entries[#entries+1]={name=n,index=i,count=count,display_name={"ete.analysis-array-name",count,entities[n].localised_name},curve=c,constraint=constraints.prepare(c,qualities[q].level,state.mode)}
+      entries[#entries+1]={name=n,index=i,count=count,display_name={"ete.analysis-array-name",array.count_text(count),entities[n].localised_name},curve=c,constraint=constraints.prepare(c,qualities[q].level,state.mode)}
     end
   end
   local cap=graph.domain(entries,state.mode,qualities[q].level)
@@ -176,14 +184,21 @@ function M.build(p,force,db,entities,qualities,q,previous)
     b.style.width=44;b.style.height=44
   end
   local quantities=p.add{type="label",caption={"ete.analysis-array-help"}};quantities.style.single_line=false;quantities.style.maximal_width=680
-  local counts=p.add{type="table",name="ete-analysis-counts",column_count=4}
+  local counts=p.add{type="table",name="ete-analysis-counts",column_count=2}
   counts.style.horizontal_spacing=8;counts.style.vertical_spacing=2
   for i=1,M.limit do
     local row=counts.add{type="flow",name="ete-array-slot-"..i,direction="horizontal"};row.style.horizontal_spacing=2;row.style.vertical_align="center"
     local icon=row.add{type="sprite",name="ete-array-icon",sprite="item/thruster",resize_to_sprite=false};icon.style.width=32;icon.style.height=32
-    local minus=row.add{type="button",name="ete-analysis-count-minus-"..i,caption="−",tooltip={"ete.analysis-array-step"}};minus.style.width=28;minus.style.height=28;minus.style.padding=0
-    local count=row.add{type="label",name="ete-array-count",caption="×1"};count.style.width=36;count.style.horizontal_align="center";count.style.font_color=colors[i]
-    local plus=row.add{type="button",name="ete-analysis-count-plus-"..i,caption="+",tooltip={"ete.analysis-array-step"}};plus.style.width=28;plus.style.height=28;plus.style.padding=0
+    local function step_button(direction,caption)
+      local b=row.add{type="button",name="ete-analysis-count-"..direction.."-"..i,caption=caption,tooltip={"ete.analysis-array-step"}}
+      b.style.width=32;b.style.height=28;b.style.padding=0
+    end
+    step_button("minusbig","−10")
+    step_button("minus","−")
+    local count=row.add{type="textfield",name="ete-array-count-input-"..i,text="1",numeric=true,allow_decimal=false,allow_negative=false,lose_focus_on_confirm=true,tooltip={"ete.analysis-array-input",array.count_text(array.maximum)}}
+    count.style.width=156;count.style.height=28;count.style.font_color=colors[i]
+    step_button("plus","+")
+    step_button("plusbig","+10")
   end
   local modes=p.add{type="flow",name="ete-analysis-modes",direction="horizontal"};modes.style.horizontal_spacing=4
   label(modes,{"ete.analysis-criterion"},colors[2],110)
@@ -219,21 +234,44 @@ function M.click(frame,e,force,db,entities,qualities,q)
   if index then table.remove(tags.selected,index) elseif #tags.selected<M.limit then tags.selected[#tags.selected+1]=n end
   p.tags=tags;return M.refresh(p,force,db,entities,qualities,q)
 end
-function M.change_count(frame,e,force,db,entities,qualities,q,shift)
-  local p=M.panel(frame);if not p or not e.valid or not e.enabled then return false end
-  local direction,i=e.name:match("^ete%-analysis%-count%-(%a+)%-(%d+)$")
-  i=tonumber(i)
-  if not i or i<1 or i>M.limit or (direction~="minus" and direction~="plus") then return false end
+-- Verify direct-child identity, current layout and authorization before editing.
+local function count_row(frame,e,force,db,entities,qualities,q,i)
+  local p=M.panel(frame)
+  if not p or not e or not e.valid or not i or i<1 or i>M.limit or p.tags.layout~=M.layout then return end
   local grid=p["ete-analysis-counts"]
   local row=grid and grid["ete-array-slot-"..i]
-  if not row or not row.visible or row[e.name]~=e or p.tags.layout~=M.layout then return false end
+  if not row or not row.visible or row[e.name]~=e then return end
   local tags=p.tags;local n=tags.selected[i]
-  if not allowed(force,db,entities,n) or not quality_allowed(force,qualities,q) then return false end
-  local counts=tags.counts or {}
-  local delta=(shift and 10 or 1)*(direction=="plus" and 1 or -1)
-  counts[n]=array.count(array.count(counts[n])+delta)
-  tags.counts=counts;p.tags=tags
+  if not allowed(force,db,entities,n) or not quality_allowed(force,qualities,q) then return end
+  return p,row,tags,n
+end
+local function save_count(p,tags,n,count,force,db,entities,qualities,q)
+  local counts=tags.counts or {};counts[n]=count;tags.counts=counts;p.tags=tags
   return M.refresh(p,force,db,entities,qualities,q)
+end
+function M.change_count(frame,e,force,db,entities,qualities,q,shift)
+  if not e or not e.valid or not e.enabled then return false end
+  local direction,i=e.name:match("^ete%-analysis%-count%-(%a+)%-(%d+)$")
+  i=tonumber(i)
+  if direction~="minus" and direction~="plus" and direction~="minusbig" and direction~="plusbig" then return false end
+  local p,row,tags,n=count_row(frame,e,force,db,entities,qualities,q,i)
+  if not p then return false end
+  local current=array.parse_count(row["ete-array-count-input-"..i].text) or array.count((tags.counts or {})[n])
+  local delta=((shift or direction=="minusbig" or direction=="plusbig") and 10 or 1)*(direction:sub(1,4)=="plus" and 1 or -1)
+  return save_count(p,tags,n,array.count(current+delta),force,db,entities,qualities,q)
+end
+function M.confirm_count(frame,e,force,db,entities,qualities,q)
+  if not e or not e.valid or e.type~="textfield" then return false end
+  local i=tonumber(e.name:match("^ete%-array%-count%-input%-(%d+)$"))
+  local p,row,tags,n=count_row(frame,e,force,db,entities,qualities,q,i)
+  if not p then return false end
+  local count=array.parse_count(e.text)
+  if not count then
+    -- Keep the previous valid value on empty, zero or out-of-range input.
+    e.text=array.count_text(array.count((tags.counts or {})[n]))
+    return true
+  end
+  return save_count(p,tags,n,count,force,db,entities,qualities,q)
 end
 function M.change_metric(frame,e,force,db,entities,qualities,q)
   local p=M.panel(frame);if not p then return false end

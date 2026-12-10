@@ -20,5 +20,5 @@ assert(one==raster({{29.3,25.9,2.1,3.2,color=1}}))
 local model=graph.model({{index=1,curve={min={fluid_volume=.1,fluid_usage=.1,effectivity=1},max={fluid_volume=.8,fluid_usage=2,effectivity=.51}}}},'thrust',0)
 local seg={};for _,s in ipairs(model.series) do for i=2,#s.values do local a,c=s.values[i-1],s.values[i];local x,y=graph.xy(a.fill,a.value,model.cap);local u,v=graph.xy(c.fill,c.value,model.cap);seg[#seg+1]={x,y,u,v,color=s.index} end end
 local pixels=bitmap.rasterize(graph.width,graph.height,graph.bounds,model.divisions,seg,graph.colors,{23/255,27/255,30/255},{53/255,63/255,70/255},{.42,.49,.53})
-assert(#pixels==712*256*4)
-print('PASS: genuine fractional coverage, subdivision invariance, no overlap seams, deterministic 712x256 opaque bitmap')
+assert(#pixels==720*256*4)
+print('PASS: genuine fractional coverage, subdivision invariance, no overlap seams, deterministic 720x256 opaque bitmap')

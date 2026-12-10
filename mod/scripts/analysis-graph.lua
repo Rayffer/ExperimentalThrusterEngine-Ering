@@ -4,11 +4,11 @@
 local curve=require("shared.performance-curve")
 local constraints=require("shared.operating-constraints")
 local bitmap=require("scripts.graph-bitmap")
-local M={width=712,height=256,intervals=200,surface_name="ete-propulsion-analysis-render-v1"}
+local M={width=require("shared.analysis-controls").width,height=256,intervals=200,surface_name="ete-propulsion-analysis-render-v1"}
 M.colors={{199/255,209/255,219/255},{102/255,191/255,250/255},{242/255,161/255,71/255},{219/255,120/255,184/255}}
 M.metrics={"thrust","consumption","efficiency"}
 M.metric_buttons={"thrust","consumption","efficiency","fill"}
-M.bounds={left=64,right=690,top=18,bottom=222}
+M.bounds={left=64,right=M.width-64,top=18,bottom=222}
 local bg={23/255,27/255,30/255,1}
 local grid={53/255,63/255,70/255,1}
 local axis={.42,.49,.53,1}
@@ -152,7 +152,7 @@ local function axis_number(n)
   return (string.format("%.3f",n):gsub("0+$",""):gsub("%.$",""))
 end
 local function signature(entries,metric,q,level,mode)
-  local parts={"E06-array-v1",mode,metric,q,tostring(level)}
+  local parts={"E06e-array-v2",mode,metric,q,tostring(level)}
   for _,e in ipairs(entries) do
     parts[#parts+1]=e.name;parts[#parts+1]=tostring(e.index);parts[#parts+1]=string.format("%.0f",e.count or 1)
     if e.curve then

@@ -1645,9 +1645,9 @@ script.on_event(defines.events.on_tick,function(event)
   -- Dev ZIPs keep version 1.1.0; on_configuration_changed is not guaranteed
   -- when replacing a ZIP with identical metadata. Backfill once per save.
   if storage.ete_design_visibility_revision~=1 then sync_all_design_visibility() end
-  if storage.ete_catalog_ui_revision~=5 then
+  if storage.ete_catalog_ui_revision~=6 then
     for _,player in pairs(game.connected_players) do retire_legacy_views(player) end
-    storage.ete_catalog_ui_revision=5
+    storage.ete_catalog_ui_revision=6
   end
   process_pending_pastes(event)
   history.after_tick(event)

@@ -11,6 +11,8 @@ Date: 2026-12-10
     - Compare up to four discovered thrusters at the same quality and propellant fill, including theoretical peak thrust.
     - Overlay thrust, per-fluid flow and effectivity curves in the catalog analysis tab with shared colours and a movable operating-point marker.
   Changes:
+    - Analysis: include visible third-party thruster prototypes, fill the icon grid, balance card padding, group comparison controls and place compact guidance beside the results.
+    - Use a shared content width and symmetrical chart margins.
     - Propulsion Analysis: group each compared thruster set inside a bordered slot card with centered legend and controls.
     - Keep all four comparison slots visible, including empty slots, to better communicate the feature limit.
     - Expand the graph width to better match the slider and reduce dead space on the right side of the panel.

@@ -51,7 +51,8 @@ handlers['ete-open-catalog']{player_index=1}
 local f=frame();local tabs=f['ete-catalog-tabs'];assert(#tabs.tabs==2 and tabs.selected_tab_index==1 and tabs.tabs[1].content==tabs['ete-catalog-construction-scroll'] and tabs.tabs[2].content==tabs['ete-catalog-analysis-scroll'] and panel().parent==tabs.tabs[2].content);assert(player.opened==f)
 local p=panel();assert(#p.tags.selected==2 and p.tags.selected[1]==base and p.tags.fill==50)
 local function button(n) return panel()['ete-analysis-designs']['ete-analysis-design-'..assert(has(panel().tags.choices,n))] end
-local function result_table() return panel()['ete-analysis-results'].children[1] end
+local controls=require('shared.analysis-controls')
+local function result_table() return panel()['ete-analysis-footer']['ete-analysis-results'].children[1] end
 local expected=curve.evaluate(assert(curve.read_curve(prototypes.entity[base])),.5,0);assert(result_table().children[8].caption==string.format('%.3f',expected.thrust));assert(result_table().children[9].caption==string.format('%.2f',expected.consumption))
 -- Selection is multiple, capped at four, does not call cursor methods or close the catalog.
 tabs.selected_tab_index=2
@@ -60,9 +61,9 @@ assert(frame()==f and #p.tags.selected==4)
 for _,n in ipairs(choices) do assert(button(n).toggled==(has(p.tags.selected,n)~=nil));if not has(p.tags.selected,n) then assert(not button(n).enabled) end end
 local graph=p['ete-analysis-graph'];local renderer=require('scripts.analysis-graph');assert(graph.tags.fill==50)
 local order={};for i,e in ipairs(p.children) do if e.name then order[e.name]=i end end
-assert(order['ete-analysis-metrics']<order['ete-analysis-graph'] and order['ete-analysis-graph']<order['ete-analysis-fill'] and order['ete-analysis-fill']<order['ete-analysis-results'])
+assert(order['ete-analysis-groups']<order['ete-analysis-graph'] and order['ete-analysis-graph']<order['ete-analysis-fill'] and order['ete-analysis-fill']<order['ete-analysis-footer'])
 assert(not graph['ete-plot-legend'] and p['ete-analysis-counts'].column_count==4 and #p['ete-analysis-counts'].children==4)
-for i=1,4 do local card=p['ete-analysis-counts']['ete-array-slot-'..i];assert(card.type=='frame' and card.visible);local row=card['ete-array-controls'];assert(row.style.top_margin==3);if i>#p.tags.selected then assert(not row['ete-array-count-input-'..i].enabled and not row['ete-analysis-count-plus-'..i].enabled and not row['ete-analysis-count-minus-'..i].enabled) end end
+for i=1,4 do local card=p['ete-analysis-counts']['ete-array-slot-'..i];assert(card.type=='frame' and card.visible);local row=card['ete-array-controls'];assert(row.style.top_margin==3 and row.style.bottom_margin==4 and card.style.padding[1]==6 and card.style.padding[3]==6);if i>#p.tags.selected then assert(not row['ete-array-count-input-'..i].enabled and not row['ete-analysis-count-plus-'..i].enabled and not row['ete-analysis-count-minus-'..i].enabled) end end
 local function ctx() return storage.ete_analysis_render[1] end
 local camera=graph['ete-plot-camera'];assert(camera and camera.type=='camera' and camera.style.width==renderer.width and camera.style.height==renderer.height)
 assert(mock.created==1 and camera.surface_index==ctx().surface.index and ctx().surface.always_day)
@@ -82,14 +83,14 @@ local s=p['ete-analysis-fill'];s.slider_value=0;handlers.on_gui_value_changed{pl
 assert(static.valid and not old_marker.valid and graph.tags.fill==0 and camera.valid)
 s.slider_value=37;handlers.on_gui_value_changed{player_index=1,element=s};assert(p.tags.fill==37 and static.valid and graph.tags.fill==37)
 assert(ctx().marker[1].args.dash_length>0 and #ctx().marker<=9)
-local effect=p['ete-analysis-metrics']['ete-analysis-metric-efficiency'];click(effect)
+local effect=controls.mode_row(p,'metrics')['ete-analysis-metric-efficiency'];click(effect)
 assert(p.tags.metric=='efficiency' and effect.toggled and not static.valid and not camera.valid)
-assert(not p['ete-analysis-metrics']['ete-analysis-metric-thrust'].toggled)
+assert(not controls.mode_row(p,'metrics')['ete-analysis-metric-thrust'].toggled)
 -- E05: real mode dispatch, physical slider units, exact inverse results and
 -- static bitmap reuse. Keep the saved fill independent of the constraint.
-local function mode(m) click(panel()['ete-analysis-modes']['ete-analysis-mode-'..m]) end
+local function mode(m) click(controls.mode_row(panel(),'modes')['ete-analysis-mode-'..m]) end
 mode('consumption');assert(p.tags.mode=='consumption' and p.tags.metric=='thrust' and p.tags.fill==37)
-assert(p['ete-analysis-modes']['ete-analysis-mode-consumption'].toggled and not p['ete-analysis-metrics']['ete-analysis-metric-consumption'].visible and p['ete-analysis-metrics']['ete-analysis-metric-fill'].visible)
+assert(controls.mode_row(p,'modes')['ete-analysis-mode-consumption'].toggled and not controls.mode_row(p,'metrics')['ete-analysis-metric-consumption'].visible and controls.mode_row(p,'metrics')['ete-analysis-metric-fill'].visible)
 assert(s.get_slider_maximum()>=120 and result_table().column_count==7 and ctx().mode=='consumption' and ctx().backend=='bitmap')
 s.slider_value=40;handlers.on_gui_value_changed{player_index=1,element=s}
 local flow_static=ctx().static[1];local flow_marker=ctx().marker[1]
@@ -99,7 +100,7 @@ assert(result_table().children[9].caption==string.format('%.3f',result.thrust) a
 assert(result_table().children[14].caption==string.format('%.2f',result.fill*100)..'%')
 assert(flow_static.valid and not flow_marker.valid and ctx().static[1]==flow_static)
 s.slider_value=1;handlers.on_gui_value_changed{player_index=1,element=s};assert(result_table().children[9].caption=='—' and #ctx().marker==1 and flow_static.valid)
-click(p['ete-analysis-metrics']['ete-analysis-metric-fill']);assert(p.tags.metric=='fill' and not flow_static.valid)
+click(controls.mode_row(p,'metrics')['ete-analysis-metric-fill']);assert(p.tags.metric=='fill' and not flow_static.valid)
 mode('thrust');assert(p.tags.mode=='thrust' and p.tags.metric=='consumption' and p.tags.fill==37)
 s.slider_value=6;handlers.on_gui_value_changed{player_index=1,element=s}
 local target=p.tags.thrust;local inverse=assert(sim.evaluate(a,db,prototypes.entity,prototypes.quality,base,'normal',target,'thrust'))
@@ -110,7 +111,7 @@ s.slider_value=6;handlers.on_gui_value_changed{player_index=1,element=s}
 click(f['ete-catalog-qualities']['ete-catalog-quality-button-legendary']);assert(panel().tags.mode=='thrust' and panel().tags.metric=='consumption' and math.abs(panel().tags.thrust-6)<.02 and panel().tags.fill==37)
 click(frame()['ete-catalog-qualities']['ete-catalog-quality-button-normal']);f=frame();p=panel();tabs=f['ete-catalog-tabs'];graph=p['ete-analysis-graph'];s=p['ete-analysis-fill']
 mode('fill');assert(p.tags.mode=='fill' and p.tags.fill==37 and s.get_slider_maximum()==100 and s.get_slider_value_step()==1 and result_table().column_count==6)
-click(p['ete-analysis-metrics']['ete-analysis-metric-efficiency'])
+click(controls.mode_row(p,'metrics')['ete-analysis-metric-efficiency'])
 -- Separate camera ownership on shared surface, no cross-player destruction.
 local other=element{player_index=2};local original_get=game.get_player
  game.get_player=function(i) if i==2 then return {index=2,display_scale=1} end return original_get(i) end
@@ -125,7 +126,7 @@ expected=curve.evaluate(assert(curve.read_curve(prototypes.entity[base])),.37,5)
 -- Rebuild on revoked research: previously selected designs are filtered, not leaked.
 a.technologies[research.core_technology].researched=false;click(frame().children[#frame().children]['ete-catalog-refresh']);assert(not has(panel().tags.choices,core) and not has(panel().tags.selected,core))
 while #panel().tags.selected>0 do click(button(panel().tags.selected[1])) end
-assert(panel()['ete-analysis-results'].children[1].caption[1]=='ete.analysis-empty' and not storage.ete_analysis_render[1])
+assert(panel()['ete-analysis-footer']['ete-analysis-results'].children[1].caption[1]=='ete.analysis-empty' and not storage.ete_analysis_render[1])
 assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,core,'normal',50))
 -- Native tips-and-tricks remains self-contained, no runtime analysis tab.
 local demo=catalog.simulation_init(function(n)return prototypes.entity[n]~=nil end);assert(load(demo));assert(not demo:find('ete%-catalog%-tabs'))
@@ -158,7 +159,7 @@ if not has(panel().tags.selected,first) then click(button(first)) end
 mode('fill');s=panel()['ete-analysis-fill'];s.slider_value=43;handlers.on_gui_value_changed{player_index=1,element=s};assert_axes('fill','thrust')
 mode('consumption');s=panel()['ete-analysis-fill'];s.slider_value=60;handlers.on_gui_value_changed{player_index=1,element=s};assert_axes('consumption','thrust')
 mode('thrust');s=panel()['ete-analysis-fill'];s.slider_value=5;handlers.on_gui_value_changed{player_index=1,element=s}
-click(panel()['ete-analysis-metrics']['ete-analysis-metric-fill']);assert_axes('thrust','fill')
+click(controls.mode_row(panel(),'metrics')['ete-analysis-metric-fill']);assert_axes('thrust','fill')
 local function tab(n) local t=frame()['ete-catalog-tabs'];t.selected_tab_index=n;handlers.on_gui_selected_tab_changed{player_index=1,element=t} end
 tab(2)
 local prefs=storage.ete_catalog_preferences[1]
@@ -238,3 +239,35 @@ storage.ete_confirm_ticks[1]=7
 handlers['ete-confirm-gui']{player_index=1,tick=9};assert(storage.ete_confirm_ticks[1]==7)
 handlers.on_player_joined_game{player_index=1};assert(not old.valid and not bench.valid and not storage.ete_confirm_ticks[1])
 print('PASS: camera, metric switching, marker-only updates, GUI/DPI scale, shared-surface isolation, cleanup on close/disconnect, rendering-error recovery, native tabs, selection/quality/research and unchanged demo')
+
+-- Third-party prototypes: use the actual entity type, deterministic order,
+-- not the placing-item name; preserve hidden and ETE discovery restrictions.
+local ext={type='thruster',name='other-mod-thruster',localised_name='Other mod thruster',min_performance={fluid_volume=.1,fluid_usage=.2,effectivity=1},max_performance={fluid_volume=.8,fluid_usage=3,effectivity=.6}}
+prototypes.entity[ext.name]=ext
+prototypes.entity['another-thruster']={type='thruster',localised_name='Another'}
+prototypes.entity['hidden-thruster']={type='thruster',hidden=true}
+prototypes.entity['internal-thruster']={type='thruster',hidden_in_factoriopedia=true}
+prototypes.entity['not-a-thruster']={type='assembling-machine'}
+local filtered_calls=0
+prototypes.get_entity_filtered=function(filters)
+ assert(filters[1].filter=='type' and filters[1].type=='thruster');filtered_calls=filtered_calls+1
+ local r={};for n,pr in pairs(prototypes.entity) do if pr.type=='thruster' then r[n]=pr end end;return r
+end
+local cs=sim.choices(a,db,prototypes.entity)
+assert(cs[#cs-1]=='another-thruster' and cs[#cs]==ext.name and filtered_calls==1)
+assert(not has(cs,'hidden-thruster') and not has(cs,'internal-thruster') and not has(cs,second) and not has(cs,secret))
+local external=assert(sim.evaluate(a,db,prototypes.entity,prototypes.quality,ext.name,'normal',50,'fill',3))
+assert(external.thrust>0)
+assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,'another-thruster','normal',50))
+local test_panel=element{type='flow',direction='vertical'}
+assert(sim.build(test_panel,a,db,prototypes.entity,prototypes.quality,'normal',{selected={ext.name,'another-thruster'}}))
+local exgrid=test_panel['ete-analysis-designs']
+assert(exgrid.column_count==16 and exgrid.style.horizontal_spacing==exgrid.style.vertical_spacing)
+assert(exgrid['ete-analysis-design-'..assert(has(test_panel.tags.choices,ext.name))].sprite=='entity/'..ext.name)
+assert(test_panel['ete-analysis-counts']['ete-array-slot-1']['ete-array-controls']['ete-array-icon'].sprite=='entity/'..ext.name)
+assert(test_panel['ete-analysis-counts']['ete-array-slot-4'].visible)
+assert(test_panel['ete-analysis-graph'].style.width==test_panel['ete-analysis-fill'].style.width)
+assert(renderer.bounds.left==renderer.width-renderer.bounds.right)
+assert(test_panel['ete-analysis-footer']['ete-analysis-summary']['ete-analysis-mode-note'].caption[1]=='ete.analysis-short-note-fill')
+assert(controls.mode_row(test_panel,'modes') and controls.mode_row(test_panel,'metrics'))
+print('PASS: external thrusters, hidden exclusions, entity sprites, stable 16-column wrapping, equal graph margins and grouped controls')

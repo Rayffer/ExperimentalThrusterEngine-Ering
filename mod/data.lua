@@ -28,6 +28,7 @@ require("prototypes.engineering")
 
 -- Engineering bench schematic sprites
 require("prototypes.gui")
+require("prototypes.analysis-graph")
 
 -- Native discovery tip, after the research technologies have been defined.
 require("prototypes.tips-and-tricks")

@@ -40,9 +40,19 @@ tabs.selected_tab_index=2
 for _,n in ipairs(choices) do if #p.tags.selected<4 and not has(p.tags.selected,n) then click(button(n)) end end
 assert(frame()==f and #p.tags.selected==4)
 for _,n in ipairs(choices) do assert(button(n).toggled==(has(p.tags.selected,n)~=nil));if not has(p.tags.selected,n) then assert(not button(n).enabled) end end
+local graph=p['ete-analysis-graph'];assert(graph.tags.fill==50)
+local function cols() return panel()['ete-analysis-graph']['ete-plot-body']['ete-plot-columns'] end
+assert(#cols().children==101)
+local stable=cols()['ete-plot-col-25'].children[1];local old_marker=cols()['ete-plot-col-50'].children[1]
 local s=p['ete-analysis-fill'];s.slider_value=0;handlers.on_gui_value_changed{player_index=1,element=s};assert(p.tags.fill==0 and result_table().children[8].caption=='0.000' and result_table().children[10].caption=='—')
+assert(stable.valid and not old_marker.valid and graph.tags.fill==0)
 s.slider_value=37;handlers.on_gui_value_changed{player_index=1,element=s};assert(p.tags.fill==37)
-local before=p.tags.selected;click(f['ete-catalog-qualities']['ete-catalog-quality-button-legendary']);assert(not f.valid and frame()['ete-catalog-tabs'].selected_tab_index==2 and panel().tags.fill==37 and frame().tags.quality=='legendary')
+assert(stable.valid and graph.tags.fill==37)
+local before_metric=cols()['ete-plot-col-25'].children[1]
+local effect=p['ete-analysis-metrics']['ete-analysis-metric-efficiency'];click(effect)
+assert(p.tags.metric=='efficiency' and effect.toggled and not before_metric.valid)
+assert(not p['ete-analysis-metrics']['ete-analysis-metric-thrust'].toggled)
+local before=p.tags.selected;click(f['ete-catalog-qualities']['ete-catalog-quality-button-legendary']);assert(not f.valid and frame()['ete-catalog-tabs'].selected_tab_index==2 and panel().tags.fill==37 and frame().tags.quality=='legendary' and panel().tags.metric=='efficiency')
 for i,n in ipairs(before) do assert(panel().tags.selected[i]==n and button(n).quality=='legendary') end
 expected=curve.evaluate(assert(curve.read_curve(prototypes.entity[base])),.37,5);assert(result_table().children[8].caption==string.format('%.3f',expected.thrust))
 -- Rebuild on revoked research: previously selected designs are filtered, not leaked.
@@ -54,10 +64,10 @@ assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,core,'normal',
 local demo=catalog.simulation_init(function(n)return prototypes.entity[n]~=nil end);assert(load(demo));assert(not demo:find('ete%-catalog%-tabs'))
 -- No state writes in analysis; all real discoveries stay intact.
 assert(db[1][first] and db[1][core] and not db[1][second]);assert(not player.cursor_ghost)
--- A same-version update can retain the retired bench and old flat catalog.
-frame().destroy();local old=screen.add{name=catalog.name};local bench=screen.add{name='ete-thruster-engineering'}
+-- A same-version update can retain the retired bench or pre-E04 catalog.
+frame().destroy();local old=screen.add{name=catalog.name};local oldtabs=old.add{name='ete-catalog-tabs'};oldtabs.add{name=sim.name};local bench=screen.add{name='ete-thruster-engineering'}
 bench.add{name='ete-bench-content',visible=false};bench.add{name='ete-performance-simulator'};player.opened=bench
 storage.ete_confirm_ticks[1]=7
 handlers['ete-confirm-gui']{player_index=1,tick=9};assert(storage.ete_confirm_ticks[1]==7)
 handlers.on_player_joined_game{player_index=1};assert(not old.valid and not bench.valid and not storage.ete_confirm_ticks[1])
-print('PASS: native tab registration, shared quality, per-force choices, four-way selection, 0/37/50% metrics, quality rebuild preserves tab and selection, revoked research, empty state, unchanged demo and no cursor writes')
+print('PASS: graph metric switching, marker-only updates, metric preservation, native tab registration, shared quality, per-force choices, four-way selection, 0/37/50% metrics, quality rebuild preserves tab and selection, revoked research, empty state, unchanged demo and no cursor writes')

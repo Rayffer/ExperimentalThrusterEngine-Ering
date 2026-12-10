@@ -4,6 +4,7 @@ Date: 2026-12-10
   Features:
     - Add native Construction and Propulsion Analysis tabs to the existing design catalog.
     - Compare up to four discovered thrusters at the same quality and propellant fill, including theoretical peak thrust.
+    - Overlay thrust, per-fluid flow and effectivity curves in the catalog analysis tab with shared colours and a movable operating-point marker.
   Changes:
     - Consolidate the experimental simulator into the catalog instead of duplicating the engineering bench.
     - Centralize existing endpoint diagnostics and performance calculations without changing balance.

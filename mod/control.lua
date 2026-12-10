@@ -959,7 +959,10 @@ end
 -- when configuration_changed is not raised. Never apply a retired draft.
 local function retire_legacy_views(player)
   local frame=player.gui.screen[CATALOG]
-  if frame and frame.valid and not frame["ete-catalog-tabs"] then close_catalog(player) end
+  if frame and frame.valid then
+    local panel=analysis.panel(frame)
+    if not (panel and panel["ete-analysis-graph"]) then close_catalog(player) end
+  end
   local bench=player.gui.screen[GUI_NAME]
   if bench and bench.valid and (bench["ete-performance-simulator"] or find_child(bench,"ete-sim-open")) then destroy_gui(player) end
 end
@@ -1252,6 +1255,11 @@ script.on_event(defines.events.on_gui_click, function(event)
     refresh_gui(player);return -- Old hidden bench actions must not apply a draft.
   end
   if name=="ete-sim-open" then refresh_gui(player);return end
+  if name:find("ete-analysis-metric-",1,true)==1 then
+    local frame=player.gui.screen[CATALOG]
+    if frame and frame.valid and not analysis.change_metric(frame,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then open_catalog(player) end
+    return
+  end
   if name:find("ete-analysis-design-",1,true)==1 then
     local frame=player.gui.screen[CATALOG]
     if frame and frame.valid and not analysis.click(frame,event.element,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,frame.tags.quality) then
@@ -1559,9 +1567,9 @@ script.on_event(defines.events.on_tick,function(event)
   -- Dev ZIPs keep version 1.1.0; on_configuration_changed is not guaranteed
   -- when replacing a ZIP with identical metadata. Backfill once per save.
   if storage.ete_design_visibility_revision~=1 then sync_all_design_visibility() end
-  if storage.ete_catalog_ui_revision~=1 then
+  if storage.ete_catalog_ui_revision~=2 then
     for _,player in pairs(game.connected_players) do retire_legacy_views(player) end
-    storage.ete_catalog_ui_revision=1
+    storage.ete_catalog_ui_revision=2
   end
   process_pending_pastes(event)
   history.after_tick(event)

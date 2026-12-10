@@ -3,8 +3,9 @@ local curve=require("shared.performance-curve")
 local research=require("shared.research")
 local visibility=require("scripts.design-visibility")
 local catalog=require("shared.catalog-gui")
+local graph=require("scripts.analysis-graph")
 local M={name="ete-catalog-analysis",limit=4}
-local colors={{0.78,0.82,0.86},{0.40,0.75,0.98},{0.95,0.63,0.28},{0.86,0.47,0.72}}
+local colors=graph.colors
 local function allowed(force,db,entities,name)
   if type(name)~="string" then return false end
   local p=entities[name]
@@ -25,7 +26,8 @@ local function contains(list,value)
   for i,v in ipairs(list) do if v==value then return i end end
 end
 function M.normalize(choices,previous)
-  local state={selected={},fill=50}
+  local state={selected={},fill=50,metric="thrust"}
+  if previous and graph.valid_metric(previous.metric) then state.metric=previous.metric end
   if previous and type(previous.fill)=="number" and previous.fill==previous.fill then state.fill=math.floor(math.max(0,math.min(100,previous.fill))+.5) end
   local initial=previous and previous.selected or {"thruster",choices[2]}
   if type(initial)=="table" then
@@ -60,6 +62,7 @@ end
 local function format(n,decimals) return n and string.format("%."..decimals.."f",n) or "—" end
 function M.refresh(p,force,db,entities,qualities,q)
   if not (p and p.valid and research.is_unlocked(force) and quality_allowed(force,qualities,q)) then return false end
+  if not (p["ete-analysis-graph"] and p["ete-analysis-metrics"]) then return false end
   local choices=M.choices(force,db,entities)
   local tags=p.tags
   -- A changed authorization set must not leave stale design names/buttons visible.
@@ -74,6 +77,13 @@ function M.refresh(p,force,db,entities,qualities,q)
     b.toggled=selected~=nil;b.enabled=selected~=nil or #state.selected<M.limit;b.quality=q
   end
   p["ete-analysis-fill-label"].caption={"ete.analysis-fill",state.fill}
+  local metrics=p["ete-analysis-metrics"]
+  for _,m in ipairs(graph.metrics) do metrics["ete-analysis-metric-"..m].toggled=m==state.metric end
+  local entries={}
+  for i,n in ipairs(state.selected) do
+    if allowed(force,db,entities,n) then entries[#entries+1]={name=n,index=i,curve=curve.read_curve(entities[n])} end
+  end
+  graph.refresh(p["ete-analysis-graph"],entries,state.metric,q,qualities[q].level,state.fill)
   local results=p["ete-analysis-results"];results.clear()
   if #state.selected==0 then label(results,{"ete.analysis-empty"});return true end
   local table_=results.add{type="table",column_count=6}
@@ -104,6 +114,12 @@ function M.build(p,force,db,entities,qualities,q,previous)
   fill.style.font_color=colors[2]
   local slider=p.add{type="slider",name="ete-analysis-fill",minimum_value=0,maximum_value=100,value=state.fill,value_step=1}
   slider.style.horizontally_stretchable=true
+  local metrics=p.add{type="flow",name="ete-analysis-metrics",direction="horizontal"};metrics.style.horizontal_spacing=4
+  for _,m in ipairs(graph.metrics) do
+    local b=metrics.add{type="button",name="ete-analysis-metric-"..m,caption={"ete.analysis-metric-"..m},toggled=m==state.metric}
+    b.style.minimal_width=110
+  end
+  local plot=p.add{type="flow",name="ete-analysis-graph",direction="vertical"};plot.style.vertical_spacing=2
   local results=p.add{type="flow",name="ete-analysis-results",direction="vertical"};results.style.horizontally_stretchable=true
   local note=label(p,{"ete.analysis-note"},nil,680);note.style.horizontally_squashable=true
   return M.refresh(p,force,db,entities,qualities,q)
@@ -118,6 +134,14 @@ function M.click(frame,e,force,db,entities,qualities,q)
   local index=contains(tags.selected,n)
   if index then table.remove(tags.selected,index) elseif #tags.selected<M.limit then tags.selected[#tags.selected+1]=n end
   p.tags=tags;return M.refresh(p,force,db,entities,qualities,q)
+end
+function M.change_metric(frame,e,force,db,entities,qualities,q)
+  local p=M.panel(frame);if not p then return false end
+  local m=e.name:match("^ete%-analysis%-metric%-(%a+)$")
+  local row=p["ete-analysis-metrics"]
+  if not graph.valid_metric(m) or not row or row[e.name]~=e or not research.is_unlocked(force) or not quality_allowed(force,qualities,q) then return false end
+  local tags=p.tags;tags.metric=m;p.tags=tags
+  return M.refresh(p,force,db,entities,qualities,q)
 end
 function M.change_fill(frame,e,force,db,entities,qualities,q)
   local p=M.panel(frame);if not p or p["ete-analysis-fill"]~=e then return false end

@@ -1,1 +1,1 @@
-ETE 1.1.0 E06e — Analysis layout and third-party thruster support. Cumulative patch from Core 1.0.5. Merge mod/ into your Core source; tests/ contains local Lua test scripts. Includes all previous runtime changes and the existing Tips image. No asset package changes. In-game verification pending.
+ETE 1.1.0 E06e alignment hotfix + consolidated changelog. Cumulative patch from Core 1.0.5. Merge mod/ into your Core source; tests/ contains the previous E06e local tests. No asset package changes. In-game verification pending for the alignment hotfix.

@@ -1,5 +1,14 @@
-local M={width=720, icon_size=40, icon_gap=5}
+local M={width=720, icon_size=40, icon_gap=5, card_gap=6}
 function M.columns(width) return math.max(1,math.floor((width+M.icon_gap)/(M.icon_size+M.icon_gap))) end
+function M.slot_width(limit)
+  return math.floor((M.width-M.card_gap*(limit-1))/limit)
+end
+function M.counts_content_width(limit)
+  return M.slot_width(limit)*limit + M.card_gap*(limit-1)
+end
+function M.group_width(limit)
+  return M.slot_width(limit)*2 + M.card_gap
+end
 local function swatch(c)
   return string.format("[color=%.3f,%.3f,%.3f]━━[/color] ",c[1],c[2],c[3])
 end
@@ -7,14 +16,15 @@ function M.caption(color,name)
   return {"",swatch(color),name}
 end
 function M.counts(parent,limit,colors,examples)
+  local slot_width=M.slot_width(limit)
   local grid=parent.add{type="table",name="ete-analysis-counts",column_count=limit}
-  grid.style.horizontal_spacing=6;grid.style.vertical_spacing=0;grid.style.width=M.width
+  grid.style.horizontal_spacing=M.card_gap;grid.style.vertical_spacing=0;grid.style.width=M.counts_content_width(limit)
   for i=1,limit do
     local example=examples and examples[i]
     local card=grid.add{type="frame",name="ete-array-slot-"..i,direction="vertical",style="inside_shallow_frame_with_padding"}
-    card.style.width=math.floor((M.width-6*(limit-1))/limit);card.style.padding={6,6,6,6}
+    card.style.width=slot_width;card.style.padding={6,6,6,6}
     local title=card.add{type="label",name="ete-array-name",caption=M.caption(colors[i],example and example.label or "")}
-    title.style.width=math.floor((M.width-6*(limit-1))/limit)-16;title.style.minimal_height=32;title.style.single_line=false;title.style.font_color={.92,.92,.92};title.style.horizontal_align="center"
+    title.style.width=slot_width-16;title.style.minimal_height=32;title.style.single_line=false;title.style.font_color={.92,.92,.92};title.style.horizontal_align="center"
     local row=card.add{type="flow",name="ete-array-controls",direction="horizontal"};row.style.horizontal_spacing=2;row.style.top_margin=3;row.style.bottom_margin=4;row.style.vertical_align="center";row.style.horizontal_align="center";row.style.horizontally_stretchable=true
     local icon=row.add{type="sprite",name="ete-array-icon",sprite="item/"..(example and example.name or "thruster"),resize_to_sprite=false};icon.style.width=20;icon.style.height=20
     local function step(direction,caption)
@@ -37,14 +47,16 @@ function M.mode_row(parent,kind)
 end
 function M.modes(parent,mode,metric,modes,metrics,color)
   local groups=parent.add{type="flow",name="ete-analysis-groups",direction="horizontal"}
-  groups.style.horizontal_spacing=8;groups.style.width=M.width
+  groups.style.horizontal_spacing=M.card_gap;groups.style.width=M.counts_content_width(4)
   local function line(kind,heading,values,prefix,selected)
+    local width=M.group_width(4)
+    local inner=width-14
     local box=groups.add{type="frame",name="ete-analysis-group-"..kind,direction="vertical",style="inside_shallow_frame_with_padding"}
-    box.style.width=356;box.style.padding=5
+    box.style.width=width;box.style.padding=5
     local caption=box.add{type="label",caption={heading}}
-    caption.style.width=342;caption.style.horizontal_align="center";caption.style.single_line=false;caption.style.font_color=color
+    caption.style.width=inner;caption.style.horizontal_align="center";caption.style.single_line=false;caption.style.font_color=color
     local row=box.add{type="flow",name="ete-analysis-"..kind,direction="horizontal"}
-    row.style.horizontal_spacing=4;row.style.horizontal_align="center";row.style.width=342;row.style.top_margin=3
+    row.style.horizontal_spacing=4;row.style.horizontal_align="center";row.style.width=inner;row.style.top_margin=3
     for _,m in ipairs(values) do
       local args={type="button",name=prefix..m,caption={prefix=="ete-analysis-mode-" and "ete.analysis-mode-"..m or "ete.analysis-metric-"..m},toggled=m==selected}
       if prefix=="ete-analysis-mode-" then args.tooltip={"ete.analysis-mode-note-"..m} end

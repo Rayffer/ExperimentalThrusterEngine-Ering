@@ -1,37 +1,18 @@
 ---------------------------------------------------------------------------------------------------
 Version: 1.1.0
 Date: 2026-12-10
+  Major Features:
+    - Added a Propulsion Analysis tab to the design catalog. Compare up to four discovered designs or sets of identical thrusters, including compatible thrusters from other mods.
+    - Compare at equal propellant fill, exact flow or exact thrust. Find peak thrust, required fill and the lowest-consumption operating point for a target thrust.
+    - Explore interactive performance graphs with antialiased curves on Factorio 2.1.26 and later, and a detailed results table.
   Features:
-    - Compare homogeneous arrays of identical thrusters with editable positive integer quantities, +/-1 controls (Shift-click for ten), total thrust and flow, persistent counts and localized guidance.
-    - Remember each player's last catalog tab, comparison designs, quality, metric and operating targets across reopen and save/load.
-    - Add localized Tips and Tricks guides for reading analysis graphs and comparing operating constraints.
-    - Compare discovered thrusters at equal exact per-fluid flow or equal exact thrust; show required fill and unreachable targets.
-    - Choose the minimum-flow operating point for equal thrust and the maximum-thrust point for equal flow, with constraint-specific graph axes.
-    - Add native Construction and Propulsion Analysis tabs to the existing design catalog.
-    - Compare up to four discovered thrusters at the same quality and propellant fill, including theoretical peak thrust.
-    - Overlay thrust, per-fluid flow and effectivity curves in the catalog analysis tab with shared colours and a movable operating-point marker.
+    - Set thruster quantities directly or use the +/- buttons (Shift-click changes by ten). Your last comparison is remembered per player and save.
+    - Added illustrated Tips and Tricks guides for propulsion analysis in English and Spanish.
   Changes:
-    - Analysis: include visible third-party thruster prototypes, fill the icon grid, balance card padding, group comparison controls and place compact guidance beside the results.
-    - Use a shared content width and symmetrical chart margins.
-    - Propulsion Analysis: group each compared thruster set inside a bordered slot card with centered legend and controls.
-    - Keep all four comparison slots visible, including empty slots, to better communicate the feature limit.
-    - Expand the graph width to better match the slider and reduce dead space on the right side of the panel.
-    - Reorganize analysis tips into an overview with a full UI image and three nested guides.
-    - Combine the graph legend and array quantity controls in one row; remove repeated quantities from result names and use high-contrast numeric fields.
-    - Limit catalog tab viewports to the player display; preserve the fixed footer and graph resolution.
-    - Retain explicit horizontal and vertical axis titles.
-    - Antialias comparison curves with 4x4 subpixel coverage bitmaps on Factorio 2.1.26+; use layered native strokes on older builds.
-    - Increase curve sampling to 200 intervals while preserving exact breakpoints and marker-only updates.
-    - Replace the column-based analysis plot with native LuaRendering lines, labels and markers in a GUI camera on a shared bounded auxiliary surface.
-    - Keep rendering objects private to each player and release them when the catalog closes; update only the operating-point overlay when fill changes.
-    - Place the fill slider below the graph.
-    - Consolidate the experimental simulator into the catalog instead of duplicating the engineering bench.
-    - Centralize existing endpoint diagnostics and performance calculations without changing balance.
+    - Improved the catalog layout and screen-size adaptation. Thruster balance is unchanged.
   Bugfixes:
-    - Fix comparison card spacing for Factorio Frame styles; use a child margin instead.
-    - Fix graph flow spacing for Factorio 2.1 directional GUI styles, preventing a crash when opening the catalog.
-    - Restore native construction menu visibility after a paid design discovery and synchronize existing saves and force research changes.
-    - Select native construction ghosts from the design catalog, matching the smart pipette instead of starting blueprint paste.
+    - Fixed native construction menu visibility after discovering new thruster designs.
+    - Catalog selection now uses native construction ghosts, matching smart pipette behavior.
 ---------------------------------------------------------------------------------------------------
 Version: 1.0.5
 Date: 2026-12-10

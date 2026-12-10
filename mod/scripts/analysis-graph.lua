@@ -1,8 +1,9 @@
--- E04b: native world rendering viewed through a GUI camera. A single bounded
+-- E04c: native world rendering viewed through a GUI camera. A single bounded
 -- laboratory surface is shared; every object belongs to one player only.
 -- No rendering in on_tick, no new entities, no gameplay surface writes.
 local curve=require("shared.performance-curve")
-local M={width=672,height=256,intervals=100,surface_name="ete-propulsion-analysis-render-v1"}
+local bitmap=require("scripts.graph-bitmap")
+local M={width=672,height=256,intervals=200,surface_name="ete-propulsion-analysis-render-v1"}
 M.colors={{199/255,209/255,219/255},{102/255,191/255,250/255},{242/255,161/255,71/255},{219/255,120/255,184/255}}
 M.metrics={"thrust","consumption","efficiency"}
 M.bounds={left=64,right=650,top=18,bottom=222}
@@ -78,7 +79,7 @@ local function axis_number(n)
   return (string.format("%.3f",n):gsub("0+$",""):gsub("%.$",""))
 end
 local function signature(entries,metric,q,level)
-  local parts={"E04b-v1",metric,q,tostring(level)}
+  local parts={"E04c-v1",metric,q,tostring(level)}
   for _,e in ipairs(entries) do
     parts[#parts+1]=e.name;parts[#parts+1]=tostring(e.index)
     if e.curve then
@@ -146,23 +147,8 @@ end
 local function text(ctx,list,x,y,caption,align,color)
   draw(ctx,list,"draw_text",{target=pos(x,y),text=caption,color=color or ink,alignment=align,vertical_alignment="middle",scale=.85,scale_with_zoom=false})
 end
-local function render_static(ctx,model)
-  local list=ctx.static;local b=M.bounds
-  draw(ctx,list,"draw_rectangle",{left_top={0,0},right_bottom={32,32},color=bg,filled=true,draw_on_ground=true})
-  for i=0,model.divisions do
-    local v=model.cap*i/model.divisions;local _,y=M.xy(0,v,model.cap)
-    line(ctx,list,b.left,y,b.right,y,grid,1)
-    text(ctx,list,b.left-9,y,axis_number(v),"right")
-  end
-  for i=0,4 do
-    local x=M.xy(i/4,0,model.cap)
-    line(ctx,list,x,b.top,x,b.bottom,grid,1)
-    text(ctx,list,x,b.bottom+15,(i*25).."%","center")
-  end
-  line(ctx,list,b.left,b.bottom,b.right,b.bottom,axis,1)
-  line(ctx,list,b.left,b.top,b.left,b.bottom,axis,1)
-  -- Draw individual native line segments. Group exact overlapping segments so
-  -- coincident curves alternate colours instead of hiding one another.
+-- Group exact overlapping segments so coincident curves alternate colours.
+local function segments_for(model)
   local segments,order={},{}
   for _,s in ipairs(model.series) do
     for i=2,#s.values do
@@ -174,8 +160,58 @@ local function render_static(ctx,model)
       seg.indices[#seg.indices+1]=s.index
     end
   end
-  for i,seg in ipairs(order) do
-    line(ctx,list,seg[1],seg[2],seg[3],seg[4],M.colors[seg.indices[(i-1)%#seg.indices+1]],2)
+  for i,seg in ipairs(order) do seg.color=seg.indices[(i-1)%#seg.indices+1] end
+  return order
+end
+local function native_plot(ctx,model,segments)
+  local list=ctx.static;local b=M.bounds
+  draw(ctx,list,"draw_rectangle",{left_top={0,0},right_bottom={32,32},color=bg,filled=true,draw_on_ground=true})
+  for i=0,model.divisions do
+    local _,y=M.xy(0,model.cap*i/model.divisions,model.cap)
+    line(ctx,list,b.left,y,b.right,y,grid,1)
+  end
+  for i=0,4 do
+    local x=M.xy(i/4,0,model.cap)
+    line(ctx,list,x,b.top,x,b.bottom,grid,1)
+  end
+  line(ctx,list,b.left,b.bottom,b.right,b.bottom,axis,1)
+  line(ctx,list,b.left,b.top,b.left,b.bottom,axis,1)
+  -- Compatibility path: a low-alpha fringe behind a narrow opaque core.
+  -- Draw every fringe first, so joins never cover the crisp centre strokes.
+  for _,seg in ipairs(segments) do
+    local c=M.colors[seg.color];local alpha=.18
+    line(ctx,list,seg[1],seg[2],seg[3],seg[4],{c[1]*alpha,c[2]*alpha,c[3]*alpha,alpha},3.2)
+  end
+  for _,seg in ipairs(segments) do
+    line(ctx,list,seg[1],seg[2],seg[3],seg[4],M.colors[seg.color],1.45)
+  end
+end
+local function bitmap_plot(ctx,model,segments)
+  -- Access to a missing LuaRendering member can itself throw on older builds.
+  local ok,fn=pcall(function() return rendering.draw_bitmap end)
+  if not ok or not fn then return false end
+  local success,err=pcall(function()
+    local pixels=bitmap.rasterize(M.width,M.height,M.bounds,model.divisions,segments,M.colors,bg,grid,axis)
+    draw(ctx,ctx.static,"draw_bitmap",{bitmap_width=M.width,bitmap_height=M.height,bitmap_format="rgba8888",pixels=pixels,
+      target=center,sprite_width=M.width/32,sprite_height=M.height/32,render_layer="object"})
+  end)
+  if not success then
+    destroy(ctx.static);ctx.static={}
+    log("[ETE] Bitmap graph unavailable, using native strokes: "..tostring(err))
+  end
+  return success
+end
+local function render_static(ctx,model)
+  local b=M.bounds;local segments=segments_for(model)
+  if bitmap_plot(ctx,model,segments) then ctx.backend="bitmap" else native_plot(ctx,model,segments);ctx.backend="native" end
+  local list=ctx.static
+  for i=0,model.divisions do
+    local v=model.cap*i/model.divisions;local _,y=M.xy(0,v,model.cap)
+    text(ctx,list,b.left-9,y,axis_number(v),"right")
+  end
+  for i=0,4 do
+    local x=M.xy(i/4,0,model.cap)
+    text(ctx,list,x,b.bottom+15,(i*25).."%","center")
   end
   -- At zero, thrust and consumption are zero; effectivity is undefined.
   local stopped={}

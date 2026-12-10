@@ -35,7 +35,7 @@ local choices=sim.choices(a,db,prototypes.entity);assert(#choices==5 and choices
 local state=sim.normalize(choices,{selected={secret,first,first,third,base,core,fourth},fill=110});assert(#state.selected==4 and not has(state.selected,secret) and state.fill==100)
 assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,second,'normal',50));assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,base,'rare',50));assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,base,'secret',50))
 local handlers={};script={on_event=function(e,f) assert(not handlers[e],e);handlers[e]=f end,on_init=function() end,on_configuration_changed=function() end,on_nth_tick=function() end};defines={events=setmetatable({},{__index=function(_,k)return k end}),print_sound={never=0}};settings={global={}};log=function()end
-storage={ete_discovered=db,ete_open_entities={},ete_confirm_ticks={}};local screen=element{};local player={index=1,force=a,gui={screen=screen},print=function()end};game={get_player=function()return player end};local test_path=debug.getinfo(1,'S').source:sub(2);local test_dir=test_path:match('^(.*[/\\])') or './';local mock=dofile(test_dir..'rendering-mock.lua');mock.forces={a,b};mock.install({[1]=player,[2]={index=2}});assert(loadfile('control.lua'))()
+storage={ete_discovered=db,ete_open_entities={},ete_confirm_ticks={}};local screen=element{};local player={index=1,force=a,gui={screen=screen},print=function()end};game={get_player=function()return player end};local test_path=debug.getinfo(1,'S').source:sub(2);local test_dir=test_path:match('^(.*[/\\])') or './';local mock=dofile(test_dir..'rendering-mock.lua');mock.forces={a,b};mock.install({[1]=player,[2]={index=2}});mock.enable_bitmap();assert(loadfile('control.lua'))()
 local function frame() return screen[catalog.name] end
 local function panel() return sim.panel(frame()) end
 local function click(e) handlers.on_gui_click{player_index=1,element=e} end
@@ -60,7 +60,7 @@ assert(mock.created==1 and camera.surface_index==ctx().surface.index and ctx().s
 player.display_scale=1.5;player.display_density_scale=1.25;handlers.on_player_display_scale_changed{player_index=1};assert(math.abs(camera.zoom-1.2)<1e-10)
 player.display_density_scale=2;handlers.on_player_display_density_scale_changed{player_index=1};assert(camera.zoom==.75)
 player.display_scale=1;player.display_density_scale=1;handlers.on_player_display_scale_changed{player_index=1};assert(camera.zoom==1)
-local static=ctx().static[1];local old_marker=ctx().marker[1];assert(static.valid and old_marker.valid)
+local static=ctx().static[1];local old_marker=ctx().marker[1];assert(static.valid and old_marker.valid and static.kind=='draw_bitmap' and ctx().backend=='bitmap')
 local s=p['ete-analysis-fill'];s.slider_value=0;handlers.on_gui_value_changed{player_index=1,element=s};assert(p.tags.fill==0 and result_table().children[8].caption=='0.000' and result_table().children[10].caption=='—')
 assert(static.valid and not old_marker.valid and graph.tags.fill==0 and camera.valid)
 s.slider_value=37;handlers.on_gui_value_changed{player_index=1,element=s};assert(p.tags.fill==37 and static.valid and graph.tags.fill==37)
@@ -88,6 +88,12 @@ assert(not sim.evaluate(a,db,prototypes.entity,prototypes.quality,core,'normal',
 local demo=catalog.simulation_init(function(n)return prototypes.entity[n]~=nil end);assert(load(demo));assert(not demo:find('ete%-catalog%-tabs'))
 -- No state writes in analysis; all real discoveries stay intact.
 assert(db[1][first] and db[1][core] and not db[1][second]);assert(not player.cursor_ghost)
+-- A failed or missing bitmap API falls back to native lines without losing the table.
+local original_bitmap=rendering.draw_bitmap;rendering.draw_bitmap=function() error('bitmap unsupported') end
+click(button(base));assert(ctx().backend=='native' and ctx().static[1].kind=='draw_rectangle')
+click(button(base));assert(not ctx());rendering.draw_bitmap=nil
+click(button(base));assert(ctx().backend=='native');click(button(base));assert(not ctx())
+rendering.draw_bitmap=original_bitmap
 -- Render errors leave the catalog usable and do not leak allocated objects.
 local saved=rendering.draw_line;rendering.draw_line=function() error('mock renderer failure') end
 click(button(base));assert(panel()['ete-analysis-graph'].children[1].caption[1]=='ete.analysis-render-error' and not storage.ete_analysis_render[1]);rendering.draw_line=saved

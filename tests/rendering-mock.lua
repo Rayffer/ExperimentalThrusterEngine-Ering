@@ -24,5 +24,16 @@ function M.install(players)
       M.all[#M.all+1]=o;return o
     end
   end
+  M.enable_bitmap=function()
+    rendering.draw_bitmap=function(args)
+      assert(args.surface.valid and args.surface.generated and args.render_mode=='game' and #args.players==1 and players[args.players[1]])
+      assert(args.bitmap_format=='rgba8888' and args.bitmap_width==672 and args.bitmap_height==256)
+      assert(#args.pixels==args.bitmap_width*args.bitmap_height*4)
+      assert(args.sprite_width==21 and args.sprite_height==8 and args.render_layer=='object')
+      assert(args.target.x==16 and args.target.y==16)
+      local o={valid=true,args=args,kind='draw_bitmap'};o.destroy=function() assert(o.valid);o.valid=false end
+      M.all[#M.all+1]=o;return o
+    end
+  end
 end
 return M

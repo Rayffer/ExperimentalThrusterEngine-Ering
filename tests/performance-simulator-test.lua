@@ -46,7 +46,7 @@ local function frame() return screen[catalog.name] end
 local function panel() return sim.panel(frame()) end
 local function click(e) handlers.on_gui_click{player_index=1,element=e} end
 handlers['ete-open-catalog']{player_index=1}
-local f=frame();local tabs=f['ete-catalog-tabs'];assert(#tabs.tabs==2 and tabs.selected_tab_index==1 and tabs.tabs[1].content==tabs['ete-catalog-construction'] and tabs.tabs[2].content==panel());assert(player.opened==f)
+local f=frame();local tabs=f['ete-catalog-tabs'];assert(#tabs.tabs==2 and tabs.selected_tab_index==1 and tabs.tabs[1].content==tabs['ete-catalog-construction-scroll'] and tabs.tabs[2].content==tabs['ete-catalog-analysis-scroll'] and panel().parent==tabs.tabs[2].content);assert(player.opened==f)
 local p=panel();assert(#p.tags.selected==2 and p.tags.selected[1]==base and p.tags.fill==50)
 local function button(n) return panel()['ete-analysis-designs']['ete-analysis-design-'..assert(has(panel().tags.choices,n))] end
 local function result_table() return panel()['ete-analysis-results'].children[1] end
@@ -59,13 +59,21 @@ for _,n in ipairs(choices) do assert(button(n).toggled==(has(p.tags.selected,n)~
 local graph=p['ete-analysis-graph'];local renderer=require('scripts.analysis-graph');assert(graph.tags.fill==50)
 local order={};for i,e in ipairs(p.children) do if e.name then order[e.name]=i end end
 assert(order['ete-analysis-metrics']<order['ete-analysis-graph'] and order['ete-analysis-graph']<order['ete-analysis-fill'] and order['ete-analysis-fill']<order['ete-analysis-results'])
-assert(#graph['ete-plot-legend'].children==4)
+assert(not graph['ete-plot-legend'] and p['ete-analysis-counts'].column_count==4 and #p['ete-analysis-counts'].children==4)
 local function ctx() return storage.ete_analysis_render[1] end
 local camera=graph['ete-plot-camera'];assert(camera and camera.type=='camera' and camera.style.width==renderer.width and camera.style.height==renderer.height)
 assert(mock.created==1 and camera.surface_index==ctx().surface.index and ctx().surface.always_day)
 player.display_scale=1.5;player.display_density_scale=1.25;handlers.on_player_display_scale_changed{player_index=1};assert(math.abs(camera.zoom-1.2)<1e-10)
 player.display_density_scale=2;handlers.on_player_display_density_scale_changed{player_index=1};assert(camera.zoom==.75)
 player.display_scale=1;player.display_density_scale=1;handlers.on_player_display_scale_changed{player_index=1};assert(camera.zoom==1)
+player.display_resolution={width=1280,height=720};handlers.on_player_display_resolution_changed{player_index=1}
+assert(tabs['ete-catalog-analysis-scroll'].style.maximal_height==520 and tabs['ete-catalog-construction-scroll'].style.maximal_height==520)
+assert(tabs['ete-catalog-analysis-scroll'].vertical_scroll_policy=='auto' and tabs['ete-catalog-analysis-scroll'].horizontal_scroll_policy=='auto')
+player.display_scale=2;handlers.on_player_display_scale_changed{player_index=1}
+assert(tabs['ete-catalog-analysis-scroll'].style.width==576 and tabs['ete-catalog-analysis-scroll'].style.maximal_height==160)
+assert(camera.valid and camera.style.width==renderer.width)
+player.display_resolution={width=1920,height=1080};player.display_scale=1;handlers.on_player_display_scale_changed{player_index=1}
+assert(tabs['ete-catalog-analysis-scroll'].style.maximal_height==880 and tabs['ete-catalog-analysis-scroll'].style.width==720)
 local static=ctx().static[1];local old_marker=ctx().marker[1];assert(static.valid and old_marker.valid and static.kind=='draw_bitmap' and ctx().backend=='bitmap')
 local s=p['ete-analysis-fill'];s.slider_value=0;handlers.on_gui_value_changed{player_index=1,element=s};assert(p.tags.fill==0 and result_table().children[8].caption=='0.000' and result_table().children[10].caption=='—')
 assert(static.valid and not old_marker.valid and graph.tags.fill==0 and camera.valid)
@@ -137,8 +145,8 @@ local function assert_axes(mode,metric)
   local g=panel()['ete-analysis-graph']
   assert(g['ete-plot-y-title'].caption[1]=='ete.analysis-axis-y' and g['ete-plot-y-title'].caption[2][1]=='ete.analysis-graph-y-'..metric)
   assert(g['ete-plot-x-title'].caption[1]=='ete.analysis-axis-x' and g['ete-plot-x-title'].caption[2][1]=='ete.analysis-graph-x-'..mode)
-  assert(g['ete-plot-legend-title'].caption[1]=='ete.analysis-legend')
-  for _,row in ipairs(g['ete-plot-legend'].children) do assert(row.children[1].caption=='━━' and #row.children==2) end
+  assert(not g['ete-plot-legend-title'] and not g['ete-plot-legend'])
+  for i,name in ipairs(panel().tags.selected) do local card=panel()['ete-analysis-counts']['ete-array-slot-'..i];assert(card['ete-array-name'].caption[3]==prototypes.entity[name].localised_name and card['ete-array-name'].caption[2]:find('━━',1,true)) end
   local order={};for j,e in ipairs(g.children) do order[e.name or j]=j end
   assert(order['ete-plot-y-title']<order['ete-plot-camera'] and order['ete-plot-x-title']>order['ete-plot-camera'])
 end
@@ -175,14 +183,14 @@ print('PASS: remembered per-player tab, selected designs, quality, metric, indep
 -- E06: counts affect only the compared arrays and survive a reopened catalog.
 handlers.on_player_left_game{player_index=1};handlers['ete-open-catalog']{player_index=1}
 click(button(base));click(button(first));mode('fill')
-local function count_button(i,direction) return panel()['ete-analysis-counts']['ete-array-slot-'..i]['ete-analysis-count-'..direction..'-'..i] end
+local function count_button(i,direction) return panel()['ete-analysis-counts']['ete-array-slot-'..i]['ete-array-controls']['ete-analysis-count-'..direction..'-'..i] end
 local function count_click(i,direction,shift) handlers.on_gui_click{player_index=1,element=count_button(i,direction),shift=shift} end
 local initial_bitmap=ctx().static[1]
 count_click(1,'plus',true);assert(panel().tags.counts[base]==11 and not initial_bitmap.valid)
 for i=1,3 do count_click(1,'minus') end
 for i=1,3 do count_click(2,'plus') end
 assert(panel().tags.counts[base]==8 and panel().tags.counts[first]==4)
-assert(panel()['ete-analysis-counts']['ete-array-slot-1']['ete-array-count-input-1'].text=='8')
+assert(panel()['ete-analysis-counts']['ete-array-slot-1']['ete-array-controls']['ete-array-count-input-1'].text=='8')
 assert(storage.ete_catalog_preferences[1].counts[base]==8)
 local target=panel().tags.fill;local p0=curve.evaluate(assert(curve.read_curve(prototypes.entity[base])),target/100,0)
 assert(result_table().children[8].caption==string.format('%.3f',p0.thrust*8))
@@ -197,24 +205,28 @@ handlers.on_gui_closed{player_index=1,element=frame()};handlers['ete-open-catalo
 assert(panel().tags.counts[base]==8 and panel().tags.counts[first]==4)
 for i=1,7 do count_click(1,'plus',true) end
 assert(panel().tags.counts[base]==78 and count_button(1,'plus').enabled)
-local function count_field(i) return panel()['ete-analysis-counts']['ete-array-slot-'..i]['ete-array-count-input-'..i] end
+local function count_field(i) return panel()['ete-analysis-counts']['ete-array-slot-'..i]['ete-array-controls']['ete-array-count-input-'..i] end
 local function enter_count(i,text) local e=count_field(i);e.text=text;handlers.on_gui_confirmed{player_index=1,element=e} end
 enter_count(1,'10000');assert(panel().tags.counts[base]==10000 and count_field(1).text=='10000')
-count_click(1,'plusbig');assert(panel().tags.counts[base]==10010)
-count_click(1,'minusbig');assert(panel().tags.counts[base]==10000)
+count_click(1,'plus',true);assert(panel().tags.counts[base]==10010)
+count_click(1,'minus',true);assert(panel().tags.counts[base]==10000)
 for _,v in ipairs({'','0','-1','1.5','9007199254740992','1e9'}) do enter_count(1,v);assert(panel().tags.counts[base]==10000 and count_field(1).text=='10000') end
 assert(storage.ete_catalog_preferences[1].counts[base]==10000)
 handlers.on_gui_closed{player_index=1,element=frame()};handlers['ete-open-catalog']{player_index=1}
 assert(panel().tags.counts[base]==10000 and count_field(1).text=='10000')
-enter_count(1,'9007199254740991');assert(panel().tags.counts[base]==9007199254740991 and not count_button(1,'plus').enabled and not count_button(1,'plusbig').enabled)
+enter_count(1,'9007199254740991');assert(panel().tags.counts[base]==9007199254740991 and not count_button(1,'plus').enabled and not count_button(1,'plusbig'))
 assert(ctx().backend=='bitmap')
 mode('consumption');assert(panel()['ete-analysis-fill'].get_slider_maximum()>1e17 and ctx().backend=='bitmap')
 mode('thrust');assert(panel()['ete-analysis-fill'].get_slider_maximum()>1e16 and ctx().backend=='bitmap')
-count_click(1,'minusbig');assert(panel().tags.counts[base]==9007199254740981)
+count_click(1,'minus',true);assert(panel().tags.counts[base]==9007199254740981)
 enter_count(1,'1');assert(panel().tags.counts[base]==nil and not count_button(1,'minus').enabled)
 
 local norm=sim.normalize({base},{selected={base,first},counts={[base]=999,[first]=4}})
 assert(norm.counts[base]==999 and not norm.counts[first])
+assert(count_field(1).style.font=='default-bold' and count_field(1).style.font_color[1]<.2)
+assert(count_button(1,'plus').tooltip[1]=='ete.analysis-array-plus' and count_button(1,'minus').tooltip[1]=='ete.analysis-array-minus')
+assert(not count_button(1,'plusbig') and not count_button(1,'minusbig'))
+print('PASS: compact count legend, viewport resizing, no redundant big step buttons and high-contrast field')
 print('PASS: per-array controls, shift increments, array totals, render cache, inverse modes, count persistence, bounds and authorization')
 -- A same-version update can retain the retired bench or pre-E04 catalog.
 frame().destroy();local old=screen.add{name=catalog.name};local oldtabs=old.add{name='ete-catalog-tabs'};local oldpanel=oldtabs.add{name=sim.name};oldpanel.add{name='ete-analysis-graph'};local bench=screen.add{name='ete-thruster-engineering'}

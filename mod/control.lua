@@ -1049,7 +1049,7 @@ local function open_catalog(player, requested_quality)
   local frame=catalog_gui.build(player.gui.screen,{
     qualities=qualities, selected=selected, quality_caption=quality_caption,
     designs=designs, families=families, keys=keys,
-    tab_index=previous_tab,
+    tab_index=previous_tab,resolution=player.display_resolution,display_scale=player.display_scale,
     analysis=function(panel)
       analysis.build(panel,player.force,storage.ete_discovered,prototypes.entity,prototypes.quality,selected,previous_analysis)
     end,
@@ -1221,7 +1221,9 @@ script.on_event(defines.events.on_player_left_game, function(event)
 end)
 local function update_analysis_zoom(event)
   local player=game.get_player(event.player_index)
-  local panel=player and analysis.panel(player.gui.screen[CATALOG])
+  local frame=player and player.gui.screen[CATALOG]
+  if frame then catalog_gui.fit(frame,player.display_resolution,player.display_scale) end
+  local panel=analysis.panel(frame)
   if panel then analysis_graph.update_zoom(panel["ete-analysis-graph"]) end
 end
 if defines.events.on_player_display_density_scale_changed then
@@ -1372,7 +1374,10 @@ end
 script.on_event(defines.events.on_gui_location_changed, function(event)
   if event.element and event.element.valid and event.element.name==GUI_NAME then reposition_open_picker(event) end
 end)
-script.on_event(defines.events.on_player_display_resolution_changed, reposition_open_picker)
+script.on_event(defines.events.on_player_display_resolution_changed, function(event)
+  reposition_open_picker(event)
+  update_analysis_zoom(event)
+end)
 script.on_event(defines.events.on_player_display_scale_changed, function(event)
   reposition_open_picker(event)
   update_analysis_zoom(event)
@@ -1640,9 +1645,9 @@ script.on_event(defines.events.on_tick,function(event)
   -- Dev ZIPs keep version 1.1.0; on_configuration_changed is not guaranteed
   -- when replacing a ZIP with identical metadata. Backfill once per save.
   if storage.ete_design_visibility_revision~=1 then sync_all_design_visibility() end
-  if storage.ete_catalog_ui_revision~=4 then
+  if storage.ete_catalog_ui_revision~=5 then
     for _,player in pairs(game.connected_players) do retire_legacy_views(player) end
-    storage.ete_catalog_ui_revision=4
+    storage.ete_catalog_ui_revision=5
   end
   process_pending_pastes(event)
   history.after_tick(event)

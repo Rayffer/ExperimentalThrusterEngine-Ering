@@ -337,16 +337,6 @@ local function refresh(chart,entries,metric,q,level,fill,mode)
     if #entries>0 then chart.add{type="label",caption={"ete.analysis-graph-unavailable"}} end
     return
   end
-  local legend_title=chart.add{type="label",name="ete-plot-legend-title",caption={"ete.analysis-legend"}}
-  legend_title.style.font_color=ink
-  local legend=chart.add{type="table",name="ete-plot-legend",column_count=2};legend.style.horizontal_spacing=8;legend.style.vertical_spacing=0
-  for _,entry in ipairs(entries) do
-    if entry.curve then
-      local row=legend.add{type="flow",direction="horizontal"};row.style.horizontal_spacing=5;row.style.vertical_align="center"
-      local swatch=row.add{type="label",caption="━━"};swatch.style.font_color=M.colors[entry.index]
-      local name=row.add{type="label",caption=entry.display_name or entry.name};name.style.font_color=ink
-    end
-  end
   local heading=chart.add{type="label",name="ete-plot-y-title",caption={"ete.analysis-axis-y",{"ete.analysis-graph-y-"..metric}}}
   heading.style.font_color=M.colors[2]
   local s=surface();ctx={surface=s,index=index,signature=key,cap=model.cap,xcap=model.xcap,mode=mode,static={},marker={}};objects()[index]=ctx

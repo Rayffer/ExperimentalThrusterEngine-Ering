@@ -2,7 +2,7 @@
 Version: 1.1.0
 Date: 2026-12-10
   Features:
-    - Compare homogeneous arrays of identical thrusters with editable positive integer quantities, +/-1 and +/-10 controls, total thrust and flow, persistent counts and localized guidance.
+    - Compare homogeneous arrays of identical thrusters with editable positive integer quantities, +/-1 controls (Shift-click for ten), total thrust and flow, persistent counts and localized guidance.
     - Remember each player's last catalog tab, comparison designs, quality, metric and operating targets across reopen and save/load.
     - Add localized Tips and Tricks guides for reading analysis graphs and comparing operating constraints.
     - Compare discovered thrusters at equal exact per-fluid flow or equal exact thrust; show required fill and unreachable targets.
@@ -11,7 +11,10 @@ Date: 2026-12-10
     - Compare up to four discovered thrusters at the same quality and propellant fill, including theoretical peak thrust.
     - Overlay thrust, per-fluid flow and effectivity curves in the catalog analysis tab with shared colours and a movable operating-point marker.
   Changes:
-    - Separate graph legend from explicit horizontal and vertical axis titles for easier reading.
+    - Combine the graph legend and array quantity controls in one row; remove repeated quantities from result names and use high-contrast numeric fields.
+    - Limit catalog tab viewports to the player display; preserve the fixed footer and graph resolution.
+    - Add a native localized Tips and Tricks example of the comparison controls.
+    - Retain explicit horizontal and vertical axis titles.
     - Antialias comparison curves with 4x4 subpixel coverage bitmaps on Factorio 2.1.26+; use layered native strokes on older builds.
     - Increase curve sampling to 200 intervals while preserving exact breakpoints and marker-only updates.
     - Replace the column-based analysis plot with native LuaRendering lines, labels and markers in a GUI camera on a shared bounded auxiliary surface.

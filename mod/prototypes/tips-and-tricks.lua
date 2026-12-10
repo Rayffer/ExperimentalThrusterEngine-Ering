@@ -72,4 +72,27 @@ tip("catalog","g[catalog]","[item=ete-aquilo-cryogenic-regulator]",{
 tip("analysis-graphs","h[analysis-graphs]","[item=thruster]")
 tip("analysis-constraints","i[analysis-constraints]","[item=thruster]")
 
-tip("analysis-arrays","j[analysis-arrays]","[item=thruster]")
+local controls=require("shared.analysis-controls")
+local function analysis_demo()
+  return catalog_gui.record_simulation(function(root)
+    local frame=root.add{type="frame",direction="vertical",caption={"ete.catalog-tab-analysis"}}
+    frame.auto_center=true
+    frame=frame.add{type="flow",direction="vertical"};frame.style.vertical_spacing=6
+    local help=frame.add{type="label",caption={"ete.analysis-demo-help"}};help.style.single_line=false;help.style.maximal_width=550
+    local colors={{199/255,209/255,219/255},{102/255,191/255,250/255}}
+    local examples={{name="thruster",label={"entity-name.thruster"},count="8"}}
+    if sample then examples[2]={name=sample.name,label=sample.localised_name or {"entity-name."..sample.name},count="4"} end
+    controls.counts(frame,#examples,colors,examples)
+    controls.modes(frame,"consumption","thrust",{"fill","consumption","thrust"},{"thrust","consumption","efficiency","fill"},colors[2])
+    frame.add{type="label",caption={"ete.analysis-target-consumption","480"}}
+    local slider=frame.add{type="slider",minimum_value=0,maximum_value=960,value=480,value_step=1};slider.style.horizontally_stretchable=true
+    local hint=frame.add{type="label",caption={"ete.analysis-demo-hint"}};hint.style.single_line=false;hint.style.maximal_width=550
+  end)
+end
+-- Localized illustrative native controls, isolated from the real catalog and save.
+tip("analysis-arrays","j[analysis-arrays]","[item=thruster]",{
+  simulation={init=analysis_demo(),init_update_count=1,volume_modifier=0,
+    game_view_settings={show_quickbar=false,show_shortcut_bar=false,show_minimap=false,
+      show_research_info=false,show_side_menu=false,show_alert_gui=false,show_tool_bar=false,
+      show_surface_list=false,show_hotkey_suggestions=false}}
+})

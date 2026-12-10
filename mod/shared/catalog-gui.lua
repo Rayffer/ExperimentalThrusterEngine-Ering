@@ -42,6 +42,33 @@ function M.families(exists)
   return families,keys
 end
 
+-- Leave room for window chrome, quality controls, tabs and fixed footer.
+function M.viewport(resolution,scale)
+  local res=resolution or {width=1920,height=1080}
+  scale=type(scale)=="number" and scale>0 and scale or 1
+  return math.max(120,math.min(720,math.floor(res.width/scale)-64)),math.max(80,math.floor(res.height/scale)-200)
+end
+function M.fit(frame,resolution,scale)
+  if not (frame and frame.valid) then return end
+  local tabs=frame["ete-catalog-tabs"]
+  if not (tabs and tabs.valid and tabs["ete-catalog-analysis-scroll"]) then return end
+  local w,h=M.viewport(resolution,scale)
+  frame.style.minimal_width=w+24
+  for _,name in ipairs({"ete-catalog-construction-scroll","ete-catalog-analysis-scroll"}) do
+    local pane=tabs[name]
+    pane.style.width=w;pane.style.maximal_height=h
+  end
+  if frame["ete-catalog-quality-label"] then frame["ete-catalog-quality-label"].style.maximal_width=w end
+end
+local function scroll_tab(tabs,caption,kind)
+  local tab=tabs.add{type="tab",caption={caption}}
+  local scroll=tabs.add{type="scroll-pane",name="ete-catalog-"..kind.."-scroll",horizontal_scroll_policy="auto",vertical_scroll_policy="auto"}
+  scroll.style.horizontally_squashable=true;scroll.style.vertically_squashable=true
+  local content=scroll.add{type="flow",name="ete-catalog-"..kind,direction="vertical"}
+  tabs.add_tab(tab,scroll)
+  return content
+end
+
 function M.build(root,opts)
   local qualities,selected=opts.qualities,opts.selected
   local families,keys=opts.families,opts.keys
@@ -59,16 +86,14 @@ function M.build(root,opts)
     button.style.width=opts.demo and 28 or 36; button.style.height=opts.demo and 28 or 36
     if opts.demo then button.enabled=false end
   end
-  label(frame,nil,{"ete.catalog-selected-quality",opts.quality_caption(selected)},690,COLORS.blue)
+  label(frame,"ete-catalog-quality-label",{"ete.catalog-selected-quality",opts.quality_caption(selected)},690,COLORS.blue)
   -- Keep the isolated Tips and Tricks demo on the original renderer path.
   local construction=frame
   local tabs
   if opts.analysis then
     tabs=frame.add{type="tabbed-pane",name="ete-catalog-tabs"}
     tabs.style.horizontally_stretchable=true
-    local tab=tabs.add{type="tab",caption={"ete.catalog-tab-construction"}}
-    construction=tabs.add{type="flow",name="ete-catalog-construction",direction="vertical"}
-    tabs.add_tab(tab,construction)
+    construction=scroll_tab(tabs,"ete.catalog-tab-construction","construction")
   end
   if tabs then label(construction,nil,{"ete.catalog-help"},690,COLORS.muted) end
   local total,discovered=0,0
@@ -140,9 +165,7 @@ function M.build(root,opts)
   end
 
   if tabs then
-    local tab=tabs.add{type="tab",caption={"ete.catalog-tab-analysis"}}
-    local analysis=tabs.add{type="flow",name="ete-catalog-analysis",direction="vertical"}
-    tabs.add_tab(tab,analysis)
+    local analysis=scroll_tab(tabs,"ete.catalog-tab-analysis","analysis")
     opts.analysis(analysis)
     tabs.selected_tab_index=opts.tab_index==2 and 2 or 1
   end
@@ -151,6 +174,7 @@ function M.build(root,opts)
   if opts.demo then refresh.enabled=false end
   local close=footer.add{type="button",name="ete-catalog-close",caption={"ete.close"}}
   if opts.demo then close.enabled=false end
+  if tabs then M.fit(frame,opts.resolution,opts.display_scale) end
   return frame
 end
 
@@ -177,8 +201,7 @@ local function literal(value)
   return table.concat(out)
 end
 
-function M.simulation_init(exists)
-  local families,keys=M.families(exists)
+function M.record_simulation(build)
   local lines={[[
 local player=game.simulation.create_test_player{name="ETE"}
 game.simulation.camera_player=player
@@ -200,13 +223,20 @@ local widgets={player.gui.screen}
       lines[#lines+1]=path.."["..literal(k).."]="..literal(v)
     end})
   end
-  M.build(record(1),{
+  build(record(1))
+  return table.concat(lines,"\n")
+end
+
+function M.simulation_init(exists)
+  local families,keys=M.families(exists)
+  return M.record_simulation(function(root)
+  M.build(root,{
     demo=true, families=families, keys=keys, designs={}, selected="normal",
     qualities={{name="normal",label={"quality-name.normal"}}},
     quality_caption=function(q) return {"", "[img=quality/"..q.."] ", {"quality-name."..q}} end,
     entity_name=function() error("Demo must not reveal a model name") end,
     slot_info=function() return true,{"ete.catalog-undiscovered-hint"} end
   })
-  return table.concat(lines,"\n")
+  end)
 end
 return M

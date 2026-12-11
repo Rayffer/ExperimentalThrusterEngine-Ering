@@ -1,4 +1,40 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.9
+Date: 2026-12-11
+  Bugfixes:
+    - Restore per-frame hardware light occlusion after rigid-anchor animation; retain recovered local emission and unchanged exhaust.
+    - Explicitly require the Space Age expansion via the space travel feature flag.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.8
+Date: 2026-12-11
+  Changes:
+    - Rigid 2D transforms from 19 native mounting anchors; synchronize local light contributions without deforming hardware.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.7
+  Graphics:
+    - Keep each subsystem rigid and synchronize independent mounting zones with native thruster animation.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.6
+Date: 2026-12-11
+  Changes:
+    - Synchronize subsystem overlays to the 64 native body frames; separate Vulcanus left/right projections.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.5
+Date: 2026-12-11
+  Changes:
+    - Replace resonant Vulcanus hardware, retaining existing lighting and reflections.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.4
+Date: 2026-12-11
+  Changes:
+    - Refine Vulcanus hardware in resonant thrusters, retaining existing lighting and reflections.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.2
+Date: 2026-12-10
+  Changes:
+    - Add dedicated resonant hardware overlays and a shared localized hull reflection atlas for G01.
+    - Retain the existing S04 lighting atlases without changes.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.1
 Date: 2026-12-09
   Bugfixes:

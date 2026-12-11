@@ -1,4 +1,44 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.11
+Date: 2026-12-11
+  Changes:
+    - Redesign the four Fulgora component icons with consistent industrial materials and a tall, narrow dielectric capacitor.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.10
+Date: 2026-12-11
+  Bugfixes:
+    - Fix all resonant Engineering Workbench previews; use native hull, localized crimson reflections and actual installed subsystems instead of a global red tint.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.9
+Date: 2026-12-11
+  Bugfixes:
+    - Restore per-frame hardware light occlusion after rigid-anchor animation; retain recovered local emission and unchanged exhaust.
+    - Explicitly require the Space Age expansion via the space travel feature flag.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.8
+Date: 2026-12-11
+  Changes:
+    - Rigid 2D transforms from 19 native mounting anchors; synchronize local light contributions without deforming hardware.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.7
+  Graphics:
+    - Keep each subsystem rigid and synchronize independent mounting zones with native thruster animation.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.6
+Date: 2026-12-11
+  Changes:
+    - Synchronize subsystem overlays to the 64 native body frames; separate Vulcanus left/right projections.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.5
+Date: 2026-12-11
+  Changes:
+    - Replace the complete Vulcanus assembly with industrial plumbing and perspective-correct hardware.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.4
+Date: 2026-12-11
+  Changes:
+    - Refine Vulcanus artwork with four-point thermal seal fasteners and weathered thruster hardware.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.2
 Date: 2026-12-09
   Bugfixes:

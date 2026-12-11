@@ -1,0 +1,238 @@
+{
+  "assets": {
+    "offset_px": [
+      60.0,
+      68.0
+    ],
+    "guard": [
+      5,
+      9
+    ],
+    "frames": 640,
+    "sheets": [
+      {
+        "sheet": "graphics/thruster-appearance/complete/adaptive-combustion-light-1.png",
+        "changed_pixels": 343259,
+        "fully_occluded_pixels": 684221
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/afterburner-light-1.png",
+        "changed_pixels": 342133,
+        "fully_occluded_pixels": 698039
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/aquilo-light-1.png",
+        "changed_pixels": 98510,
+        "fully_occluded_pixels": 283100
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/bioelectromagnetic-cruise-light-1.png",
+        "changed_pixels": 375681,
+        "fully_occluded_pixels": 739812
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/fulgora-light-1.png",
+        "changed_pixels": 137006,
+        "fully_occluded_pixels": 309241
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/gleba-light-1.png",
+        "changed_pixels": 146241,
+        "fully_occluded_pixels": 279315
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/propellant-recovery-light-1.png",
+        "changed_pixels": 345266,
+        "fully_occluded_pixels": 723781
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/superconductive-acceleration-light-1.png",
+        "changed_pixels": 344091,
+        "fully_occluded_pixels": 723009
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/thermal-overdrive-light-1.png",
+        "changed_pixels": 314969,
+        "fully_occluded_pixels": 673830
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/vulcanus-light-1.png",
+        "changed_pixels": 114289,
+        "fully_occluded_pixels": 231994
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/adaptive-combustion-light-2.png",
+        "changed_pixels": 353357,
+        "fully_occluded_pixels": 684089
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/afterburner-light-2.png",
+        "changed_pixels": 354594,
+        "fully_occluded_pixels": 697898
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/aquilo-light-2.png",
+        "changed_pixels": 112300,
+        "fully_occluded_pixels": 283155
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/bioelectromagnetic-cruise-light-2.png",
+        "changed_pixels": 386441,
+        "fully_occluded_pixels": 739692
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/fulgora-light-2.png",
+        "changed_pixels": 149388,
+        "fully_occluded_pixels": 309119
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/gleba-light-2.png",
+        "changed_pixels": 143890,
+        "fully_occluded_pixels": 279313
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/propellant-recovery-light-2.png",
+        "changed_pixels": 357341,
+        "fully_occluded_pixels": 723866
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/superconductive-acceleration-light-2.png",
+        "changed_pixels": 356297,
+        "fully_occluded_pixels": 722762
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/thermal-overdrive-light-2.png",
+        "changed_pixels": 329021,
+        "fully_occluded_pixels": 673823
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/vulcanus-light-2.png",
+        "changed_pixels": 115317,
+        "fully_occluded_pixels": 231948
+      }
+    ]
+  },
+  "r3": {
+    "offset_px": [
+      60.0,
+      68.0
+    ],
+    "guard": [
+      5,
+      9
+    ],
+    "frames": 704,
+    "sheets": [
+      {
+        "sheet": "graphics/thruster-appearance/complete/adaptive-combustion-r3-light-1.png",
+        "changed_pixels": 535293,
+        "fully_occluded_pixels": 1043421
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/afterburner-r3-light-1.png",
+        "changed_pixels": 532174,
+        "fully_occluded_pixels": 1057239
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/aquilo-r3-light-1.png",
+        "changed_pixels": 286407,
+        "fully_occluded_pixels": 642300
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/bioelectromagnetic-cruise-r3-light-1.png",
+        "changed_pixels": 566264,
+        "fully_occluded_pixels": 1099012
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/fulgora-r3-light-1.png",
+        "changed_pixels": 324910,
+        "fully_occluded_pixels": 668441
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/gleba-r3-light-1.png",
+        "changed_pixels": 334133,
+        "fully_occluded_pixels": 638515
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/propellant-recovery-r3-light-1.png",
+        "changed_pixels": 535267,
+        "fully_occluded_pixels": 1082981
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/resonance-r3-light-1.png",
+        "changed_pixels": 188252,
+        "fully_occluded_pixels": 359200
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/superconductive-acceleration-r3-light-1.png",
+        "changed_pixels": 533660,
+        "fully_occluded_pixels": 1082209
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/thermal-overdrive-r3-light-1.png",
+        "changed_pixels": 505539,
+        "fully_occluded_pixels": 1033030
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/vulcanus-r3-light-1.png",
+        "changed_pixels": 302241,
+        "fully_occluded_pixels": 591194
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/adaptive-combustion-r3-light-2.png",
+        "changed_pixels": 562155,
+        "fully_occluded_pixels": 1043133
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/afterburner-r3-light-2.png",
+        "changed_pixels": 560844,
+        "fully_occluded_pixels": 1056942
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/aquilo-r3-light-2.png",
+        "changed_pixels": 317387,
+        "fully_occluded_pixels": 642199
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/bioelectromagnetic-cruise-r3-light-2.png",
+        "changed_pixels": 593965,
+        "fully_occluded_pixels": 1098736
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/fulgora-r3-light-2.png",
+        "changed_pixels": 354503,
+        "fully_occluded_pixels": 668163
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/gleba-r3-light-2.png",
+        "changed_pixels": 348904,
+        "fully_occluded_pixels": 638357
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/propellant-recovery-r3-light-2.png",
+        "changed_pixels": 564280,
+        "fully_occluded_pixels": 1082910
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/resonance-r3-light-2.png",
+        "changed_pixels": 205476,
+        "fully_occluded_pixels": 359044
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/superconductive-acceleration-r3-light-2.png",
+        "changed_pixels": 562980,
+        "fully_occluded_pixels": 1081806
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/thermal-overdrive-r3-light-2.png",
+        "changed_pixels": 537824,
+        "fully_occluded_pixels": 1032867
+      },
+      {
+        "sheet": "graphics/thruster-appearance/complete/vulcanus-r3-light-2.png",
+        "changed_pixels": 320422,
+        "fully_occluded_pixels": 590992
+      }
+    ]
+  }
+}

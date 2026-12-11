@@ -1,0 +1,16 @@
+{
+  "name": "experimental-thruster-engine-ering",
+  "version": "1.1.10",
+  "title": "Experimental Thruster Engine-ering",
+  "author": "Rayffer",
+  "factorio_version": "2.1",
+  "dependencies": [
+    "base >= 2.1.26",
+    "space-age >= 2.0.0",
+    "experimental-thruster-engine-ering-assets = 1.0.12",
+    "experimental-thruster-engine-ering-assets-r3 = 1.0.9",
+    "? thruster-force-control >= 1.0.0"
+  ],
+  "description": "Engineer space thrusters with four planetary subsystems and Promethean resonance. Experiment, discover 21 configurations and tailor your fleet to its mission. Multiplayer has not been tested; please report your multiplayer experience and any issues.",
+  "space_travel_required": true
+}

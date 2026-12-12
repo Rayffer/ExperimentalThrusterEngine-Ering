@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.16
+Date: 2026-12-12
+  Changes:
+    - Replace Aquilo Phase Stabilizer with Cryogenic Expansion Valve, using one processing unit, two lithium plates and one superconductor.
+    - Keep crafting times, regulator recipe quantities, graphics and thruster performance unchanged.
+  Bugfixes:
+    - Migrate the renamed item and recipe and restore Aquilo research unlocks.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.15
 Date: 2026-12-12
   Changes:

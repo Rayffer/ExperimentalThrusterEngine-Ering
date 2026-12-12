@@ -1,4 +1,4 @@
-local recipes = {"ete-cryogenic-heat-exchanger", "ete-superconductive-coolant-manifold", "ete-phase-stabilizer", "ete-aquilo-cryogenic-regulator"}
+local recipes = {"ete-cryogenic-heat-exchanger", "ete-superconductive-coolant-manifold", "ete-cryogenic-expansion-valve", "ete-aquilo-cryogenic-regulator"}
 local effects = {}
 for _, name in ipairs(recipes) do if data.raw.recipe[name] then effects[#effects+1] = {type="unlock-recipe", recipe=name} end end
 if #effects == 0 then return end

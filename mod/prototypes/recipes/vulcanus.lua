@@ -7,6 +7,6 @@ add{name="ete-refractory-ceramic", type="recipe", categories={"metallurgy"}, ena
 add{name="ete-tungsten-reinforcement", type="recipe", categories={"metallurgy"}, enabled=false, energy_required=8,
   ingredients={item("tungsten-carbide",3),item("steel-plate",2)}, results={item("ete-tungsten-reinforcement",1)}, allow_productivity=true}
 add{name="ete-thermal-seal", type="recipe", categories={"crafting-with-fluid"}, enabled=false, energy_required=6,
-  ingredients={item("plastic-bar",2),item("copper-cable",2),fluid("lubricant",10)}, results={item("ete-thermal-seal",2)}, allow_productivity=true}
+  ingredients={item("plastic-bar",2),item("copper-plate",5),fluid("lubricant",10)}, results={item("ete-thermal-seal",2)}, allow_productivity=true}
 add{name="ete-vulcanus-combustion-liner", type="recipe", categories={"advanced-crafting"}, enabled=false, energy_required=10,
   ingredients={item("ete-refractory-ceramic",2),item("ete-tungsten-reinforcement",1),item("ete-thermal-seal",2)}, results={item("ete-vulcanus-combustion-liner",1)}, allow_productivity=false, auto_recycle=false}

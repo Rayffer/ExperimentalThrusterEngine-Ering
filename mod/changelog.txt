@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.19
+Date: 2026-12-12
+  Changes:
+    - Redesigned Promethium component icons and the shared R3 core.
+    - Renamed Thermal Matrix and Resonance Array with save migrations; recipes and performance unchanged.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.18
 Date: 2026-12-12
   Graphics:

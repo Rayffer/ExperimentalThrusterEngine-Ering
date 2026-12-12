@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.18
+Date: 2026-12-12
+  Changes:
+    - Updated five Promethium icons, the shared 64-frame R3 overlay and resonant engineering schematic cells.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.17
 Date: 2026-12-12
   Graphics:

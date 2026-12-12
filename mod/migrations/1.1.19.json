@@ -1,0 +1,22 @@
+{
+  "item": [
+    [
+      "ete-promethium-thermal-matrix",
+      "ete-promethium-thermal-null-containment-shell"
+    ],
+    [
+      "ete-promethium-resonance-array",
+      "ete-promethium-resonance-confinement-coil"
+    ]
+  ],
+  "recipe": [
+    [
+      "ete-promethium-thermal-matrix",
+      "ete-promethium-thermal-null-containment-shell"
+    ],
+    [
+      "ete-promethium-resonance-array",
+      "ete-promethium-resonance-confinement-coil"
+    ]
+  ]
+}

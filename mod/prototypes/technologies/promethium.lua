@@ -1,4 +1,4 @@
-local recipes = {"ete-promethium-crystal-dust", "ete-promethium-thermal-matrix", "ete-promethium-resonance-array", "ete-promethium-bio-damper", "ete-promethium-cryo-stabilizer", "ete-promethium-resonance-core"}
+local recipes = {"ete-promethium-crystal-dust", "ete-promethium-thermal-null-containment-shell", "ete-promethium-resonance-confinement-coil", "ete-promethium-bio-damper", "ete-promethium-cryo-stabilizer", "ete-promethium-resonance-core"}
 local effects = {}
 for _, name in ipairs(recipes) do if data.raw.recipe[name] then effects[#effects+1] = {type="unlock-recipe", recipe=name} end end
 if #effects == 0 then return end

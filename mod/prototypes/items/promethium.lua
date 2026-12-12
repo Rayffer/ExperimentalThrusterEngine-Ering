@@ -7,8 +7,8 @@ else
   log("[ETE] Promethium dust item unavailable; missing promethium-asteroid-chunk")
 end
 
-h.add_item("ete-promethium-thermal-matrix", "tungsten-carbide", "b", 100, true, "ete-promethium-intermediates", "promethium-thermal-matrix.png")
-h.add_item("ete-promethium-resonance-array", "holmium-plate", "c", 100, true, "ete-promethium-intermediates", "promethium-resonance-array.png")
+h.add_item("ete-promethium-thermal-null-containment-shell", "tungsten-carbide", "b", 100, true, "ete-promethium-intermediates", "promethium-thermal-matrix.png")
+h.add_item("ete-promethium-resonance-confinement-coil", "holmium-plate", "c", 100, true, "ete-promethium-intermediates", "promethium-resonance-array.png")
 h.add_item("ete-promethium-bio-damper", "bioflux", "d", 100, true, "ete-promethium-intermediates", "promethium-bio-damper.png")
 h.add_item("ete-promethium-cryo-stabilizer", "lithium-plate", "e", 100, true, "ete-promethium-intermediates", "promethium-cryo-stabilizer.png")
 

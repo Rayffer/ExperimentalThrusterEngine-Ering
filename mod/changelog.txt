@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.18
+Date: 2026-12-12
+  Graphics:
+    - Refresh the Propulsion Analysis Tips and Tricks overview to match the current controls; require the refined subsystem icons.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.17
 Date: 2026-12-12
   Graphics:

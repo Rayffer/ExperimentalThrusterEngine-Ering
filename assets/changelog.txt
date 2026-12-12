@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.17
+Date: 2026-12-12
+  Graphics:
+    - Refine the Aquilo and Gleba subsystem icons to match their elongated installed models.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.16
 Date: 2026-12-12
   Graphics:

@@ -1,13 +1,13 @@
 {
   "name": "experimental-thruster-engine-ering",
-  "version": "1.1.16",
+  "version": "1.1.17",
   "title": "Experimental Thruster Engine-ering",
   "author": "Rayffer",
   "factorio_version": "2.1",
   "dependencies": [
     "base >= 2.1.26",
     "space-age >= 2.0.0",
-    "experimental-thruster-engine-ering-assets = 1.0.15",
+    "experimental-thruster-engine-ering-assets = 1.0.16",
     "experimental-thruster-engine-ering-assets-r3 = 1.0.12",
     "? thruster-force-control >= 1.0.0"
   ],

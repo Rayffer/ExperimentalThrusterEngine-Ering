@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.16
+Date: 2026-12-12
+  Graphics:
+    - Redesign all four Aquilo component icons. The Cryogenic Heat Exchanger is a standalone finned radiator without external pipes or electronics.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.15
 Date: 2026-12-12
   Changes:

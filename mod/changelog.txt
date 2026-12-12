@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.17
+Date: 2026-12-12
+  Graphics:
+    - Update graphics dependency for the four redesigned Aquilo component icons. Recipes, migrations and thruster graphics unchanged.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.16
 Date: 2026-12-12
   Changes:

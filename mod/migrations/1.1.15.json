@@ -1,0 +1,22 @@
+{
+  "item": [
+    [
+      "ete-cryogenic-insulation",
+      "ete-cryogenic-heat-exchanger"
+    ],
+    [
+      "ete-superconductive-valve",
+      "ete-superconductive-coolant-manifold"
+    ]
+  ],
+  "recipe": [
+    [
+      "ete-cryogenic-insulation",
+      "ete-cryogenic-heat-exchanger"
+    ],
+    [
+      "ete-superconductive-valve",
+      "ete-superconductive-coolant-manifold"
+    ]
+  ]
+}

@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.15
+Date: 2026-12-12
+  Changes:
+    - Reinterpret Aquilo insulation and valve as a cryogenic heat exchanger and superconductive coolant manifold. Update English and Spanish descriptions.
+    - Preserve all recipe quantities, crafting times, thruster performance, graphics and existing subsystem identifiers.
+  Bugfixes:
+    - Migrate the renamed intermediate items and recipes and restore researched Aquilo recipe unlocks.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.14
 Date: 2026-12-12
   Changes:

@@ -1,5 +1,6 @@
 -- Shared research identifiers for the bench and native Tips and Tricks.
 local M = {}
+local loadout = require("shared.loadout")
 M.technologies = {
   "ete-vulcanus-propulsion",
   "ete-fulgora-electrodynamics",
@@ -32,7 +33,8 @@ function M.has_technology(force, name)
 end
 function M.item_technology(item)
   if item == "ete-promethium-resonance-core" then return M.core_technology end
-  return item and M.component_technologies[string.sub(item,5)] or nil
+  local key = item and loadout.component_key_from_item(item)
+  return key and M.component_technologies[key] or nil
 end
 function M.item_unlocked(force, item)
   return M.has_technology(force, M.item_technology(item))

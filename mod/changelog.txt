@@ -1,4 +1,27 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.1.13
+Date: 2026-12-12
+  Changes:
+    - Update graphics dependencies for the animated Gleba symbiotic organism. No gameplay or migration changes.
+---------------------------------------------------------------------------------------------------
+Version: 1.1.12
+Date: 2026-12-12
+  Changes:
+    - Update graphics dependencies for the symbiotic Gleba chamber; retain existing migrations and gameplay.
+---------------------------------------------------------------------------------------------------
+Version: 1.1.11
+Date: 2026-12-12
+  Changes:
+    - Replace Gleba's crafting chain with the Symbiotic Combustion Chamber and its three new intermediates.
+    - Update English and Spanish descriptions, research and Promethean recipes. Keep engine/loadout identifiers and performance unchanged.
+  Bugfixes:
+    - Migrate the four old item and recipe identifiers and pending installation accounting to their new equivalents.
+---------------------------------------------------------------------------------------------------
+Version: 1.1.10
+Date: 2026-12-11
+  Changes:
+    - Reduce Phase Controller processing-unit cost from two to one; update Assets dependency for revised Fulgora icons.
+---------------------------------------------------------------------------------------------------
 Version: 1.1.9
 Date: 2026-12-11
   Changes:

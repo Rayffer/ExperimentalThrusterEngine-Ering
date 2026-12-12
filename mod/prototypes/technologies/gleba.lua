@@ -1,4 +1,4 @@
-local recipes = {"ete-enzyme-culture", "ete-biofiber-mesh", "ete-organic-binder", "ete-gleba-bioadaptive-lattice"}
+local recipes = {"ete-symbiotic-culture", "ete-biofluid-manifold", "ete-biological-containment-frame", "ete-gleba-symbiotic-combustion-chamber"}
 local effects = {}
 for _, name in ipairs(recipes) do if data.raw.recipe[name] then effects[#effects+1] = {type="unlock-recipe", recipe=name} end end
 if #effects == 0 then return end

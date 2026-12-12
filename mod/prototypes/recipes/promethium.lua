@@ -11,9 +11,9 @@ add{name="ete-promethium-thermal-matrix", type="recipe", categories={"metallurgy
 add{name="ete-promethium-resonance-array", type="recipe", categories={"electromagnetics"}, enabled=false, energy_required=30,
   ingredients={item("ete-fulgora-induction-coil",1),item("ete-aquilo-cryogenic-regulator",1),item("processing-unit",2),item("ete-promethium-crystal-dust",4)}, results={item("ete-promethium-resonance-array",1)}, allow_productivity=true}
 add{name="ete-promethium-bio-damper", type="recipe", categories={"organic"}, enabled=false, energy_required=30,
-  ingredients={item("ete-gleba-bioadaptive-lattice",1),item("ete-vulcanus-combustion-liner",1),item("carbon-fiber",2),item("ete-promethium-crystal-dust",4)}, results={item("ete-promethium-bio-damper",1)}, allow_productivity=true}
+  ingredients={item("ete-gleba-symbiotic-combustion-chamber",1),item("ete-vulcanus-combustion-liner",1),item("carbon-fiber",2),item("ete-promethium-crystal-dust",4)}, results={item("ete-promethium-bio-damper",1)}, allow_productivity=true}
 add{name="ete-promethium-cryo-stabilizer", type="recipe", categories={"cryogenics"}, enabled=false, energy_required=30,
-  ingredients={item("ete-aquilo-cryogenic-regulator",1),item("ete-gleba-bioadaptive-lattice",1),item("superconductor",2),item("ete-promethium-crystal-dust",4)}, results={item("ete-promethium-cryo-stabilizer",1)}, allow_productivity=true}
+  ingredients={item("ete-aquilo-cryogenic-regulator",1),item("ete-gleba-symbiotic-combustion-chamber",1),item("superconductor",2),item("ete-promethium-crystal-dust",4)}, results={item("ete-promethium-cryo-stabilizer",1)}, allow_productivity=true}
 
 -- Quantum processors are deliberately reserved for this final, non-productive assembly.
 add{name="ete-promethium-resonance-core", type="recipe", categories={"advanced-crafting"}, enabled=false, energy_required=60,

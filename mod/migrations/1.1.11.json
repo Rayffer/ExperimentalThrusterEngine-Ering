@@ -1,0 +1,38 @@
+{
+  "item": [
+    [
+      "ete-enzyme-culture",
+      "ete-symbiotic-culture"
+    ],
+    [
+      "ete-biofiber-mesh",
+      "ete-biofluid-manifold"
+    ],
+    [
+      "ete-organic-binder",
+      "ete-biological-containment-frame"
+    ],
+    [
+      "ete-gleba-bioadaptive-lattice",
+      "ete-gleba-symbiotic-combustion-chamber"
+    ]
+  ],
+  "recipe": [
+    [
+      "ete-enzyme-culture",
+      "ete-symbiotic-culture"
+    ],
+    [
+      "ete-biofiber-mesh",
+      "ete-biofluid-manifold"
+    ],
+    [
+      "ete-organic-binder",
+      "ete-biological-containment-frame"
+    ],
+    [
+      "ete-gleba-bioadaptive-lattice",
+      "ete-gleba-symbiotic-combustion-chamber"
+    ]
+  ]
+}

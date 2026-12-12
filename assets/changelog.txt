@@ -1,4 +1,19 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.14
+Date: 2026-12-12
+  Changes:
+    - Animate the Gleba symbiotic organism with gentle tentacle movement and a localized metabolic light pulse, preserving rigid housing and occlusion.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.13
+Date: 2026-12-12
+  Changes:
+    - Replace the interior of Gleba chambers with the symbiotic organism while preserving the original housing, animation and mounting.
+---------------------------------------------------------------------------------------------------
+Version: 1.0.12
+Date: 2026-12-11
+  Graphics:
+    - Angle the four Fulgora inventory icons to match Vulcanus; simplify the Phase Controller to a single processor.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.11
 Date: 2026-12-11
   Changes:

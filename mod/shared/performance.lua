@@ -2,7 +2,7 @@
 local components = {
   {key="vulcanus-combustion-liner", item="ete-vulcanus-combustion-liner", volume=0.90, usage=1.40, efficiency=0.95},
   {key="fulgora-induction-coil", item="ete-fulgora-induction-coil", volume=1.02, usage=1.05, efficiency=1.25},
-  {key="gleba-bioadaptive-lattice", item="ete-gleba-bioadaptive-lattice", volume=1.12, usage=0.75, efficiency=1.40},
+  {key="gleba-bioadaptive-lattice", item="ete-gleba-symbiotic-combustion-chamber", volume=1.12, usage=0.75, efficiency=1.40},
   {key="aquilo-cryogenic-regulator", item="ete-aquilo-cryogenic-regulator", volume=0.85, usage=0.90, efficiency=1.40}
 }
 local by_key = {}

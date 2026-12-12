@@ -2,7 +2,7 @@
   "author": "Rayffer",
   "factorio_version": "2.1",
   "name": "experimental-thruster-engine-ering-assets",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "title": "Experimental Thruster Engine-ering - Assets",
   "dependencies": [
     "base >= 2.1.0"

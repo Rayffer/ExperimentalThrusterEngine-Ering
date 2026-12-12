@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.15
+Date: 2026-12-12
+  Changes:
+    - Redesign Chimera adaptive combustion module; update Gleba inventory icons and Engineering Workbench previews.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.14
 Date: 2026-12-12
   Changes:
